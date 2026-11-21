@@ -17,7 +17,10 @@ struct DeckmasterApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
+                .task {
+                    SampleData.seedDecksAndTournaments(in: container.mainContext)
+                }
         }
         .modelContainer(container)
     }

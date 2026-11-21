@@ -14,6 +14,13 @@ import SwiftData
 actor CatalogSyncService {
     private var client = TCGdexClient()
 
+    /// TCGdex series Deckmaster does not track.
+    ///
+    /// `tcgp` is Pokémon TCG Pocket — a separate digital game served through the
+    /// same endpoints. Its cards have no physical printing, so they do not
+    /// belong in a collection, a deck, or a completion percentage.
+    static let excludedSeriesIDs: Set<String> = ["tcgp"]
+
     func setLanguage(_ language: TCGdexClient.Language) {
         client.language = language
     }
@@ -26,6 +33,9 @@ actor CatalogSyncService {
     /// metadata only. Card lists are fetched per set by ``syncCards(forSet:)``.
     func syncSeriesAndSets() async throws {
         let briefs = try await client.series()
+            .filter { !Self.excludedSeriesIDs.contains($0.id) }
+
+        try purgeExcludedSeries()
 
         var existingSeries = try indexedSeries()
         var existingSets = try indexedSets()
@@ -133,6 +143,22 @@ actor CatalogSyncService {
     }
 
     // MARK: - Helpers
+
+    /// Removes series in ``excludedSeriesIDs`` that an earlier sync stored.
+    ///
+    /// Filtering the fetch alone would leave Pokémon TCG Pocket rows behind on
+    /// any install that synced before the filter existed. `CachedSeries`
+    /// cascades to its sets and those to their cards, so deleting the series is
+    /// enough.
+    private func purgeExcludedSeries() throws {
+        let excluded = Self.excludedSeriesIDs
+        let descriptor = FetchDescriptor<CachedSeries>(
+            predicate: #Predicate { excluded.contains($0.seriesID) }
+        )
+        for series in try modelContext.fetch(descriptor) {
+            modelContext.delete(series)
+        }
+    }
 
     private func apply(_ brief: TCGdexSetBrief, to cachedSet: CachedSet) {
         cachedSet.name = brief.name

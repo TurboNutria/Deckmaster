@@ -3,15 +3,14 @@ import SwiftData
 
 /// Builds the app's `ModelContainer`.
 ///
-/// Two configurations share one container so SwiftUI still has a single
-/// `.modelContainer` in the environment:
+/// Currently ONE local store holding every model, because iCloud is off for the
+/// prototype (see `container(inMemory:)` for why the two-store split is
+/// deferred rather than merely unused).
 ///
-/// - **UserData** syncs through iCloud. Everything the user creates lives here,
-///   and every model in it obeys the CloudKit constraints: no uniqueness
-///   constraints, defaults on every stored property, optional relationships.
-/// - **Catalog** is local-only TCGdex reference data. It is large, identical for
-///   every user and re-downloadable, so syncing it would waste the user's iCloud
-///   quota to no benefit.
+/// The model lists below still record the intended partition, and the models
+/// themselves still obey the CloudKit constraints — no uniqueness constraints,
+/// defaults on every stored property, optional relationships — so that turning
+/// iCloud on later is a store change and not a schema migration.
 enum DeckmasterStore {
     /// Models that sync through iCloud.
     static let userModels: [any PersistentModel.Type] = [
@@ -28,50 +27,49 @@ enum DeckmasterStore {
         CachedCard.self,
     ]
 
-    static let userSchema = Schema(userModels)
-    static let catalogSchema = Schema(catalogModels)
+    /// Every model, in one store.
+    static let fullSchema = Schema(userModels + catalogModels)
 
-    /// - Parameter inMemory: use for previews and tests; skips both files on disk.
+    /// - Parameter inMemory: use for previews and tests; skips the file on disk.
     static func container(inMemory: Bool = false) throws -> ModelContainer {
-        let userData: ModelConfiguration
-        let catalog: ModelConfiguration
+        // ONE configuration, holding every model.
+        //
+        // The two-store split this type describes above is the right shape once
+        // iCloud is on: the catalog is large, identical for every user and
+        // re-downloadable, so it has no business in anyone's iCloud quota.
+        //
+        // It is deferred because a container with two configurations could not
+        // place these models: the first insert into the user store trapped with
+        // "Can't assign an object to a store that does not contain the object's
+        // entity" — an ObjC exception, so `try` cannot catch it and the app
+        // dies. With CloudKit off the split buys nothing anyway, since both
+        // stores would be plain local files.
+        //
+        // Restore it in the same change that turns iCloud on, and verify an
+        // insert into EACH store before believing it works.
+        let configuration: ModelConfiguration
 
         if inMemory {
-            userData = ModelConfiguration(
-                "UserData",
-                schema: userSchema,
-                isStoredInMemoryOnly: true,
-                cloudKitDatabase: .none
-            )
-            catalog = ModelConfiguration(
-                "Catalog",
-                schema: catalogSchema,
+            configuration = ModelConfiguration(
+                "Deckmaster",
+                schema: fullSchema,
                 isStoredInMemoryOnly: true,
                 cloudKitDatabase: .none
             )
         } else {
             // Passing a bare name lets SwiftData derive a URL inside Application
             // Support, but it does not create that directory — on a fresh install
-            // the store then fails to open. Create it and pass explicit URLs.
+            // the store then fails to open. Create it and pass an explicit URL.
             let directory = try storeDirectory()
-            userData = ModelConfiguration(
-                schema: userSchema,
-                url: directory.appending(path: "UserData.store"),
-                // `.automatic` turns itself off when the iCloud entitlement is
-                // missing, so this stays local until the capability is added in Xcode.
-                cloudKitDatabase: .automatic
-            )
-            catalog = ModelConfiguration(
-                schema: catalogSchema,
-                url: directory.appending(path: "Catalog.store"),
+            configuration = ModelConfiguration(
+                "Deckmaster",
+                schema: fullSchema,
+                url: directory.appending(path: "Deckmaster.store"),
                 cloudKitDatabase: .none
             )
         }
 
-        return try ModelContainer(
-            for: Schema(userModels + catalogModels),
-            configurations: userData, catalog
-        )
+        return try ModelContainer(for: fullSchema, configurations: configuration)
     }
 
     /// Application Support, created if it does not exist yet.
