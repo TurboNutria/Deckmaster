@@ -1,0 +1,41 @@
+import Foundation
+import SwiftData
+
+/// Builds the app's single container with its two stores.
+///
+/// Both configurations must be named: unnamed configurations are all called
+/// "default", and inserting then fails with "Can't assign an object to a store
+/// that does not contain the object's entity".
+nonisolated enum StoreFactory {
+    static let catalogName = "Catalog"
+    static let userDataName = "UserData"
+
+    static func makeContainer(at location: StoreLocation = .applicationSupport) throws -> ModelContainer {
+        if case .directory(let folder) = location {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        let catalog = configuration(catalogName, models: SchemaV1.catalogModels, at: location, cloudKit: .none)
+        // Becomes .private("iCloud.dev.byaura.Deckmaster") once the iCloud entitlement exists.
+        let userData = configuration(userDataName, models: SchemaV1.userDataModels, at: location, cloudKit: .none)
+        return try ModelContainer(
+            for: Schema(versionedSchema: SchemaV1.self),
+            migrationPlan: DeckmasterMigrationPlan.self,
+            configurations: [catalog, userData]
+        )
+    }
+
+    static func configuration(
+        _ name: String,
+        models: [any PersistentModel.Type],
+        at location: StoreLocation,
+        cloudKit: ModelConfiguration.CloudKitDatabase
+    ) -> ModelConfiguration {
+        let schema = Schema(models)
+        switch location {
+        case .inMemory:
+            return ModelConfiguration(name, schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: cloudKit)
+        case .directory(let folder):
+            return ModelConfiguration(name, schema: schema, url: folder.appending(path: "\(name).store"), cloudKitDatabase: cloudKit)
+        }
+    }
+}
