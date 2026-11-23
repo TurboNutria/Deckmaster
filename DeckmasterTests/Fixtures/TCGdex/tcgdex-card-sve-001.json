@@ -1,0 +1,197 @@
+{
+ "category": "Energy",
+ "id": "sve-001",
+ "localId": "001",
+ "name": "Grass Energy",
+ "rarity": "Common",
+ "set": {
+  "cardCount": {
+   "official": 24,
+   "total": 24
+  },
+  "id": "sve",
+  "name": "Scarlet & Violet Energy"
+ },
+ "variants": {
+  "firstEdition": false,
+  "holo": false,
+  "normal": true,
+  "reverse": true,
+  "wPromo": false
+ },
+ "variants_detailed": [
+  {
+   "type": "normal",
+   "size": "standard",
+   "thirdParty": {
+    "cardmarket": 689750,
+    "tcgplayer": 475425
+   },
+   "variantId": "endfynwn4n10gzq",
+   "pricing": {
+    "cardmarket": {
+     "updated": "2026-11-22T22:24:06.184Z",
+     "unit": "EUR",
+     "idProduct": 689750,
+     "avg": 0.03,
+     "low": 0.02,
+     "trend": 0.03,
+     "avg1": 0.02,
+     "avg7": 0.03,
+     "avg30": 0.03,
+     "avg-holo": 0.14,
+     "low-holo": 0.02,
+     "trend-holo": 0.24,
+     "avg1-holo": 0.5,
+     "avg7-holo": 0.2,
+     "avg30-holo": 0.2
+    },
+    "tcgplayer": null
+   }
+  },
+  {
+   "type": "normal",
+   "size": "standard",
+   "stamp": [
+    "player-rewards-program"
+   ],
+   "thirdParty": {
+    "tcgplayer": 515640
+   },
+   "variantId": "gx8bq2hegum3q6irsxlvqxm955ikw9gd1h311",
+   "pricing": {
+    "cardmarket": null,
+    "tcgplayer": null
+   }
+  },
+  {
+   "type": "reverse",
+   "size": "standard",
+   "foil": "cosmos",
+   "thirdParty": {
+    "cardmarket": 735364,
+    "tcgplayer": 517177
+   },
+   "variantId": "3ts5hd5swdcuwzv63t639rp",
+   "pricing": {
+    "cardmarket": {
+     "updated": "2026-11-22T22:24:06.184Z",
+     "unit": "EUR",
+     "idProduct": 735364,
+     "avg": 0.41,
+     "low": 0.02,
+     "trend": 0.33,
+     "avg1": 0.21,
+     "avg7": 0.34,
+     "avg30": 0.37,
+     "avg-holo": null,
+     "low-holo": null,
+     "trend-holo": 0,
+     "avg1-holo": null,
+     "avg7-holo": null,
+     "avg30-holo": null
+    },
+    "tcgplayer": null
+   }
+  },
+  {
+   "type": "reverse",
+   "size": "standard",
+   "stamp": [
+    "player-rewards-program"
+   ],
+   "foil": "cosmos",
+   "thirdParty": {
+    "tcgplayer": 622935
+   },
+   "variantId": "4f6221d6q70q1pd5gz5mpleqajtabtd6nalq8mg91zztu",
+   "pricing": {
+    "cardmarket": null,
+    "tcgplayer": null
+   }
+  },
+  {
+   "type": "reverse",
+   "size": "standard",
+   "foil": "pokeball",
+   "thirdParty": {
+    "cardmarket": 780803,
+    "tcgplayer": 562155
+   },
+   "variantId": "3739bbtj3i910y5ynn9xc6ryf",
+   "pricing": {
+    "cardmarket": {
+     "updated": "2026-11-22T22:24:06.184Z",
+     "unit": "EUR",
+     "idProduct": 780803,
+     "avg": null,
+     "low": 0.02,
+     "trend": 0,
+     "avg1": null,
+     "avg7": null,
+     "avg30": null,
+     "avg-holo": 0.19,
+     "low-holo": 0.02,
+     "trend-holo": 0.13,
+     "avg1-holo": 0.1,
+     "avg7-holo": 0.18,
+     "avg30-holo": 0.2
+    },
+    "tcgplayer": {
+     "unit": "USD",
+     "updated": "2026-11-22T22:24:07.053Z",
+     "reverse-holofoil": {
+      "productId": 562155,
+      "lowPrice": 0.1,
+      "midPrice": 0.52,
+      "highPrice": 999,
+      "marketPrice": 0.55,
+      "directLowPrice": 0.65
+     }
+    }
+   }
+  },
+  {
+   "type": "reverse",
+   "size": "standard",
+   "stamp": [
+    "professor-program"
+   ],
+   "foil": "cosmos",
+   "thirdParty": {
+    "tcgplayer": 599455
+   },
+   "variantId": "9c65uu02o61jw39cfwj25zehzm7vtmrthwuo6xen",
+   "pricing": {
+    "cardmarket": null,
+    "tcgplayer": null
+   }
+  }
+ ],
+ "energyType": "Normal",
+ "legal": {
+  "standard": true,
+  "expanded": true
+ },
+ "updated": "2026-06-18T14:32:08+01:00",
+ "pricing": {
+  "cardmarket": {
+   "updated": "2026-11-22T22:24:06.184Z",
+   "unit": "EUR",
+   "idProduct": 689750,
+   "avg": 0.03,
+   "low": 0.02,
+   "trend": 0.03,
+   "avg1": 0.02,
+   "avg7": 0.03,
+   "avg30": 0.03,
+   "avg-holo": 0.14,
+   "low-holo": 0.02,
+   "trend-holo": 0.24,
+   "avg1-holo": 0.5,
+   "avg7-holo": 0.2,
+   "avg30-holo": 0.2
+  },
+  "tcgplayer": null
+ }
+}

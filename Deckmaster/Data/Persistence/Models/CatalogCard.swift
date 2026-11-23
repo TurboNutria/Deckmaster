@@ -6,8 +6,8 @@ extension SchemaV1 {
     /// One printing of a card.
     ///
     /// The index fields are filled for every card on first launch. The detail
-    /// fields stay empty until the card is opened, scanned or added
-    /// (`hasDetails`), and the functional key is computed from them.
+    /// fields stay empty until the card is opened, scanned or added, and the
+    /// functional key is computed from them.
     @Model nonisolated final class CatalogCard {
         #Index<CatalogCard>([\.cardID], [\.normalizedName], [\.setID, \.numberKey], [\.functionalKey])
 
@@ -26,7 +26,9 @@ extension SchemaV1 {
         var imageBaseURL: URL?
 
         // Details
-        var hasDetails: Bool = false
+        /// Nil until details are downloaded. They are refreshed when old,
+        /// because legality changes with each rotation.
+        var detailsFetchedAt: Date?
         var categoryRaw: String?
         var rarity: String?
         var illustrator: String?
