@@ -6,6 +6,7 @@ struct SidebarView: View {
     @Binding var selection: SidebarItem?
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
+    @Environment(\.dependencies) private var dependencies
     @State private var isShowingSettings = false
 
     var body: some View {
@@ -17,7 +18,7 @@ struct SidebarView: View {
         .navigationTitle(trainerName)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                TrainerAvatarView(photo: profiles.first?.avatarPhoto)
+                TrainerAvatarView(avatar: profiles.first?.avatar ?? .none)
                     .frame(width: 32, height: 32)
                     .accessibilityHidden(true)
             }
@@ -28,7 +29,7 @@ struct SidebarView: View {
             }
         }
         .sheet(isPresented: $isShowingSettings) {
-            SettingsView()
+            SettingsView(viewModel: SettingsViewModel(dependencies: dependencies))
         }
     }
 

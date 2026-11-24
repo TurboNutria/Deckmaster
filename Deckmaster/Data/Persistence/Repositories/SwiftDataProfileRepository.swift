@@ -8,7 +8,7 @@ final class SwiftDataProfileRepository: ProfileRepository {
         self.context = context
     }
 
-    func saveProfile(name: String, photo: Data?) throws {
+    func saveProfile(name: String, avatar: TrainerAvatar) throws {
         let profiles = try context.fetch(FetchDescriptor<TrainerProfile>(sortBy: [SortDescriptor(\.createdAt)]))
         let profile = profiles.first ?? TrainerProfile(name: name)
         if profiles.isEmpty {
@@ -18,7 +18,8 @@ final class SwiftDataProfileRepository: ProfileRepository {
             context.delete(duplicate)
         }
         profile.name = name
-        profile.avatarPhoto = photo
+        profile.avatarPhoto = avatar.photo
+        profile.avatarCardID = avatar.cardID
         try context.save()
     }
 }

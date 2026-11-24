@@ -7,7 +7,9 @@ import SwiftUI
 /// `-DeckmasterSampleData YES`. Sets and counts are real; owned copies are not.
 enum SampleData {
     static func makeDependencies() -> AppDependencies {
-        let dependencies = AppDependencies(modelContainer: try! StoreFactory.makeContainer(at: .inMemory))
+        // The sample catalog is made up: keep the launch check from refreshing it.
+        UserDefaults.scratch.set(Date.now, forKey: CatalogUpdater.lastUpdatedKey)
+        let dependencies = AppDependencies(modelContainer: try! StoreFactory.makeContainer(at: .inMemory), defaults: .scratch)
         seed(dependencies.modelContainer.mainContext)
         return dependencies
     }

@@ -7,6 +7,7 @@ import UIKit
 /// the server again, which also makes images available offline.
 nonisolated final class ImageCache: Sendable {
     let session: URLSession
+    private let directory: URL
     private let cache: URLCache
     // NSCache is thread-safe; it is only not annotated as Sendable.
     private nonisolated(unsafe) let decoded = NSCache<NSURL, UIImage>()
@@ -16,6 +17,7 @@ nonisolated final class ImageCache: Sendable {
         memoryCapacity: Int = 64 << 20,
         diskCapacity: Int = 1 << 30
     ) {
+        self.directory = directory
         cache = URLCache(memoryCapacity: memoryCapacity, diskCapacity: diskCapacity, directory: directory)
         let configuration = URLSessionConfiguration.default
         configuration.urlCache = cache
@@ -48,9 +50,18 @@ nonisolated final class ImageCache: Sendable {
         return image
     }
 
-    /// Bytes on disk, for Settings.
-    var diskUsage: Int {
-        cache.currentDiskUsage
+    /// Bytes on disk, for Settings. Measured on the folder: `URLCache.currentDiskUsage`
+    /// still reports the old size for a while after clearing.
+    @concurrent
+    func diskUsage() async -> Int {
+        let keys: Set<URLResourceKey> = [.totalFileAllocatedSizeKey, .isRegularFileKey]
+        guard let files = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: Array(keys)) else { return 0 }
+        var total = 0
+        while let file = files.nextObject() as? URL {
+            guard let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            total += values.totalFileAllocatedSize ?? 0
+        }
+        return total
     }
 
     func removeAll() {

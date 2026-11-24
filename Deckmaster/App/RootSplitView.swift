@@ -24,16 +24,21 @@ struct RootSplitView: View {
         }
         .sheet(isPresented: $isShowingOnboarding) {
             OnboardingView(viewModel: OnboardingViewModel(
-                indexer: dependencies.catalogIndexer,
+                indexer: dependencies.catalogUpdater,
                 profiles: dependencies.profiles,
                 name: profiles.first?.name ?? "",
-                photo: profiles.first?.avatarPhoto
+                avatar: profiles.first?.avatar ?? .none
             ))
         }
         .onChange(of: needsOnboarding, initial: true) { _, needed in
             // Only opens it: the sheet closes itself when the trainer taps Start,
             // not when the first set lands mid-download.
             if needed { isShowingOnboarding = true }
+        }
+        .task {
+            // New sets come out every few months; a weekly check is plenty.
+            guard !needsOnboarding else { return }
+            await dependencies.catalogUpdater.updateIfStale()
         }
         .onChange(of: horizontalSizeClass, initial: true) { _, sizeClass in
             // Regular width always shows a detail column, so it starts on Collection.

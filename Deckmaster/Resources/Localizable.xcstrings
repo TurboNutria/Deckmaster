@@ -171,6 +171,26 @@
         }
       }
     },
+    "Card data is checked for new sets once a week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada semana se comprueba si hay expansiones nuevas."
+          }
+        }
+      }
+    },
+    "Card images" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes de cartas"
+          }
+        }
+      }
+    },
     "Card index" : {
       "localizations" : {
         "es" : {
@@ -187,6 +207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Índice de cartas listo"
+          }
+        }
+      }
+    },
+    "Card name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la carta"
           }
         }
       }
@@ -221,6 +251,16 @@
         }
       }
     },
+    "Cards you add to your collection can be your avatar." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cartas que añadas a tu colección pueden ser tu avatar."
+          }
+        }
+      }
+    },
     "Cards, sets or Pokémon" : {
       "localizations" : {
         "es" : {
@@ -251,6 +291,16 @@
         }
       }
     },
+    "Choose a card" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una carta"
+          }
+        }
+      }
+    },
     "Choose a photo" : {
       "localizations" : {
         "es" : {
@@ -267,6 +317,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una sección"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        }
+      }
+    },
+    "Clear card images" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar imágenes de cartas"
+          }
+        }
+      }
+    },
+    "Clear card images?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar las imágenes de cartas?"
           }
         }
       }
@@ -391,16 +471,6 @@
         }
       }
     },
-    "Image cache" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caché de imágenes"
-          }
-        }
-      }
-    },
     "In decks" : {
       "localizations" : {
         "es" : {
@@ -427,6 +497,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Faltan"
+          }
+        }
+      }
+    },
+    "Name and avatar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre y avatar"
+          }
+        }
+      }
+    },
+    "No cards yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay cartas"
           }
         }
       }
@@ -467,6 +557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No legal"
+          }
+        }
+      }
+    },
+    "Not updated yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin actualizar"
           }
         }
       }
@@ -601,16 +701,6 @@
         }
       }
     },
-    "Refresh card data" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizar datos de cartas"
-          }
-        }
-      }
-    },
     "Regulation mark" : {
       "localizations" : {
         "es" : {
@@ -741,12 +831,42 @@
         }
       }
     },
+    "TCGdex" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCGdex"
+          }
+        }
+      }
+    },
+    "That photo couldn’t be used. Try another one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa foto no se puede usar. Prueba con otra."
+          }
+        }
+      }
+    },
     "The card database isn’t responding. Try again in a moment." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La base de datos de cartas no responde. Inténtalo de nuevo en un momento."
+          }
+        }
+      }
+    },
+    "They download again when you open a set. Your collection isn’t affected." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se vuelven a descargar al abrir una expansión. Tu colección no cambia."
           }
         }
       }
@@ -791,12 +911,52 @@
         }
       }
     },
+    "Update card data" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar datos de cartas"
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado %@"
+          }
+        }
+      }
+    },
+    "Use a card from your collection" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar una carta de tu colección"
+          }
+        }
+      }
+    },
     "Variant" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variante"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión"
           }
         }
       }

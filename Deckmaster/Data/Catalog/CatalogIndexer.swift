@@ -22,7 +22,7 @@ actor CatalogIndexer: ModelActor {
         self.maxConcurrentRequests = maxConcurrentRequests
     }
 
-    func indexCatalog(onProgress: @Sendable (CatalogIndexProgress) async -> Void = { _ in }) async throws {
+    func indexCatalog(onProgress: @escaping @Sendable (CatalogIndexProgress) async -> Void = { _ in }) async throws {
         let client = client
         var seriesByID = try existing(CatalogSeries.self) { $0.seriesID }
         var setsByID = try existing(CatalogSet.self) { $0.setID }

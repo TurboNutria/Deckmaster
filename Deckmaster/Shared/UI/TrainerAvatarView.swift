@@ -1,22 +1,25 @@
 import SwiftUI
 import UIKit
 
-/// The trainer's photo, or a generic symbol until there is one.
-/// Choosing a card as avatar arrives with onboarding.
+/// The trainer's photo or card in a circle, or a generic symbol.
 struct TrainerAvatarView: View {
-    let photo: Data?
+    let avatar: TrainerAvatar
 
     var body: some View {
-        if let photo, let image = UIImage(data: photo) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .clipShape(.circle)
-        } else {
-            Image(systemName: "person.crop.circle.fill")
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.tint)
+        switch avatar {
+        case .photo(let data):
+            if let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .clipShape(.circle)
+            } else {
+                TrainerAvatarSymbolView()
+            }
+        case .card(let id):
+            CardAvatarView(cardID: id)
+        case .none:
+            TrainerAvatarSymbolView()
         }
     }
 }

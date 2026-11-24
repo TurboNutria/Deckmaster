@@ -13,7 +13,7 @@ struct OnboardingView: View {
         NavigationStack {
             Form {
                 Section {
-                    AvatarPhotoPicker(photo: viewModel.photo, isProcessing: viewModel.isProcessingPhoto) { data in
+                    AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
                         await viewModel.setPhoto(data)
                     }
                 }

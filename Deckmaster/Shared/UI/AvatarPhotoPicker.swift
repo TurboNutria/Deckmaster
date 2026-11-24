@@ -1,9 +1,9 @@
 import PhotosUI
 import SwiftUI
 
-/// The avatar with buttons to pick or remove a photo. Reused by Settings › Profile.
+/// The avatar with buttons to pick a photo or remove the avatar. Reused by Settings › Profile.
 struct AvatarPhotoPicker: View {
-    let photo: Data?
+    let avatar: TrainerAvatar
     let isProcessing: Bool
     let onPick: (Data?) async -> Void
 
@@ -11,7 +11,7 @@ struct AvatarPhotoPicker: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            TrainerAvatarView(photo: photo)
+            TrainerAvatarView(avatar: avatar)
                 .frame(width: 96, height: 96)
                 .overlay {
                     if isProcessing { ProgressView() }
@@ -19,13 +19,13 @@ struct AvatarPhotoPicker: View {
                 .accessibilityHidden(true)
             HStack(spacing: 20) {
                 PhotosPicker(selection: $item, matching: .images) {
-                    if photo == nil {
+                    if avatar.photo == nil {
                         Text("Choose a photo")
                     } else {
                         Text("Change photo")
                     }
                 }
-                if photo != nil {
+                if avatar != .none {
                     Button("Remove", role: .destructive) {
                         item = nil
                         Task { await onPick(nil) }

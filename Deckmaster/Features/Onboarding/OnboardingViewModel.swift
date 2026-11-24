@@ -21,7 +21,7 @@ final class OnboardingViewModel {
     }
 
     var name: String
-    private(set) var photo: Data?
+    private(set) var avatar: TrainerAvatar
     private(set) var downloadState: DownloadState = .idle
     private(set) var isProcessingPhoto = false
     private(set) var saveError: LocalizedStringResource?
@@ -30,11 +30,11 @@ final class OnboardingViewModel {
     private let profiles: any ProfileRepository
     private var downloadTask: Task<Void, Never>?
 
-    init(indexer: any CatalogIndexing, profiles: any ProfileRepository, name: String = "", photo: Data? = nil) {
+    init(indexer: any CatalogIndexing, profiles: any ProfileRepository, name: String = "", avatar: TrainerAvatar = .none) {
         self.indexer = indexer
         self.profiles = profiles
         self.name = name
-        self.photo = photo
+        self.avatar = avatar
     }
 
     var trimmedName: String {
@@ -69,11 +69,13 @@ final class OnboardingViewModel {
 
     func setPhoto(_ data: Data?) async {
         guard let data else {
-            photo = nil
+            avatar = .none
             return
         }
         isProcessingPhoto = true
-        photo = await AvatarPhoto.prepare(data) ?? photo
+        if let prepared = await AvatarPhoto.prepare(data) {
+            avatar = .photo(prepared)
+        }
         isProcessingPhoto = false
     }
 
@@ -82,7 +84,7 @@ final class OnboardingViewModel {
     func finish() -> Bool {
         guard canStart else { return false }
         do {
-            try profiles.saveProfile(name: trimmedName, photo: photo)
+            try profiles.saveProfile(name: trimmedName, avatar: avatar)
             saveError = nil
             return true
         } catch {

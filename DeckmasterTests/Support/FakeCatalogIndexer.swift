@@ -15,7 +15,7 @@ nonisolated final class FakeCatalogIndexer: CatalogIndexing {
         self.behaviour = LockedBox(behaviour)
     }
 
-    func indexCatalog(onProgress: @Sendable (CatalogIndexProgress) async -> Void) async throws {
+    func indexCatalog(onProgress: @escaping @Sendable (CatalogIndexProgress) async -> Void) async throws {
         runs.update { $0 += 1 }
         switch behaviour.value {
         case .succeed(let sets):

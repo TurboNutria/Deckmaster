@@ -61,7 +61,7 @@ struct OnboardingViewModelTests {
         let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)))
         await viewModel.downloadCatalog()
         viewModel.name = "  Aura "
-        await viewModel.setPhoto(try samplePhoto(width: 1200, height: 800))
+        await viewModel.setPhoto(try SamplePhoto.png(width: 1200, height: 800))
 
         #expect(viewModel.finish())
 
@@ -81,15 +81,5 @@ struct OnboardingViewModelTests {
 
     private func makeViewModel(_ indexer: FakeCatalogIndexer) -> OnboardingViewModel {
         OnboardingViewModel(indexer: indexer, profiles: profiles)
-    }
-
-    private func samplePhoto(width: CGFloat, height: CGFloat) throws -> Data {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { context in
-            UIColor.systemBlue.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        }
-        return try #require(image.pngData())
     }
 }

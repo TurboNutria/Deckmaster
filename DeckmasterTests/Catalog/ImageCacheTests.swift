@@ -21,6 +21,16 @@ struct ImageCacheTests {
         #expect(cache.session.configuration.requestCachePolicy == .returnCacheDataElseLoad)
     }
 
+    @Test func diskUsageCountsTheFilesInTheFolder() async throws {
+        let folder = temporaryFolder()
+        let cache = ImageCache(directory: folder)
+        let before = await cache.diskUsage()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data(count: 64_000).write(to: folder.appending(path: "image"))
+
+        #expect(await cache.diskUsage() >= before + 64_000)
+    }
+
     @Test func aLoadedImageIsKeptDecodedInMemory() async throws {
         let cache = ImageCache(directory: temporaryFolder())
         let file = temporaryFolder().appending(path: "card.png")
