@@ -9,6 +9,7 @@ final class AppDependencies {
     let profiles: any ProfileRepository
     let catalogIndexer: any CatalogIndexing
     let cardDetails: any CardDetailsLoading
+    let matcher: any CardMatching
     let images: ImageCache
 
     init(modelContainer: ModelContainer, client: any TCGdexFetching = TCGdexClient(), images: ImageCache = ImageCache()) {
@@ -17,6 +18,7 @@ final class AppDependencies {
         self.profiles = SwiftDataProfileRepository(context: modelContainer.mainContext)
         self.catalogIndexer = CatalogIndexer(modelContainer: modelContainer, client: client)
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
+        self.matcher = CardMatcher(modelContainer: modelContainer)
         self.images = images
     }
 

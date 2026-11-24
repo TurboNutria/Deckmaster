@@ -38,6 +38,12 @@ actor CardDetailsLoader: ModelActor {
             return fetchedAt.timeIntervalSince(fetched) > Self.maxDetailsAge
         }
 
+        // Copies may have been added after these details arrived.
+        for card in cards where !stale.contains(where: { $0.cardID == card.cardID }) {
+            try fillMissingKeys(of: card)
+        }
+        try modelContext.save()
+
         try await forEachConcurrently(stale.map(\.cardID), limit: maxConcurrentRequests) { id in
             try await client.card(id: id)
         } handle: { dto in

@@ -1,0 +1,99 @@
+import DeckmasterDomain
+import Foundation
+import SwiftData
+import Testing
+@testable import Deckmaster
+
+struct ScannerViewModelTests {
+    private let context: ModelContext
+    private let matcher = FakeCardMatcher()
+    private let loader = FakeCardDetailsLoader()
+    private let viewModel: ScannerViewModel
+
+    private let masquerain = CollectibleCard(cardID: "me06-003", setID: "me06", name: "Masquerain", functionalKey: nil)
+    private let iono = CollectibleCard(cardID: "sv02-185", setID: "sv02", name: "Iono", functionalKey: .trainer(name: "Iono"))
+
+    init() throws {
+        context = ModelContext(try StoreFactory.makeContainer(at: .inMemory))
+        viewModel = ScannerViewModel(matcher: matcher, collection: SwiftDataCollectionRepository(context: context), cardDetails: loader)
+    }
+
+    @Test func anExactReadShowsTheCardAtOnce() async {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        #expect(viewModel.status == .matched(ScanMatch(card: masquerain, isExact: true)))
+    }
+
+    @Test func anInexactReadNeedsASecondAgreeingReading() async {
+        let match = ScanMatch(card: iono, isExact: false)
+        await read(match)
+        #expect(viewModel.status == .lookingForCard)
+
+        await read(match)
+        #expect(viewModel.status == .matched(match))
+    }
+
+    @Test func addingRecordsTheSessionAndWritesTheCollection() async throws {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        viewModel.selectedVariant = .reverse
+        viewModel.addCurrentCard()
+        viewModel.addCurrentCard()
+
+        #expect(viewModel.session.map(\.count) == [2])
+        #expect(viewModel.addedCount == 2)
+        let rows = try context.fetch(FetchDescriptor<OwnedCard>())
+        #expect(rows.map(\.quantity) == [2])
+        #expect(rows.first?.variant == .reverse)
+    }
+
+    @Test func undoRemovesWhatTheSessionAdded() async throws {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        viewModel.addCurrentCard()
+        let entry = try #require(viewModel.session.first)
+
+        viewModel.undo(entry)
+
+        #expect(viewModel.session.isEmpty)
+        #expect(try context.fetchCount(FetchDescriptor<OwnedCard>()) == 0)
+    }
+
+    @Test func continuousModeAddsEachCardOnceWhileItStaysInView() async throws {
+        viewModel.isContinuous = true
+        let match = ScanMatch(card: masquerain, isExact: true)
+        await read(match)
+        await read(match)
+        await read(match)
+
+        #expect(viewModel.addedCount == 1)
+    }
+
+    @Test func continuousModeAddsTheSameCardAgainAfterItLeaves() async throws {
+        viewModel.isContinuous = true
+        let match = ScanMatch(card: masquerain, isExact: true)
+        await read(match)
+        for _ in 0..<ScannerViewModel.readingsUntilCardLeft { await read(nil) }
+        await read(match)
+
+        #expect(viewModel.addedCount == 2)
+    }
+
+    @Test func aBriefMisreadKeepsTheCardOnScreen() async {
+        let match = ScanMatch(card: masquerain, isExact: true)
+        await read(match)
+        await read(nil)
+
+        #expect(viewModel.status == .matched(match))
+    }
+
+    @Test func aNewCardResetsTheVariant() async {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        viewModel.selectedVariant = .reverse
+        await read(ScanMatch(card: iono, isExact: true))
+
+        #expect(viewModel.selectedVariant == .normal)
+    }
+
+    private func read(_ match: ScanMatch?) async {
+        matcher.results.value = [match]
+        await viewModel.process(["any text"])
+    }
+}

@@ -5,10 +5,10 @@ import DeckmasterDomain
 @testable import Deckmaster
 
 struct CardDetailsLoaderTests {
-    private let container: ModelContainer
-    private let client = FakeTCGdexClient()
+    let container: ModelContainer
+    let client = FakeTCGdexClient()
     private let clock = LockedBox(Date(timeIntervalSince1970: 1_800_000_000))
-    private let loader: CardDetailsLoader
+    let loader: CardDetailsLoader
 
     init() throws {
         container = try StoreFactory.makeContainer(at: .inMemory)
@@ -74,5 +74,19 @@ struct CardDetailsLoaderTests {
 
     private func card(_ cardID: String) throws -> CatalogCard? {
         try ModelContext(container).fetch(FetchDescriptor<CatalogCard>(predicate: #Predicate { $0.cardID == cardID })).first
+    }
+}
+
+extension CardDetailsLoaderTests {
+    @Test func copiesAddedAfterTheDetailsStillGetTheKey() async throws {
+        try await loader.loadDetails(for: ["sv02-185"])
+        let context = ModelContext(container)
+        context.insert(OwnedCard(cardID: "sv02-185", variant: .normal, quantity: 1))
+        try context.save()
+
+        try await loader.loadDetails(for: ["sv02-185"])
+
+        #expect(client.requests.value == ["card-sv02-185"])
+        #expect(try ModelContext(container).fetch(FetchDescriptor<OwnedCard>()).first?.functionalKey == "trainer:iono")
     }
 }

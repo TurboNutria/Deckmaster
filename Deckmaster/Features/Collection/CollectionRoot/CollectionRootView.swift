@@ -7,7 +7,9 @@ import SwiftUI
 struct CollectionRootView: View {
     @Query(sort: \CatalogSeries.releaseDate, order: .reverse) private var series: [CatalogSeries]
     @Query private var owned: [OwnedCard]
+    @Environment(\.dependencies) private var dependencies
     @State private var searchText = ""
+    @State private var isScanning = false
     @State private var searchFilter = OwnershipFilter.all
 
     var body: some View {
@@ -33,6 +35,16 @@ struct CollectionRootView: View {
             }
         }
         .navigationTitle("Collection")
+        .toolbar {
+            if DataScannerView.isSupported {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Scan cards", systemImage: "camera.viewfinder") { isScanning = true }
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $isScanning) {
+            ScannerView(viewModel: ScannerViewModel(dependencies: dependencies))
+        }
         .searchable(text: $searchText, prompt: Text("Cards, sets or Pokémon"))
         .searchScopes($searchFilter, activation: .onSearchPresentation) {
             ForEach(OwnershipFilter.allCases) { option in
