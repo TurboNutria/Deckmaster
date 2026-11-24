@@ -21,7 +21,8 @@ final class ScannerViewModel {
         var count: Int
     }
 
-    /// Readings without a card before the tray clears and the same card can be added again.
+    /// Readings without a card before it counts as gone, so continuous mode can add it again.
+    /// The card stays in the tray until a different one is read.
     static let readingsUntilCardLeft = 3
 
     var isContinuous = false
@@ -118,7 +119,9 @@ final class ScannerViewModel {
             readingsWithoutCard += 1
             if readingsWithoutCard >= Self.readingsUntilCardLeft {
                 lastAutoAddedCardID = nil
-                status = readNumber ? .readingCard : .lookingForCard
+                if matchedCardID == nil {
+                    status = readNumber ? .readingCard : .lookingForCard
+                }
             }
             return
         }
@@ -128,10 +131,8 @@ final class ScannerViewModel {
         candidate = found
         guard isConfirmed else { return }
 
-        if status != .matched(found) {
-            if case .matched(let current) = status, current.card.cardID != found.card.cardID {
-                lastAutoAddedCardID = nil
-            }
+        if matchedCardID != found.card.cardID {
+            lastAutoAddedCardID = nil
             selectedVariant = .normal
             status = .matched(found)
             completeDetails(of: found.card)
@@ -140,6 +141,10 @@ final class ScannerViewModel {
             lastAutoAddedCardID = found.card.cardID
             addCurrentCard()
         }
+    }
+
+    private var matchedCardID: String? {
+        if case .matched(let match) = status { match.card.cardID } else { nil }
     }
 
     private func record(_ card: CollectibleCard, variant: CardVariant) {

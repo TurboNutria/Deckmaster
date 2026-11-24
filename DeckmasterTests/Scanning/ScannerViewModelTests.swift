@@ -84,6 +84,31 @@ struct ScannerViewModelTests {
         #expect(viewModel.status == .matched(match))
     }
 
+    @Test func theCardStaysAfterItLeavesTheCamera() async {
+        let match = ScanMatch(card: masquerain, isExact: true)
+        await read(match)
+        for _ in 0..<ScannerViewModel.readingsUntilCardLeft * 2 { await read(nil) }
+
+        #expect(viewModel.status == .matched(match))
+    }
+
+    @Test func theNextCardReplacesTheKeptOne() async {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        for _ in 0..<ScannerViewModel.readingsUntilCardLeft { await read(nil) }
+        await read(ScanMatch(card: iono, isExact: true))
+
+        #expect(viewModel.status == .matched(ScanMatch(card: iono, isExact: true)))
+    }
+
+    @Test func rereadingTheSameCardKeepsTheChosenVariant() async {
+        await read(ScanMatch(card: iono, isExact: false))
+        await read(ScanMatch(card: iono, isExact: false))
+        viewModel.selectedVariant = .reverse
+        await read(ScanMatch(card: iono, isExact: true))
+
+        #expect(viewModel.selectedVariant == .reverse)
+    }
+
     @Test func aNewCardResetsTheVariant() async {
         await read(ScanMatch(card: masquerain, isExact: true))
         viewModel.selectedVariant = .reverse
