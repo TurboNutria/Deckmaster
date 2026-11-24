@@ -51,12 +51,52 @@
         }
       }
     },
+    "Card index" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índice de cartas"
+          }
+        }
+      }
+    },
+    "Card index ready" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índice de cartas listo"
+          }
+        }
+      }
+    },
     "Catalog" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catálogo"
+          }
+        }
+      }
+    },
+    "Change photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar foto"
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir foto"
           }
         }
       }
@@ -121,6 +161,26 @@
         }
       }
     },
+    "Downloading card index" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando el índice de cartas"
+          }
+        }
+      }
+    },
+    "English catalog. Pokémon TCG Pocket sets are not included." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catálogo en inglés. No incluye las expansiones de Pokémon TCG Pocket."
+          }
+        }
+      }
+    },
     "Image cache" : {
       "localizations" : {
         "es" : {
@@ -137,6 +197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partidas"
+          }
+        }
+      }
+    },
+    "Preparing…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando…"
           }
         }
       }
@@ -161,6 +231,16 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "es" : {
@@ -171,12 +251,92 @@
         }
       }
     },
+    "Some sets couldn’t be downloaded. Try again to finish." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron descargar algunas expansiones. Vuelve a intentarlo para terminar."
+          }
+        }
+      }
+    },
+    "Something went wrong. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo ha fallado. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar"
+          }
+        }
+      }
+    },
+    "The card database isn’t responding. Try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La base de datos de cartas no responde. Inténtalo de nuevo en un momento."
+          }
+        }
+      }
+    },
     "Trainer" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenador"
+          }
+        }
+      }
+    },
+    "Trainer name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de entrenador"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        }
+      }
+    },
+    "Welcome, trainer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te damos la bienvenida"
+          }
+        }
+      }
+    },
+    "You’re offline. Connect to the internet and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes conexión. Conéctate a internet y vuelve a intentarlo."
           }
         }
       }

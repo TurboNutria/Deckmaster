@@ -6,6 +6,7 @@ import SwiftUI
 final class AppDependencies {
     let modelContainer: ModelContainer
     let collection: any CollectionRepository
+    let profiles: any ProfileRepository
     let catalogIndexer: any CatalogIndexing
     let cardDetails: any CardDetailsLoading
     let images: ImageCache
@@ -13,6 +14,7 @@ final class AppDependencies {
     init(modelContainer: ModelContainer, client: any TCGdexFetching = TCGdexClient(), images: ImageCache = ImageCache()) {
         self.modelContainer = modelContainer
         self.collection = SwiftDataCollectionRepository(context: modelContainer.mainContext)
+        self.profiles = SwiftDataProfileRepository(context: modelContainer.mainContext)
         self.catalogIndexer = CatalogIndexer(modelContainer: modelContainer, client: client)
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
         self.images = images

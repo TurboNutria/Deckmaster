@@ -1,8 +1,14 @@
+import SwiftData
 import SwiftUI
 
 struct RootSplitView: View {
     @Environment(NavigationModel.self) private var navigation
+    @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
+    @Query(Self.anyIndexedSet) private var indexedSets: [CatalogSet]
+    @State private var isShowingOnboarding = false
 
     var body: some View {
         @Bindable var navigation = navigation
@@ -16,6 +22,19 @@ struct RootSplitView: View {
                     }
             }
         }
+        .sheet(isPresented: $isShowingOnboarding) {
+            OnboardingView(viewModel: OnboardingViewModel(
+                indexer: dependencies.catalogIndexer,
+                profiles: dependencies.profiles,
+                name: profiles.first?.name ?? "",
+                photo: profiles.first?.avatarPhoto
+            ))
+        }
+        .onChange(of: needsOnboarding, initial: true) { _, needed in
+            // Only opens it: the sheet closes itself when the trainer taps Start,
+            // not when the first set lands mid-download.
+            if needed { isShowingOnboarding = true }
+        }
         .onChange(of: horizontalSizeClass, initial: true) { _, sizeClass in
             // Regular width always shows a detail column, so it starts on Collection.
             // Compact width starts on the sidebar, which is the home screen.
@@ -23,6 +42,18 @@ struct RootSplitView: View {
                 navigation.selection = .allSets
             }
         }
+    }
+
+    /// First launch, or the catalog store was lost: the app needs both a
+    /// profile and an index to be usable.
+    private var needsOnboarding: Bool {
+        profiles.isEmpty || indexedSets.isEmpty
+    }
+
+    private static var anyIndexedSet: FetchDescriptor<CatalogSet> {
+        var descriptor = FetchDescriptor<CatalogSet>(predicate: #Predicate { $0.isIndexed })
+        descriptor.fetchLimit = 1
+        return descriptor
     }
 }
 

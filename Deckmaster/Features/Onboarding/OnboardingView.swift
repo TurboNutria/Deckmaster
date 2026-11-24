@@ -1,0 +1,56 @@
+import SwiftUI
+
+/// Cannot be swiped away: it closes once the profile is saved.
+struct OnboardingView: View {
+    @State private var viewModel: OnboardingViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: OnboardingViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    AvatarPhotoPicker(photo: viewModel.photo, isProcessing: viewModel.isProcessingPhoto) { data in
+                        await viewModel.setPhoto(data)
+                    }
+                }
+                Section {
+                    TextField("Trainer name", text: $viewModel.name)
+                        .textContentType(.nickname)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                } header: {
+                    Text("Trainer name")
+                } footer: {
+                    if let saveError = viewModel.saveError {
+                        Text(saveError).foregroundStyle(.red)
+                    }
+                }
+                Section {
+                    CatalogDownloadStatusView(state: viewModel.downloadState) {
+                        viewModel.startDownload()
+                    }
+                } header: {
+                    Text("Card index")
+                } footer: {
+                    Text("English catalog. Pokémon TCG Pocket sets are not included.")
+                }
+            }
+            .navigationTitle("Welcome, trainer")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Start") {
+                        if viewModel.finish() { dismiss() }
+                    }
+                        .disabled(!viewModel.canStart)
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+        .onAppear { viewModel.startDownload() }
+        .onDisappear { viewModel.stopDownload() }
+    }
+}

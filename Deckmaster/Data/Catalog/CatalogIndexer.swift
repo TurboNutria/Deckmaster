@@ -49,9 +49,9 @@ actor CatalogIndexer: ModelActor {
         try await forEachConcurrently(setsToFetch, limit: maxConcurrentRequests) { id in
             do {
                 return (id, Result<TCGdexSet, any Error>.success(try await client.set(id: id)))
-            } catch is CancellationError {
-                throw CancellationError()
             } catch {
+                // URLSession reports cancellation as URLError(.cancelled), not CancellationError.
+                if Task.isCancelled { throw CancellationError() }
                 return (id, Result<TCGdexSet, any Error>.failure(error))
             }
         } handle: { id, result in
