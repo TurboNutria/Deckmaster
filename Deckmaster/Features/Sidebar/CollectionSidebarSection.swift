@@ -25,8 +25,7 @@ struct CollectionSidebarSection: View {
     }
 
     private var inProgress: [SetProgress] {
-        let entries = owned.map { SetProgress.Entry(cardID: $0.cardID, setID: $0.setID, addedAt: $0.addedAt) }
-        let totals = Dictionary(sets.map { ($0.setID, $0.totalCardCount) }, uniquingKeysWith: { first, _ in first })
-        return SetProgress.inProgress(owned: entries, totals: totals, limit: 5)
+        let counts = Dictionary(sets.map { ($0.setID, $0.officialCardCount) }, uniquingKeysWith: { first, _ in first })
+        return SetProgress.inProgress(owned: owned.map(\.progressEntry), officialCounts: counts, limit: 5)
     }
 }

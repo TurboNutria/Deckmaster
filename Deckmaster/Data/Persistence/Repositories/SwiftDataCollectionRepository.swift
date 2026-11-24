@@ -29,6 +29,14 @@ final class SwiftDataCollectionRepository: CollectionRepository {
         try context.save()
     }
 
+    func setFeatured(_ isFeatured: Bool, cardID: String) throws {
+        let rows = try context.fetch(FetchDescriptor<OwnedCard>(predicate: #Predicate { $0.cardID == cardID }))
+        for row in rows {
+            row.isFeatured = isFeatured
+        }
+        try context.save()
+    }
+
     func mergeDuplicates() throws {
         let all = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.addedAt)]))
         let groups = Dictionary(grouping: all) { [$0.cardID, $0.variantRaw] }

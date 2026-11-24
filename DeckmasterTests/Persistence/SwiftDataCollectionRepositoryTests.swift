@@ -7,9 +7,9 @@ import DeckmasterDomain
 struct SwiftDataCollectionRepositoryTests {
     private let container: ModelContainer
     private let context: ModelContext
-    private let repository: SwiftDataCollectionRepository
+    let repository: SwiftDataCollectionRepository
 
-    private let iono = CollectibleCard(cardID: "sv02-185", setID: "sv02", name: "Iono", functionalKey: .trainer(name: "Iono"))
+    let iono = CollectibleCard(cardID: "sv02-185", setID: "sv02", name: "Iono", functionalKey: .trainer(name: "Iono"))
 
     init() throws {
         container = try StoreFactory.makeContainer(at: .inMemory)
@@ -94,7 +94,20 @@ struct SwiftDataCollectionRepositoryTests {
         return row
     }
 
-    private func owned() throws -> [OwnedCard] {
+    func owned() throws -> [OwnedCard] {
         try context.fetch(FetchDescriptor<OwnedCard>())
+    }
+}
+
+extension SwiftDataCollectionRepositoryTests {
+    @Test func featuringMarksEveryVariantOfTheCard() throws {
+        try repository.add(1, of: iono, variant: .normal)
+        try repository.add(1, of: iono, variant: .reverse)
+
+        try repository.setFeatured(true, cardID: iono.cardID)
+        #expect(try owned().allSatisfy { $0.isFeatured })
+
+        try repository.setFeatured(false, cardID: iono.cardID)
+        #expect(try owned().allSatisfy { !$0.isFeatured })
     }
 }
