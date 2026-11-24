@@ -30,7 +30,6 @@ struct DeckmasterApp: App {
             RootSplitView()
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
-                .asyncImageURLSession(dependencies.images.session)
         }
         .modelContainer(dependencies.modelContainer)
     }
