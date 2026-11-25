@@ -1,0 +1,93 @@
+import OSLog
+import SwiftUI
+import VisionKit
+
+/// VisionKit's live text scanner. Reports every line of text in view on each change.
+struct DataScannerView: UIViewControllerRepresentable {
+    let onRecognize: @MainActor ([String]) -> Void
+
+    /// False on the simulator and on Mac.
+    static var isSupported: Bool {
+        DataScannerViewController.isSupported
+    }
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.text()],
+            qualityLevel: .accurate,
+            recognizesMultipleItems: true,
+            isHighFrameRateTrackingEnabled: false,
+            isPinchToZoomEnabled: true,
+            isGuidanceEnabled: false,
+            isHighlightingEnabled: true
+        )
+        scanner.delegate = context.coordinator
+        return scanner
+    }
+
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
+        context.coordinator.onRecognize = onRecognize
+        context.coordinator.startWhenVisible(scanner)
+    }
+
+    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
+        scanner.stopScanning()
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onRecognize: onRecognize)
+    }
+
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        var onRecognize: @MainActor ([String]) -> Void
+
+        private var isStarting = false
+
+        init(onRecognize: @escaping @MainActor ([String]) -> Void) {
+            self.onRecognize = onRecognize
+        }
+
+        /// Scanning only starts once the scanner's view is in a window, which
+        /// SwiftUI does not guarantee yet when it first updates the controller.
+        func startWhenVisible(_ scanner: DataScannerViewController) {
+            guard !scanner.isScanning, !isStarting else { return }
+            isStarting = true
+            Task {
+                for _ in 0..<40 where scanner.view.window == nil {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                do {
+                    try scanner.startScanning()
+                    Logger.scanner.info("Scanning started")
+                } catch {
+                    Logger.scanner.error("Could not start scanning: \(String(describing: error), privacy: .public)")
+                }
+                isStarting = false
+            }
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+            Logger.scanner.error("Scanner became unavailable: \(String(describing: error), privacy: .public)")
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            report(allItems)
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            report(allItems)
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            report(allItems)
+        }
+
+        private func report(_ items: [RecognizedItem]) {
+            let lines = items.flatMap { item -> [String] in
+                guard case .text(let text) = item else { return [] }
+                return text.transcript.components(separatedBy: .newlines)
+            }
+            onRecognize(lines)
+        }
+    }
+}

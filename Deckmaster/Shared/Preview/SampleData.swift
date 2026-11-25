@@ -1,0 +1,65 @@
+#if DEBUG
+import DeckmasterDomain
+import SwiftData
+import SwiftUI
+
+/// A small catalog and collection for previews and for launching with
+/// `-DeckmasterSampleData YES`. Sets and counts are real; owned copies are not.
+enum SampleData {
+    static func makeDependencies() -> AppDependencies {
+        // The sample catalog is made up: keep the launch check from refreshing it.
+        UserDefaults.scratch.set(Date.now, forKey: CatalogUpdater.lastUpdatedKey)
+        let dependencies = AppDependencies(modelContainer: try! StoreFactory.makeContainer(at: .inMemory), defaults: .scratch)
+        seed(dependencies.modelContainer.mainContext)
+        return dependencies
+    }
+
+    static func seed(_ context: ModelContext) {
+        let series = CatalogSeries(seriesID: "me", name: "Mega Evolution")
+        context.insert(series)
+
+        let sets: [(id: String, code: String, name: String, official: Int, total: Int, owned: Int)] = [
+            ("me06", "DLR", "Delta Reign", 103, 141, 58),
+            ("me05", "PBL", "Pitch Black", 84, 120, 22),
+            ("me03", "POR", "Perfect Order", 88, 124, 89),
+        ]
+        for (index, sample) in sets.enumerated() {
+            let set = CatalogSet(setID: sample.id, name: sample.name)
+            set.ptcglCode = sample.code
+            set.officialCardCount = sample.official
+            set.totalCardCount = sample.total
+            set.isIndexed = true
+            set.series = series
+            context.insert(set)
+
+            for number in 1...sample.owned {
+                let cardID = "\(sample.id)-\(String(format: "%03d", number))"
+                let owned = OwnedCard(cardID: cardID, variant: .normal, quantity: 1)
+                owned.setID = sample.id
+                owned.addedAt = .now.addingTimeInterval(Double(-index * 86_400 - number))
+                context.insert(owned)
+            }
+        }
+
+        context.insert(TrainerProfile(name: "Aura"))
+        try? context.save()
+    }
+}
+
+struct SampleDataPreview: PreviewModifier {
+    static func makeSharedContext() -> AppDependencies {
+        SampleData.makeDependencies()
+    }
+
+    func body(content: Content, context: AppDependencies) -> some View {
+        content
+            .modelContainer(context.modelContainer)
+            .environment(\.dependencies, context)
+            .environment(NavigationModel())
+    }
+}
+
+extension PreviewTrait where T == Preview.ViewTraits {
+    static var sampleData: Self { .modifier(SampleDataPreview()) }
+}
+#endif

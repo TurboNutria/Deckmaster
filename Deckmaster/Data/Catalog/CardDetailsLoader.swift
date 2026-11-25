@@ -1,0 +1,67 @@
+import Foundation
+import SwiftData
+
+/// Downloads card details on demand and computes their functional key.
+///
+/// Owned copies added before their details existed get the key filled in here.
+actor CardDetailsLoader: ModelActor {
+    /// Legality changes with each rotation, so details are refreshed after this.
+    static let maxDetailsAge: TimeInterval = 30 * 24 * 60 * 60
+
+    nonisolated let modelContainer: ModelContainer
+    nonisolated let modelExecutor: any ModelExecutor
+    private let client: any TCGdexFetching
+    private let now: @Sendable () -> Date
+    private let maxConcurrentRequests: Int
+
+    init(
+        modelContainer: ModelContainer,
+        client: any TCGdexFetching,
+        now: @escaping @Sendable () -> Date = { .now },
+        maxConcurrentRequests: Int = 6
+    ) {
+        self.modelContainer = modelContainer
+        self.modelExecutor = DefaultSerialModelExecutor(modelContext: ModelContext(modelContainer))
+        self.client = client
+        self.now = now
+        self.maxConcurrentRequests = maxConcurrentRequests
+    }
+
+    /// Cards that are not in the index are ignored.
+    func loadDetails(for cardIDs: [String]) async throws {
+        let client = client
+        let fetchedAt = now()
+        let cards = try modelContext.fetch(FetchDescriptor<CatalogCard>(predicate: #Predicate { cardIDs.contains($0.cardID) }))
+        let cardsByID = Dictionary(cards.map { ($0.cardID, $0) }, uniquingKeysWith: { first, _ in first })
+        let stale = cards.filter { card in
+            guard let fetched = card.detailsFetchedAt else { return true }
+            return fetchedAt.timeIntervalSince(fetched) > Self.maxDetailsAge
+        }
+
+        // Copies may have been added after these details arrived.
+        for card in cards where !stale.contains(where: { $0.cardID == card.cardID }) {
+            try fillMissingKeys(of: card)
+        }
+        try modelContext.save()
+
+        try await forEachConcurrently(stale.map(\.cardID), limit: maxConcurrentRequests) { id in
+            try await client.card(id: id)
+        } handle: { dto in
+            guard let card = cardsByID[dto.id] else { return }
+            card.updateDetails(from: dto, fetchedAt: fetchedAt)
+            try fillMissingKeys(of: card)
+            try modelContext.save()
+        }
+    }
+
+    private func fillMissingKeys(of card: CatalogCard) throws {
+        guard let key = card.functionalKey else { return }
+        let cardID = card.cardID
+        let owned = try modelContext.fetch(FetchDescriptor<OwnedCard>(
+            predicate: #Predicate { $0.cardID == cardID && $0.functionalKey == nil }
+        ))
+        for row in owned {
+            row.functionalKey = key
+        }
+    }
+}

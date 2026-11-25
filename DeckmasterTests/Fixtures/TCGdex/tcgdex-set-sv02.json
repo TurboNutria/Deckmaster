@@ -1,0 +1,52 @@
+{
+ "cardCount": {
+  "firstEd": 0,
+  "holo": 154,
+  "normal": 154,
+  "official": 193,
+  "reverse": 176,
+  "total": 279
+ },
+ "cards": [
+  {
+   "id": "sv02-001",
+   "image": "https://assets.tcgdex.net/en/sv/sv02/001",
+   "localId": "001",
+   "name": "Hoppip"
+  },
+  {
+   "id": "sv02-002",
+   "image": "https://assets.tcgdex.net/en/sv/sv02/002",
+   "localId": "002",
+   "name": "Skiploom"
+  },
+  {
+   "id": "sv02-003",
+   "image": "https://assets.tcgdex.net/en/sv/sv02/003",
+   "localId": "003",
+   "name": "Jumpluff"
+  },
+  {
+   "id": "sv02-185",
+   "image": "https://assets.tcgdex.net/en/sv/sv02/185",
+   "localId": "185",
+   "name": "Iono"
+  }
+ ],
+ "id": "sv02",
+ "legal": {
+  "expanded": true,
+  "standard": false
+ },
+ "logo": "https://assets.tcgdex.net/en/sv/sv02/logo",
+ "name": "Paldea Evolved",
+ "releaseDate": "2023-06-09",
+ "serie": {
+  "id": "sv",
+  "name": "Scarlet & Violet"
+ },
+ "symbol": "https://assets.tcgdex.net/univ/sv/sv02/symbol",
+ "abbreviation": {
+  "official": "PAL"
+ }
+}
