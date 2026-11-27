@@ -6,10 +6,6 @@
 	objectVersion = 90;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		000000000000000150000000 /* DeckmasterDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 000000000000000160000000 /* DeckmasterDomain */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXContainerItemProxy section */
 		000000000000000250000000 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -42,7 +38,6 @@
 		000000000000000130000000 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				000000000000000150000000 /* DeckmasterDomain in Frameworks */,
 			);
 		};
 		000000000000000230000000 /* Frameworks */ = {
@@ -88,9 +83,6 @@
 				000000000000000000000010 /* Deckmaster */,
 			);
 			name = Deckmaster;
-			packageProductDependencies = (
-				000000000000000160000000 /* DeckmasterDomain */,
-			);
 			productName = Deckmaster;
 			productReference = 000000000000000000000120 /* Deckmaster.app */;
 			productType = "com.apple.product-type.application";
@@ -145,9 +137,6 @@
 			);
 			mainGroup = 000000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				000000000000000170000000 /* XCLocalSwiftPackageReference "DeckmasterDomain" */,
-			);
 			preferredProjectObjectVersion = 90;
 			productRefGroup = 000000000000000000000020 /* Products */;
 			projectDirPath = "";
@@ -468,20 +457,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		000000000000000170000000 /* XCLocalSwiftPackageReference "DeckmasterDomain" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = DeckmasterDomain;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		000000000000000160000000 /* DeckmasterDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = DeckmasterDomain;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 000000000000000000000000 /* Project object */;
 }

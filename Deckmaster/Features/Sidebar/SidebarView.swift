@@ -3,6 +3,11 @@ import SwiftUI
 
 /// The home screen: on compact width it is what the app opens on.
 struct SidebarView: View {
+    private enum Constants {
+        static let avatarSide: CGFloat = 32
+        static let settingsSymbol = "gearshape"
+    }
+
     @Binding var selection: SidebarItem?
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
@@ -19,11 +24,11 @@ struct SidebarView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 TrainerAvatarView(avatar: profiles.first?.avatar ?? .none)
-                    .frame(width: 32, height: 32)
+                    .frame(width: Constants.avatarSide, height: Constants.avatarSide)
                     .accessibilityHidden(true)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") {
+                Button(.sidebarSettingsButton, systemImage: Constants.settingsSymbol) {
                     isShowingSettings = true
                 }
             }
@@ -35,6 +40,6 @@ struct SidebarView: View {
 
     private var trainerName: String {
         let name = profiles.first?.name ?? ""
-        return name.isEmpty ? String(localized: "Trainer") : name
+        return name.isEmpty ? String(localized: .commonDefaultTrainerNameLabel) : name
     }
 }

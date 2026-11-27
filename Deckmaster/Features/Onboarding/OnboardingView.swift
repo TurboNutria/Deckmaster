@@ -18,12 +18,12 @@ struct OnboardingView: View {
                     }
                 }
                 Section {
-                    TextField("Trainer name", text: $viewModel.name)
+                    TextField(.onboardingTrainerNamePlaceholder, text: $viewModel.name)
                         .textContentType(.nickname)
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                 } header: {
-                    Text("Trainer name")
+                    Text(.onboardingTrainerNameHeader)
                 } footer: {
                     if let saveError = viewModel.saveError {
                         Text(saveError).foregroundStyle(.red)
@@ -34,18 +34,18 @@ struct OnboardingView: View {
                         viewModel.startDownload()
                     }
                 } header: {
-                    Text("Card index")
+                    Text(.onboardingCardIndexHeader)
                 } footer: {
-                    Text("English catalog. Pokémon TCG Pocket sets are not included.")
+                    Text(.onboardingCardIndexFooter)
                 }
             }
-            .navigationTitle("Welcome, trainer")
+            .navigationTitle(.onboardingRootTitle)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Start") {
+                    Button(.onboardingStartButton) {
                         if viewModel.finish() { dismiss() }
                     }
-                        .disabled(!viewModel.canStart)
+                    .disabled(!viewModel.canStart)
                 }
             }
         }

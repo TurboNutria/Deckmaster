@@ -1,20 +1,26 @@
 import SwiftUI
 
 struct SidebarDestinationView: View {
+    private enum Constants {
+        static let decksSymbol = "rectangle.stack.fill"
+        static let playSymbol = "trophy"
+        static let chooseSectionSymbol = "sidebar.left"
+    }
+
     let item: SidebarItem?
 
     var body: some View {
         switch item {
         case .allSets:
-            CollectionRootView()
+            CollectionView()
         case .set(let id):
             SetDetailView(setID: id)
         case .allDecks:
-            ComingSoonView(title: "Decks", systemImage: "rectangle.stack.fill")
+            ComingSoonView(title: .decksRootTitle, systemImage: Constants.decksSymbol)
         case .allMatches:
-            ComingSoonView(title: "Play", systemImage: "trophy")
+            ComingSoonView(title: .playRootTitle, systemImage: Constants.playSymbol)
         case nil:
-            ContentUnavailableView("Choose a section", systemImage: "sidebar.left")
+            ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
         }
     }
 }

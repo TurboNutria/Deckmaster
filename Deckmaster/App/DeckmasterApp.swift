@@ -3,17 +3,24 @@ import SwiftUI
 
 @main
 struct DeckmasterApp: App {
+    private enum Constants {
+        /// Set by Xcode when the app hosts unit tests.
+        static let testConfigurationKey = "XCTestConfigurationFilePath"
+        /// Launch with `-DeckmasterSampleData YES` to open on the sample catalog.
+        static let sampleDataKey = "DeckmasterSampleData"
+    }
+
     @State private var dependencies: AppDependencies
     @State private var navigation = NavigationModel()
 
     init() {
         // Hosted unit tests launch the app too; keep them off the real stores.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+        if ProcessInfo.processInfo.environment[Constants.testConfigurationKey] != nil {
             _dependencies = State(initialValue: .inMemory)
             return
         }
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "DeckmasterSampleData") {
+        if UserDefaults.standard.bool(forKey: Constants.sampleDataKey) {
             _dependencies = State(initialValue: SampleData.makeDependencies())
             return
         }
@@ -27,7 +34,7 @@ struct DeckmasterApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootSplitView()
+            RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
         }

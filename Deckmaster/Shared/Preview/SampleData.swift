@@ -1,5 +1,4 @@
 #if DEBUG
-import DeckmasterDomain
 import SwiftData
 import SwiftUI
 
@@ -8,7 +7,7 @@ import SwiftUI
 enum SampleData {
     static func makeDependencies() -> AppDependencies {
         // The sample catalog is made up: keep the launch check from refreshing it.
-        UserDefaults.scratch.set(Date.now, forKey: CatalogUpdater.lastUpdatedKey)
+        UserDefaults.scratch.set(Date.now, forKey: CatalogUpdater.Constants.lastUpdatedKey)
         let dependencies = AppDependencies(modelContainer: try! StoreFactory.makeContainer(at: .inMemory), defaults: .scratch)
         seed(dependencies.modelContainer.mainContext)
         return dependencies

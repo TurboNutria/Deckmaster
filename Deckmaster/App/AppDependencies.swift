@@ -11,12 +11,16 @@ final class AppDependencies {
     let catalogUpdater: CatalogUpdater
     let cardDetails: any CardDetailsLoading
     let matcher: any CardMatching
-    let images: ImageCache
+    let images: any ImageCaching
+    let camera: any CameraAccessing
+
+    static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
     init(
         modelContainer: ModelContainer,
         client: any TCGdexFetching = TCGdexClient(),
-        images: ImageCache = ImageCache(),
+        images: any ImageCaching = ImageCache(),
+        camera: any CameraAccessing = CameraAccess(),
         defaults: UserDefaults = .standard
     ) {
         self.modelContainer = modelContainer
@@ -27,6 +31,7 @@ final class AppDependencies {
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
         self.matcher = CardMatcher(modelContainer: modelContainer)
         self.images = images
+        self.camera = camera
     }
 
     static func live() throws -> AppDependencies {
@@ -46,7 +51,7 @@ final class AppDependencies {
 extension UserDefaults {
     /// Emptied on every launch, for previews, tests and sample data.
     static let scratch: UserDefaults = {
-        let name = "dev.byaura.Deckmaster.scratch"
+        let name = AppDependencies.scratchSuiteName
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         return defaults

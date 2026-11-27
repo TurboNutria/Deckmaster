@@ -15,7 +15,7 @@ nonisolated final class FakeTCGdexClient: TCGdexFetching {
     private func respond<Response: Decodable>(_ name: String) throws -> Response {
         requests.update { $0.append(name) }
         if failing.value.contains(name) {
-            throw TCGdexError.httpStatus(503)
+            throw NetworkError.httpStatus(503)
         }
         return try Fixture.decode("tcgdex-\(name)")
     }

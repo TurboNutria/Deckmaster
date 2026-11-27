@@ -7,6 +7,6 @@ struct ProgressBarView: View {
     var body: some View {
         ProgressView(value: fraction)
             .progressViewStyle(.linear)
-            .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
+            .accessibilityValue(Text(fraction, format: .wholePercent))
     }
 }

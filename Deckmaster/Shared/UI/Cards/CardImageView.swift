@@ -2,10 +2,15 @@ import SwiftUI
 
 /// A card's art from TCGdex at card proportions, from the image cache when possible.
 struct CardImageView: View {
-    static let aspectRatio: CGFloat = 63 / 88
+    enum Constants {
+        /// A Pokémon card is 63 × 88 mm.
+        static let aspectRatio: CGFloat = 63 / 88
+        static let largeCornerRadius: CGFloat = 14
+        static let smallCornerRadius: CGFloat = 5
+    }
 
     let imageBaseURL: URL?
-    var quality: TCGdexAssets.Quality = .low
+    var quality: CardImageQuality = .low
 
     @Environment(\.dependencies) private var dependencies
     @State private var image: UIImage?
@@ -20,21 +25,18 @@ struct CardImageView: View {
                 CardPlaceholderView()
             }
         }
-        .aspectRatio(Self.aspectRatio, contentMode: .fit)
-        .clipShape(.rect(cornerRadius: quality == .high ? 14 : 5))
-        .task(id: url) {
-            guard let url else {
+        .aspectRatio(Constants.aspectRatio, contentMode: .fit)
+        .clipShape(.rect(cornerRadius: quality == .high ? Constants.largeCornerRadius : Constants.smallCornerRadius))
+        .task(id: imageBaseURL) {
+            guard let imageBaseURL else {
                 image = nil
                 return
             }
-            image = dependencies.images.cachedImage(for: url)
+            let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
+            image = loadCardImage.cached(baseURL: imageBaseURL, quality: quality)
             guard image == nil else { return }
             // Failures and cancellation leave the placeholder; the next appearance tries again.
-            image = try? await dependencies.images.image(for: url)
+            image = try? await loadCardImage.execute(baseURL: imageBaseURL, quality: quality)
         }
-    }
-
-    private var url: URL? {
-        imageBaseURL.map { TCGdexAssets.cardImage($0, quality: quality) }
     }
 }

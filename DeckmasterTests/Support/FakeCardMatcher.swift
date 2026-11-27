@@ -1,4 +1,3 @@
-import DeckmasterDomain
 @testable import Deckmaster
 
 /// Answers each match with the next queued result.

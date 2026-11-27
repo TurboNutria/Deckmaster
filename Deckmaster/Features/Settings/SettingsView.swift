@@ -17,8 +17,8 @@ struct SettingsView: View {
             Form {
                 Section {
                     NavigationLink {
-                        ProfileSettingsView(viewModel: ProfileSettingsViewModel(
-                            profiles: dependencies.profiles,
+                        ProfileView(viewModel: ProfileViewModel(
+                            dependencies: dependencies,
                             name: profile?.name ?? "",
                             avatar: profile?.avatar ?? .none
                         ))
@@ -27,27 +27,27 @@ struct SettingsView: View {
                     }
                 }
                 Section {
-                    CatalogRefreshRow(state: viewModel.catalog.state, lastUpdated: viewModel.catalog.lastUpdated) {
+                    CatalogRefreshRow(state: viewModel.catalogState, lastUpdated: viewModel.catalogLastUpdated) {
                         viewModel.updateCatalog()
                     }
                     ImageCacheRow(size: viewModel.imageCacheSize) {
-                        Task { await viewModel.clearImageCache() }
+                        Task { await viewModel.clearImages() }
                     }
                 } header: {
-                    Text("Catalog")
+                    Text(.settingsCatalogHeader)
                 } footer: {
-                    Text("Card data is checked for new sets once a week.")
+                    Text(.settingsCatalogFooter)
                 }
                 SettingsAboutSection()
             }
-            .navigationTitle("Settings")
+            .navigationTitle(.settingsRootTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDoneButton) { dismiss() }
                 }
             }
-            .task { await viewModel.measureImageCache() }
+            .task { await viewModel.measureImages() }
         }
     }
 }

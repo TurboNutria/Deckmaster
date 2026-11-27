@@ -26,15 +26,33 @@ final class OnboardingViewModel {
     private(set) var isProcessingPhoto = false
     private(set) var saveError: LocalizedStringResource?
 
-    private let indexer: any CatalogIndexing
-    private let profiles: any ProfileRepository
+    private let downloadCatalog: DownloadCatalogUseCase
+    private let saveProfile: SaveProfileUseCase
+    private let prepareAvatarPhoto: PrepareAvatarPhotoUseCase
     private var downloadTask: Task<Void, Never>?
 
-    init(indexer: any CatalogIndexing, profiles: any ProfileRepository, name: String = "", avatar: TrainerAvatar = .none) {
-        self.indexer = indexer
-        self.profiles = profiles
+    init(
+        downloadCatalog: DownloadCatalogUseCase,
+        saveProfile: SaveProfileUseCase,
+        prepareAvatarPhoto: PrepareAvatarPhotoUseCase = PrepareAvatarPhotoUseCase(),
+        name: String = "",
+        avatar: TrainerAvatar = .none
+    ) {
+        self.downloadCatalog = downloadCatalog
+        self.saveProfile = saveProfile
+        self.prepareAvatarPhoto = prepareAvatarPhoto
         self.name = name
         self.avatar = avatar
+    }
+
+    /// Onboarding downloads through the updater, so its run also counts as the last update.
+    convenience init(dependencies: AppDependencies, name: String, avatar: TrainerAvatar) {
+        self.init(
+            downloadCatalog: DownloadCatalogUseCase(indexer: dependencies.catalogUpdater),
+            saveProfile: SaveProfileUseCase(profiles: dependencies.profiles),
+            name: name,
+            avatar: avatar
+        )
     }
 
     var trimmedName: String {
@@ -47,7 +65,7 @@ final class OnboardingViewModel {
 
     func startDownload() {
         downloadTask?.cancel()
-        downloadTask = Task { await downloadCatalog() }
+        downloadTask = Task { await download() }
     }
 
     func stopDownload() {
@@ -55,10 +73,10 @@ final class OnboardingViewModel {
         downloadTask = nil
     }
 
-    func downloadCatalog() async {
-        downloadState = .downloading(fraction: 0)
+    func download() async {
+        downloadState = .downloading(fraction: .zero)
         do {
-            try await indexer.indexCatalog { @MainActor [weak self] progress in
+            try await downloadCatalog.execute { @MainActor [weak self] progress in
                 self?.downloadState = .downloading(fraction: progress.fraction)
             }
             downloadState = .ready
@@ -73,7 +91,7 @@ final class OnboardingViewModel {
             return
         }
         isProcessingPhoto = true
-        if let prepared = await AvatarPhoto.prepare(data) {
+        if let prepared = await prepareAvatarPhoto.execute(data) {
             avatar = .photo(prepared)
         }
         isProcessingPhoto = false
@@ -84,7 +102,7 @@ final class OnboardingViewModel {
     func finish() -> Bool {
         guard canStart else { return false }
         do {
-            try profiles.saveProfile(name: trimmedName, avatar: avatar)
+            try saveProfile.execute(name: trimmedName, avatar: avatar)
             saveError = nil
             return true
         } catch {

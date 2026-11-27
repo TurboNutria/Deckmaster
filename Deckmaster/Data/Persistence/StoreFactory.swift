@@ -9,6 +9,7 @@ import SwiftData
 nonisolated enum StoreFactory {
     static let catalogName = "Catalog"
     static let userDataName = "UserData"
+    static let storeExtension = "store"
 
     static func makeContainer(at location: StoreLocation = .applicationSupport) throws -> ModelContainer {
         if case .directory(let folder) = location {
@@ -35,7 +36,7 @@ nonisolated enum StoreFactory {
         case .inMemory:
             return ModelConfiguration(name, schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: cloudKit)
         case .directory(let folder):
-            return ModelConfiguration(name, schema: schema, url: folder.appending(path: "\(name).store"), cloudKitDatabase: cloudKit)
+            return ModelConfiguration(name, schema: schema, url: folder.appending(path: name).appendingPathExtension(storeExtension), cloudKitDatabase: cloudKit)
         }
     }
 }

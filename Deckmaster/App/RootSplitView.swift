@@ -8,7 +8,12 @@ struct RootSplitView: View {
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
     @Query(Self.anyIndexedSet) private var indexedSets: [CatalogSet]
+    @State private var viewModel: RootViewModel
     @State private var isShowingOnboarding = false
+
+    init(viewModel: RootViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
 
     var body: some View {
         @Bindable var navigation = navigation
@@ -24,8 +29,7 @@ struct RootSplitView: View {
         }
         .sheet(isPresented: $isShowingOnboarding) {
             OnboardingView(viewModel: OnboardingViewModel(
-                indexer: dependencies.catalogUpdater,
-                profiles: dependencies.profiles,
+                dependencies: dependencies,
                 name: profiles.first?.name ?? "",
                 avatar: profiles.first?.avatar ?? .none
             ))
@@ -36,9 +40,8 @@ struct RootSplitView: View {
             if needed { isShowingOnboarding = true }
         }
         .task {
-            // New sets come out every few months; a weekly check is plenty.
             guard !needsOnboarding else { return }
-            await dependencies.catalogUpdater.updateIfStale()
+            await viewModel.refreshCatalogIfStale()
         }
         .onChange(of: horizontalSizeClass, initial: true) { _, sizeClass in
             // Regular width always shows a detail column, so it starts on Collection.
@@ -55,6 +58,7 @@ struct RootSplitView: View {
         profiles.isEmpty || indexedSets.isEmpty
     }
 
+    /// One indexed set is enough to know the index exists.
     private static var anyIndexedSet: FetchDescriptor<CatalogSet> {
         var descriptor = FetchDescriptor<CatalogSet>(predicate: #Predicate { $0.isIndexed })
         descriptor.fetchLimit = 1
@@ -63,5 +67,6 @@ struct RootSplitView: View {
 }
 
 #Preview(traits: .sampleData) {
-    RootSplitView()
+    @Previewable @Environment(\.dependencies) var dependencies
+    RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
 }

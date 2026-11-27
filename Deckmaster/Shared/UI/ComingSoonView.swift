@@ -9,7 +9,7 @@ struct ComingSoonView: View {
         ContentUnavailableView {
             Label { Text(title) } icon: { Image(systemName: systemImage) }
         } description: {
-            Text("Coming soon")
+            Text(.commonComingSoonLabel)
         }
         .navigationTitle(Text(title))
     }
