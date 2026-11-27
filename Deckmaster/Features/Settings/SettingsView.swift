@@ -15,31 +15,35 @@ struct SettingsView: View {
         let profile = profiles.first
         NavigationStack {
             Form {
-                Section {
-                    NavigationLink {
-                        ProfileView(viewModel: ProfileViewModel(
-                            dependencies: dependencies,
-                            name: profile?.name ?? "",
-                            avatar: profile?.avatar ?? .none
-                        ))
-                    } label: {
-                        ProfileSettingsRow(name: profile?.name ?? "", avatar: profile?.avatar ?? .none)
+                Group {
+                    Section {
+                        NavigationLink {
+                            ProfileView(viewModel: ProfileViewModel(
+                                dependencies: dependencies,
+                                name: profile?.name ?? "",
+                                avatar: profile?.avatar ?? .none
+                            ))
+                        } label: {
+                            ProfileSettingsRow(name: profile?.name ?? "", avatar: profile?.avatar ?? .none)
+                        }
                     }
+                    Section {
+                        CatalogRefreshRow(state: viewModel.catalogState, lastUpdated: viewModel.catalogLastUpdated) {
+                            viewModel.updateCatalog()
+                        }
+                        ImageCacheRow(size: viewModel.imageCacheSize) {
+                            Task { await viewModel.clearImages() }
+                        }
+                    } header: {
+                        Text(.settingsCatalogHeader)
+                    } footer: {
+                        Text(.settingsCatalogFooter)
+                    }
+                    SettingsAboutSection()
                 }
-                Section {
-                    CatalogRefreshRow(state: viewModel.catalogState, lastUpdated: viewModel.catalogLastUpdated) {
-                        viewModel.updateCatalog()
-                    }
-                    ImageCacheRow(size: viewModel.imageCacheSize) {
-                        Task { await viewModel.clearImages() }
-                    }
-                } header: {
-                    Text(.settingsCatalogHeader)
-                } footer: {
-                    Text(.settingsCatalogFooter)
-                }
-                SettingsAboutSection()
+                .listRowBackground(Color.themeSurface)
             }
+            .themedGroupedList()
             .navigationTitle(.settingsRootTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

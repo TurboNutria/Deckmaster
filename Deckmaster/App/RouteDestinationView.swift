@@ -6,11 +6,14 @@ struct RouteDestinationView: View {
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {
-        switch route {
-        case .set(let id):
-            SetDetailView(setID: id)
-        case .card(let id):
-            CardDetailView(viewModel: CardDetailViewModel(cardID: id, dependencies: dependencies))
+        Group {
+            switch route {
+            case .set(let id):
+                SetDetailView(setID: id)
+            case .card(let id):
+                CardDetailView(viewModel: CardDetailViewModel(cardID: id, dependencies: dependencies))
+            }
         }
+        .containerBackground(.themeBackground, for: .navigation)
     }
 }

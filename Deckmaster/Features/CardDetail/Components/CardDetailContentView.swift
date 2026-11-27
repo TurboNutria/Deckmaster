@@ -41,19 +41,23 @@ struct CardDetailContentView: View {
                     Text(error).foregroundStyle(.red)
                 }
             }
+            .listRowBackground(Color.themeSurface)
 
             Section(.cardDetailPlayabilityHeader) {
                 CardPlayabilityRows(card: card, set: set, state: viewModel.detailsState) {
                     Task { await viewModel.loadDetails() }
                 }
             }
+            .listRowBackground(Color.themeSurface)
 
             if !printings.isEmpty {
                 Section(.cardDetailOtherPrintingsHeader) {
                     OtherPrintingsRow(cards: printings, setsByID: setsByID)
                 }
+                .listRowBackground(Color.themeSurface)
             }
         }
+        .themedGroupedList()
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

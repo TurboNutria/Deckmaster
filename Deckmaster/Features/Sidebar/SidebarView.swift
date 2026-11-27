@@ -26,8 +26,11 @@ struct SidebarView: View {
             }
             .listRowSeparator(.hidden)
             .listSectionSeparator(.hidden, edges: .top)
+            .listRowBackground(Color.clear)
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(.themeSidebar)
         .navigationTitle(trainerName)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

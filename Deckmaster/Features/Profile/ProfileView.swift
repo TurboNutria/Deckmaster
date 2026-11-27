@@ -14,31 +14,35 @@ struct ProfileView: View {
 
     var body: some View {
         Form {
-            Section {
-                AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
-                    await viewModel.setPhoto(data)
-                }
-                NavigationLink {
-                    AvatarCardPickerView(selectedCardID: viewModel.avatar.cardID) { id in
-                        viewModel.chooseCard(id: id)
+            Group {
+                Section {
+                    AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
+                        await viewModel.setPhoto(data)
                     }
-                } label: {
-                    Label(.profileUseCardLink, systemImage: Constants.useCardSymbol)
+                    NavigationLink {
+                        AvatarCardPickerView(selectedCardID: viewModel.avatar.cardID) { id in
+                            viewModel.chooseCard(id: id)
+                        }
+                    } label: {
+                        Label(.profileUseCardLink, systemImage: Constants.useCardSymbol)
+                    }
+                } footer: {
+                    if let saveError = viewModel.saveError {
+                        Text(saveError).foregroundStyle(.red)
+                    }
                 }
-            } footer: {
-                if let saveError = viewModel.saveError {
-                    Text(saveError).foregroundStyle(.red)
+                Section(.profileTrainerNameHeader) {
+                    TextField(.profileTrainerNamePlaceholder, text: $viewModel.name)
+                        .textContentType(.nickname)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused($isNameFocused)
+                        .onSubmit { viewModel.commitName() }
                 }
             }
-            Section(.profileTrainerNameHeader) {
-                TextField(.profileTrainerNamePlaceholder, text: $viewModel.name)
-                    .textContentType(.nickname)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .focused($isNameFocused)
-                    .onSubmit { viewModel.commitName() }
-            }
+            .listRowBackground(Color.themeSurface)
         }
+        .themedGroupedList()
         .navigationTitle(.profileRootTitle)
         .onChange(of: isNameFocused) { _, focused in
             if !focused { viewModel.commitName() }

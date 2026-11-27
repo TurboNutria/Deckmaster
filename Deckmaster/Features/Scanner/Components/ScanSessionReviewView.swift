@@ -18,7 +18,9 @@ struct ScanSessionReviewView: View {
                         viewModel.undo(entry)
                     }
                 }
+                .listRowBackground(Color.themeSurface)
             }
+            .themedGroupedList()
             .overlay {
                 if viewModel.session.isEmpty {
                     ContentUnavailableView(.scannerReviewEmptyLabel, systemImage: Constants.emptySymbol)

@@ -10,17 +10,20 @@ struct SidebarDestinationView: View {
     let item: SidebarItem?
 
     var body: some View {
-        switch item {
-        case .allSets:
-            CollectionView()
-        case .set(let id):
-            SetDetailView(setID: id)
-        case .allDecks:
-            ComingSoonView(title: .decksRootTitle, systemImage: Constants.decksSymbol)
-        case .allMatches:
-            ComingSoonView(title: .playRootTitle, systemImage: Constants.playSymbol)
-        case nil:
-            ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
+        Group {
+            switch item {
+            case .allSets:
+                CollectionView()
+            case .set(let id):
+                SetDetailView(setID: id)
+            case .allDecks:
+                ComingSoonView(title: .decksRootTitle, systemImage: Constants.decksSymbol)
+            case .allMatches:
+                ComingSoonView(title: .playRootTitle, systemImage: Constants.playSymbol)
+            case nil:
+                ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
+            }
         }
+        .containerBackground(.themeBackground, for: .navigation)
     }
 }

@@ -38,28 +38,32 @@ struct SearchView: View {
             }
         let exactSetIDs = setsMatchingCode.map(\.setID)
         List {
-            if let number = query.number, !exactSetIDs.isEmpty {
-                ExactNumberMatchesSection(setIDs: exactSetIDs, numberKey: number.key, setsByID: setsByID, filter: filter)
-            }
-            if !cards.isEmpty {
-                Section(.searchCardsHeader) {
-                    ForEach(cards) { card in
-                        NavigationLink(value: Route.card(id: card.cardID)) {
-                            SearchCardRow(card: card, set: setsByID[card.setID], quantity: quantities[card.cardID, default: 0])
+            Group {
+                if let number = query.number, !exactSetIDs.isEmpty {
+                    ExactNumberMatchesSection(setIDs: exactSetIDs, numberKey: number.key, setsByID: setsByID, filter: filter)
+                }
+                if !cards.isEmpty {
+                    Section(.searchCardsHeader) {
+                        ForEach(cards) { card in
+                            NavigationLink(value: Route.card(id: card.cardID)) {
+                                SearchCardRow(card: card, set: setsByID[card.setID], quantity: quantities[card.cardID, default: 0])
+                            }
+                        }
+                    }
+                }
+                if filter == .all, !setsMatchingName.isEmpty {
+                    Section(.searchSetsHeader) {
+                        ForEach(setsMatchingName) { set in
+                            NavigationLink(value: Route.set(id: set.setID)) {
+                                SearchSetRow(set: set)
+                            }
                         }
                     }
                 }
             }
-            if filter == .all, !setsMatchingName.isEmpty {
-                Section(.searchSetsHeader) {
-                    ForEach(setsMatchingName) { set in
-                        NavigationLink(value: Route.set(id: set.setID)) {
-                            SearchSetRow(set: set)
-                        }
-                    }
-                }
-            }
+            .listRowBackground(Color.themeSurface)
         }
+        .themedGroupedList()
         .overlay {
             if cards.isEmpty, setsMatchingName.isEmpty || filter != .all, exactSetIDs.isEmpty {
                 ContentUnavailableView.search(text: query.text)

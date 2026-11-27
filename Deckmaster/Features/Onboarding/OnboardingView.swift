@@ -12,33 +12,37 @@ struct OnboardingView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
-                        await viewModel.setPhoto(data)
+                Group {
+                    Section {
+                        AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
+                            await viewModel.setPhoto(data)
+                        }
+                    }
+                    Section {
+                        TextField(.onboardingTrainerNamePlaceholder, text: $viewModel.name)
+                            .textContentType(.nickname)
+                            .autocorrectionDisabled()
+                            .submitLabel(.done)
+                    } header: {
+                        Text(.onboardingTrainerNameHeader)
+                    } footer: {
+                        if let saveError = viewModel.saveError {
+                            Text(saveError).foregroundStyle(.red)
+                        }
+                    }
+                    Section {
+                        CatalogDownloadStatusView(state: viewModel.downloadState) {
+                            viewModel.startDownload()
+                        }
+                    } header: {
+                        Text(.onboardingCardIndexHeader)
+                    } footer: {
+                        Text(.onboardingCardIndexFooter)
                     }
                 }
-                Section {
-                    TextField(.onboardingTrainerNamePlaceholder, text: $viewModel.name)
-                        .textContentType(.nickname)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                } header: {
-                    Text(.onboardingTrainerNameHeader)
-                } footer: {
-                    if let saveError = viewModel.saveError {
-                        Text(saveError).foregroundStyle(.red)
-                    }
-                }
-                Section {
-                    CatalogDownloadStatusView(state: viewModel.downloadState) {
-                        viewModel.startDownload()
-                    }
-                } header: {
-                    Text(.onboardingCardIndexHeader)
-                } footer: {
-                    Text(.onboardingCardIndexFooter)
-                }
+                .listRowBackground(Color.themeSurface)
             }
+            .themedGroupedList()
             .navigationTitle(.onboardingRootTitle)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

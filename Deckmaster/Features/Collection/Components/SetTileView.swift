@@ -37,7 +37,7 @@ struct SetTileView: View {
         }
         .padding(Constants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: Constants.cornerRadius))
+        .background(.themeSurface, in: .rect(cornerRadius: Constants.cornerRadius))
         .contentShape(.rect(cornerRadius: Constants.cornerRadius))
         .accessibilityElement(children: .combine)
     }

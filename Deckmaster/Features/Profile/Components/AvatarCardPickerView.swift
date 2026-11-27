@@ -26,6 +26,7 @@ struct AvatarCardPickerView: View {
                 AvatarCardGridView(cardIDs: cardIDs, searchText: searchText, selectedCardID: selectedCardID, onChoose: onChoose)
             }
         }
+        .containerBackground(.themeBackground, for: .navigation)
         .navigationTitle(.profileChooseCardTitle)
         .searchable(text: $searchText, prompt: Text(.profileCardSearchPrompt))
     }

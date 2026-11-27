@@ -33,7 +33,7 @@ struct CollectionView: View {
                     }
                     .padding()
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(.themeGroupedBackground)
             } else {
                 SearchView(query: query, filter: searchFilter)
             }
