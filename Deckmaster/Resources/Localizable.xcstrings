@@ -1919,6 +1919,40 @@
         }
       }
     },
+    "sidebar.sectionCollapsed.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plegada"
+          }
+        }
+      }
+    },
+    "sidebar.sectionExpanded.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegada"
+          }
+        }
+      }
+    },
     "sidebar.settings.button" : {
       "extractionState" : "manual",
       "localizations" : {

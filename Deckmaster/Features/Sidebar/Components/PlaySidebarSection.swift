@@ -10,10 +10,15 @@ struct PlaySidebarSection: View {
     @SceneStorage(Constants.expandedKey) private var isExpanded = true
 
     var body: some View {
-        Section(.sidebarPlayHeader, isExpanded: $isExpanded) {
-            NavigationLink(value: SidebarItem.allMatches) {
-                Label(.sidebarAllMatchesLink, systemImage: Constants.allMatchesSymbol)
+        Section {
+            if isExpanded {
+                NavigationLink(value: SidebarItem.allMatches) {
+                    Label(.sidebarAllMatchesLink, systemImage: Constants.allMatchesSymbol)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
+        } header: {
+            SidebarSectionHeader(title: .sidebarPlayHeader, isExpanded: $isExpanded)
         }
     }
 }

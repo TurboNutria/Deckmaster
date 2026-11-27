@@ -16,10 +16,18 @@ struct SidebarView: View {
 
     var body: some View {
         List(selection: $selection) {
-            CollectionSidebarSection()
-            DecksSidebarSection()
-            PlaySidebarSection()
+            Group {
+                CollectionSidebarSection()
+                    .listSectionSeparator(.visible, edges: .bottom)
+                DecksSidebarSection()
+                    .listSectionSeparator(.visible, edges: .bottom)
+                PlaySidebarSection()
+                    .listSectionSeparator(.hidden)
+            }
+            .listRowSeparator(.hidden)
+            .listSectionSeparator(.hidden, edges: .top)
         }
+        .listStyle(.plain)
         .navigationTitle(trainerName)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

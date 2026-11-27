@@ -10,10 +10,15 @@ struct DecksSidebarSection: View {
     @SceneStorage(Constants.expandedKey) private var isExpanded = true
 
     var body: some View {
-        Section(.sidebarDecksHeader, isExpanded: $isExpanded) {
-            NavigationLink(value: SidebarItem.allDecks) {
-                Label(.sidebarAllDecksLink, systemImage: Constants.allDecksSymbol)
+        Section {
+            if isExpanded {
+                NavigationLink(value: SidebarItem.allDecks) {
+                    Label(.sidebarAllDecksLink, systemImage: Constants.allDecksSymbol)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
+        } header: {
+            SidebarSectionHeader(title: .sidebarDecksHeader, isExpanded: $isExpanded)
         }
     }
 }

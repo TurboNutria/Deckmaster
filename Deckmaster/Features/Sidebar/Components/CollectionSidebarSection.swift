@@ -13,15 +13,19 @@ struct CollectionSidebarSection: View {
     @SceneStorage(Constants.expandedKey) private var isExpanded = true
 
     var body: some View {
-        Section(.sidebarCollectionHeader, isExpanded: $isExpanded) {
-            NavigationLink(value: SidebarItem.allSets) {
-                Label(.sidebarAllSetsLink, systemImage: Constants.allSetsSymbol)
-            }
-            ForEach(inProgress, id: \.setID) { progress in
-                NavigationLink(value: SidebarItem.set(id: progress.setID)) {
+        Section {
+            if isExpanded {
+                NavigationLink(value: SidebarItem.allSets) {
+                    Label(.sidebarAllSetsLink, systemImage: Constants.allSetsSymbol)
+                }
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                ForEach(inProgress, id: \.setID) { progress in
                     SetProgressRow(name: setsByID[progress.setID]?.name ?? progress.setID, progress: progress)
+                        .tag(SidebarItem.set(id: progress.setID))
                 }
             }
+        } header: {
+            SidebarSectionHeader(title: .sidebarCollectionHeader, isExpanded: $isExpanded)
         }
     }
 
