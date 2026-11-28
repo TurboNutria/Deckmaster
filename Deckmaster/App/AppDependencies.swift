@@ -12,6 +12,7 @@ final class AppDependencies {
     let catalogUpdater: CatalogUpdater
     let cardDetails: any CardDetailsLoading
     let matcher: any CardMatching
+    let resolver: any CardResolving
     let images: any ImageCaching
     let camera: any CameraAccessing
 
@@ -32,6 +33,7 @@ final class AppDependencies {
         self.catalogUpdater = CatalogUpdater(indexer: catalogIndexer, defaults: defaults)
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
         self.matcher = CardMatcher(modelContainer: modelContainer)
+        self.resolver = CardResolver(modelContainer: modelContainer)
         self.images = images
         self.camera = camera
     }
