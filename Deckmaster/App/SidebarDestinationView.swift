@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SidebarDestinationView: View {
     private enum Constants {
-        static let playSymbol = "trophy"
         static let chooseSectionSymbol = "sidebar.left"
     }
 
@@ -22,7 +21,9 @@ struct SidebarDestinationView: View {
             case .deck(let id):
                 DeckDetailView(viewModel: DeckDetailViewModel(deckID: id, dependencies: dependencies))
             case .allMatches:
-                ComingSoonView(title: .playRootTitle, systemImage: Constants.playSymbol)
+                PlayView()
+            case .tournament(let id):
+                TournamentDetailView(viewModel: TournamentDetailViewModel(tournamentID: id, dependencies: dependencies))
             case nil:
                 ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
             }

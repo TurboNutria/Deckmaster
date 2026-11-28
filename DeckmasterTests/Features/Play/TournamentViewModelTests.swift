@@ -123,6 +123,7 @@ struct TournamentViewModelTests {
         await search.search("  ")
         #expect(search.results.isEmpty)
         #expect(venues.queries.value.isEmpty)
+        #expect(location.asks.value == 0, "Location isn't asked before anything is typed")
     }
 
     private func fetchTournament(_ uuid: UUID) throws -> Tournament {

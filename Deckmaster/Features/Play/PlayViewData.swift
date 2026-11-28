@@ -1,0 +1,69 @@
+import CoreLocation
+import Foundation
+
+/// What the Play root shows: tournaments in progress on top, then tournaments
+/// and casual matches by month, newest first, and the venues for the map.
+/// Tournament rounds show inside their tournament, never on their own.
+struct PlayViewData {
+    enum Item: Identifiable {
+        case tournament(Tournament)
+        case match(Match)
+
+        var id: UUID {
+            switch self {
+            case .tournament(let tournament): tournament.uuid
+            case .match(let match): match.uuid
+            }
+        }
+
+        var date: Date {
+            switch self {
+            case .tournament(let tournament): tournament.date
+            case .match(let match): match.date
+            }
+        }
+    }
+
+    struct Month: Identifiable {
+        /// The first day of the month.
+        let id: Date
+        let items: [Item]
+    }
+
+    struct Venue: Identifiable {
+        let id: UUID
+        let name: String
+        let coordinate: CLLocationCoordinate2D
+    }
+
+    let inProgress: [Tournament]
+    let months: [Month]
+    /// Hidden when it's empty: only tournaments with a place are on the map.
+    let venues: [Venue]
+    /// Nothing logged at all, whatever the filter.
+    let isEmpty: Bool
+
+    init(tournaments: [Tournament], casualMatches: [Match], filter: PlayFilter, calendar: Calendar = .current) {
+        isEmpty = tournaments.isEmpty && casualMatches.isEmpty
+        let shownTournaments = filter.showsTournaments ? tournaments : []
+        inProgress = shownTournaments.filter { !$0.isFinished }.sorted { $0.date > $1.date }
+
+        let items = shownTournaments.filter(\.isFinished).map(Item.tournament)
+            + (filter.showsCasual ? casualMatches.filter { $0.tournament == nil }.map(Item.match) : [])
+        let byMonth = Dictionary(grouping: items) { item in
+            calendar.dateInterval(of: .month, for: item.date)?.start ?? item.date
+        }
+        months = byMonth
+            .map { Month(id: $0.key, items: $0.value.sorted { $0.date > $1.date }) }
+            .sorted { $0.id > $1.id }
+
+        venues = shownTournaments.compactMap { tournament in
+            guard let latitude = tournament.latitude, let longitude = tournament.longitude else { return nil }
+            return Venue(
+                id: tournament.uuid,
+                name: tournament.name,
+                coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+            )
+        }
+    }
+}

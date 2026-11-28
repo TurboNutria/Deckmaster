@@ -44,6 +44,7 @@ struct MatchDetailContentView: View {
                     Button(.matchDetailDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
                         isConfirmingDelete = true
                     }
+                    .foregroundStyle(.red)
                 } footer: {
                     if let deleteError = viewModel.deleteError {
                         Text(deleteError).foregroundStyle(.red)

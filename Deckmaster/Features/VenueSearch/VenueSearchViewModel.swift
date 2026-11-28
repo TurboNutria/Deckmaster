@@ -20,8 +20,13 @@ final class VenueSearchViewModel {
         self.init(searchVenues: SearchVenuesUseCase(venues: dependencies.venues, location: dependencies.location))
     }
 
-    /// Asks for the location once, the first time it's needed.
+    /// Asks for the location once, when the first search is typed, so the
+    /// prompt doesn't cover the screen before the person has started.
     func search(_ query: String) async {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            results = []
+            return
+        }
         if !hasAskedForLocation {
             hasAskedForLocation = true
             coordinate = await searchVenues.currentCoordinate()

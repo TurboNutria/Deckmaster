@@ -7,4 +7,5 @@ enum SidebarItem: Hashable, Codable {
     case allDecks
     case deck(id: UUID)
     case allMatches
+    case tournament(id: UUID)
 }

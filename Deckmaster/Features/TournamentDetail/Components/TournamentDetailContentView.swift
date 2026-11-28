@@ -34,7 +34,7 @@ struct TournamentDetailContentView: View {
                 Section(.tournamentRoundsHeader) {
                     ForEach(rounds) { match in
                         NavigationLink(value: Route.match(id: match.uuid)) {
-                            MatchRow(match: match, title: roundTitle(match), detail: match.opponentArchetypeName)
+                            MatchRow(match: match, title: roundTitle(match), detail: match.opponentArchetypeName.map { String(localized: .playVersusLabel($0)) })
                         }
                     }
                     Button(.tournamentAddRoundButton(nextRound(after: rounds)), systemImage: Constants.addSymbol) {
@@ -55,6 +55,7 @@ struct TournamentDetailContentView: View {
                     Button(.tournamentDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
                         isConfirmingDelete = true
                     }
+                    .foregroundStyle(.red)
                 } footer: {
                     if let actionError = viewModel.actionError {
                         Text(actionError).foregroundStyle(.red)
