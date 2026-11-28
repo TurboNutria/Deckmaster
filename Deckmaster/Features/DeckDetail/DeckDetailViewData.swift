@@ -35,6 +35,8 @@ struct DeckDetailViewData {
     let sections: [Section]
     /// In list order, with what the catalog knows of each card.
     let entries: [DeckEntry]
+    /// For exporting to PTCGL: set code and number for every card the catalog knows.
+    let exportList: DeckList
     let validation: DeckValidation
     let cardCount: Int
     /// Copies the collection doesn't cover.
@@ -43,6 +45,7 @@ struct DeckDetailViewData {
     init(cards: [DeckCard], catalog: [CatalogCard], sets: [CatalogSet], owned: [OwnedCard], format: GameFormat, now: Date) {
         let catalogByID = Dictionary(catalog.map { ($0.cardID, $0) }, uniquingKeysWith: { first, _ in first })
         let releaseDates = sets.reduce(into: [String: Date]()) { $0[$1.setID] = $1.releaseDate }
+        let codes = sets.reduce(into: [String: String]()) { $0[$1.setID] = $1.ptcglCode }
         let ordered = cards.sorted { $0.position < $1.position }
         let entries = ordered.map { card in
             let catalogCard = catalogByID[card.cardID]
@@ -72,6 +75,13 @@ struct DeckDetailViewData {
             cellsByCategory[category].map { Section(category: category, cells: $0) }
         }
         self.entries = entries
+        exportList = DeckList(entries: zip(ordered, entries).map { card, entry in
+            let catalogCard = catalogByID[card.cardID]
+            let reference = catalogCard.flatMap { catalogCard in
+                codes[catalogCard.setID].map { PrintingReference(setCode: $0, number: catalogCard.localID) }
+            }
+            return DeckListEntry(count: entry.count, name: entry.name, reference: reference, section: entry.category ?? card.section)
+        })
         self.validation = validation
         cardCount = entries.reduce(0) { $0 + $1.count }
         missingCount = missing.missingCount

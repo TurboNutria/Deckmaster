@@ -12,19 +12,25 @@ final class DeckDetailViewModel {
     private let saveDeckList: SaveDeckListUseCase
     private let updateDeckSettings: UpdateDeckSettingsUseCase
     private let createArchetype: CreateArchetypeUseCase
+    private let setDeckArchived: SetDeckArchivedUseCase
+    private let deleteDeck: DeleteDeckUseCase
 
     init(
         deckID: UUID,
         loadCardDetails: LoadCardDetailsUseCase,
         saveDeckList: SaveDeckListUseCase,
         updateDeckSettings: UpdateDeckSettingsUseCase,
-        createArchetype: CreateArchetypeUseCase
+        createArchetype: CreateArchetypeUseCase,
+        setDeckArchived: SetDeckArchivedUseCase,
+        deleteDeck: DeleteDeckUseCase
     ) {
         self.deckID = deckID
         self.loadCardDetails = loadCardDetails
         self.saveDeckList = saveDeckList
         self.updateDeckSettings = updateDeckSettings
         self.createArchetype = createArchetype
+        self.setDeckArchived = setDeckArchived
+        self.deleteDeck = deleteDeck
     }
 
     convenience init(deckID: UUID, dependencies: AppDependencies) {
@@ -33,7 +39,9 @@ final class DeckDetailViewModel {
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: dependencies.cardDetails),
             saveDeckList: SaveDeckListUseCase(decks: dependencies.decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: dependencies.decks),
-            createArchetype: CreateArchetypeUseCase(decks: dependencies.decks)
+            createArchetype: CreateArchetypeUseCase(decks: dependencies.decks),
+            setDeckArchived: SetDeckArchivedUseCase(decks: dependencies.decks),
+            deleteDeck: DeleteDeckUseCase(decks: dependencies.decks)
         )
     }
 
@@ -57,6 +65,15 @@ final class DeckDetailViewModel {
         save(draft, replacements: [cardID: picked.entry.cardID])
     }
 
+    func setArchived(_ isArchived: Bool) {
+        perform { try setDeckArchived.execute(isArchived, deckID: deckID) }
+    }
+
+    /// False when deleting failed; the error is shown on the page.
+    func delete() -> Bool {
+        perform { try deleteDeck.execute(deckID: deckID) }
+    }
+
     func makeEditList(entries: [DeckEntry], format: GameFormat, hasMatches: Bool) -> EditDeckListViewModel {
         EditDeckListViewModel(deckID: deckID, entries: entries, format: format, hasMatches: hasMatches, saveDeckList: saveDeckList)
     }
@@ -72,11 +89,18 @@ final class DeckDetailViewModel {
     }
 
     private func save(_ draft: DeckListDraft, replacements: [String: String] = [:]) {
+        perform { try saveDeckList.execute(draft, deckID: deckID, replacements: replacements) }
+    }
+
+    @discardableResult
+    private func perform(_ action: () throws -> Void) -> Bool {
         do {
-            try saveDeckList.execute(draft, deckID: deckID, replacements: replacements)
+            try action()
             actionError = nil
+            return true
         } catch {
             actionError = userMessage(for: error)
+            return false
         }
     }
 }

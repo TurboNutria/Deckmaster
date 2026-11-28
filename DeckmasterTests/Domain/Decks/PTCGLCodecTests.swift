@@ -118,6 +118,14 @@ struct PTCGLCodecTests {
         """)
     }
 
+    @Test func writesBasicEnergyAsPTCGLDoes() {
+        let list = DeckList(entries: [
+            DeckListEntry(count: 3, name: "Basic Psychic Energy", reference: PrintingReference(setCode: "MEE", number: "013"), section: .energy),
+            DeckListEntry(count: 1, name: "Basic Energy Retrieval", reference: nil, section: .energy),
+        ])
+        #expect(PTCGLCodec.encode(list) == "Energy: 4\n3 Psychic Energy MEE 13\n1 Basic Energy Retrieval\n\nTotal Cards: 4\n")
+    }
+
     @Test func writesUnsortedLinesAfterTheSections() {
         let list = DeckList(entries: [
             DeckListEntry(count: 4, name: "Iono", reference: nil, section: nil),

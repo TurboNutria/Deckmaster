@@ -5,8 +5,21 @@ nonisolated struct DeckChange: Hashable, Sendable {
     let oldCount: Int
     let newCount: Int
 
+    enum Kind: Hashable, Sendable {
+        case added
+        case removed
+        /// In both versions, with a different count.
+        case changed
+    }
+
     /// Positive when copies were added.
     var delta: Int {
         newCount - oldCount
+    }
+
+    var kind: Kind {
+        if oldCount == 0 { return .added }
+        if newCount == 0 { return .removed }
+        return .changed
     }
 }

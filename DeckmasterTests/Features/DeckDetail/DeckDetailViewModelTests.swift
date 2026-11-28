@@ -19,7 +19,9 @@ struct DeckDetailViewModelTests {
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: details),
             saveDeckList: SaveDeckListUseCase(decks: decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks),
-            createArchetype: CreateArchetypeUseCase(decks: decks)
+            createArchetype: CreateArchetypeUseCase(decks: decks),
+            setDeckArchived: SetDeckArchivedUseCase(decks: decks),
+            deleteDeck: DeleteDeckUseCase(decks: decks)
         )
     }
 
@@ -53,6 +55,19 @@ struct DeckDetailViewModelTests {
         #expect(try deck().currentVersion?.sortedCards.first?.count == 4)
         #expect(try deck().heroCardID == "sv08-086")
         #expect(viewModel.actionError == nil)
+    }
+
+    @Test func archivingCanBeUndone() throws {
+        viewModel.setArchived(true)
+        #expect(try deck().isArchived)
+        viewModel.setArchived(false)
+        #expect(try !deck().isArchived)
+    }
+
+    @Test func deletingRemovesTheDeckAndItsCards() throws {
+        #expect(viewModel.delete())
+        #expect(try context.fetch(FetchDescriptor<Deck>()).isEmpty)
+        #expect(try context.fetch(FetchDescriptor<DeckCard>()).isEmpty)
     }
 
     private func deck() throws -> Deck {

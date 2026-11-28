@@ -36,11 +36,14 @@ struct DeckDetailHeaderView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// "Standard · 60 cards · v3".
+    /// "Standard · 60 cards · v3 · Archived".
     private var subtitle: String {
         var parts = [String(localized: deck.format.title), String(localized: .deckCardCountLabel(cardCount))]
         if let version = deck.currentVersion {
             parts.append(String(localized: .deckDetailVersionLabel(version.number)))
+        }
+        if deck.isArchived {
+            parts.append(String(localized: .deckDetailArchivedLabel))
         }
         return parts.joined(separator: TextSeparator.middleDot)
     }

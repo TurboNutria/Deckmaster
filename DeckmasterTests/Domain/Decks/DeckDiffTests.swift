@@ -29,4 +29,10 @@ struct DeckDiffTests {
         #expect(changes.count == 2)
         #expect(Set(changes.map(\.delta)) == [-2, 2])
     }
+
+    @Test func eachChangeKnowsItsKind() {
+        #expect(DeckChange(name: "Iono", category: .trainer, oldCount: 0, newCount: 2).kind == .added)
+        #expect(DeckChange(name: "Iono", category: .trainer, oldCount: 2, newCount: 0).kind == .removed)
+        #expect(DeckChange(name: "Iono", category: .trainer, oldCount: 2, newCount: 4).kind == .changed)
+    }
 }

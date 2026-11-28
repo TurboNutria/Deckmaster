@@ -13,6 +13,13 @@ struct DeckDetailContentView: View {
         static let emptySymbol = "rectangle.stack"
         static let editSymbol = "pencil"
         static let settingsSymbol = "gearshape"
+        static let moreSymbol = "ellipsis"
+        static let copySymbol = "doc.on.doc"
+        static let shareSymbol = "square.and.arrow.up"
+        static let versionsSymbol = "clock.arrow.circlepath"
+        static let archiveSymbol = "archivebox"
+        static let unarchiveSymbol = "tray.and.arrow.up"
+        static let deleteSymbol = "trash"
     }
 
     let deck: Deck
@@ -24,6 +31,8 @@ struct DeckDetailContentView: View {
     @Query private var owned: [OwnedCard]
     @State private var headerGeometry = HeaderGeometry()
     @State private var sheet: DeckDetailSheet?
+    @State private var isConfirmingDelete = false
+    @Environment(NavigationModel.self) private var navigation
     @Environment(\.dependencies) private var dependencies
 
     init(deck: Deck, cards: [DeckCard], viewModel: DeckDetailViewModel) {
@@ -85,15 +94,49 @@ struct DeckDetailContentView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button(.deckDetailEditButton, systemImage: Constants.editSymbol) { sheet = .editList }
             }
-            ToolbarItem(placement: .secondaryAction) {
-                Button(.deckSettingsTitle, systemImage: Constants.settingsSymbol) { sheet = .settings }
+            ToolbarItem(placement: .primaryAction) {
+                moreMenu(exportText: PTCGLCodec.encode(data.exportList))
             }
+        }
+        .confirmationDialog(.deckDetailDeleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button(.deckDetailDeleteButton, role: .destructive) {
+                if viewModel.delete() { navigation.show(.allDecks) }
+            }
+        } message: {
+            Text(.deckDetailDeleteMessage)
         }
         .sheet(item: $sheet) { sheet in
             sheetContent(sheet, entries: data.entries)
         }
         .task(id: cards.map(\.cardID)) {
             await viewModel.loadDetails(for: cards.map(\.cardID))
+        }
+    }
+
+    private func moreMenu(exportText: String) -> some View {
+        Menu(.deckDetailMoreButton, systemImage: Constants.moreSymbol) {
+            Section {
+                Button(.deckDetailCopyListButton, systemImage: Constants.copySymbol) {
+                    UIPasteboard.general.string = exportText
+                }
+                ShareLink(item: exportText, subject: Text(deck.name)) {
+                    Label(.deckDetailShareListButton, systemImage: Constants.shareSymbol)
+                }
+            }
+            Section {
+                NavigationLink(value: Route.deckVersions(deckID: deck.uuid)) {
+                    Label(.deckVersionsTitle, systemImage: Constants.versionsSymbol)
+                }
+                Button(.deckSettingsTitle, systemImage: Constants.settingsSymbol) { sheet = .settings }
+            }
+            Section {
+                if deck.isArchived {
+                    Button(.deckDetailUnarchiveButton, systemImage: Constants.unarchiveSymbol) { viewModel.setArchived(false) }
+                } else {
+                    Button(.deckDetailArchiveButton, systemImage: Constants.archiveSymbol) { viewModel.setArchived(true) }
+                }
+                Button(.deckDetailDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) { isConfirmingDelete = true }
+            }
         }
     }
 

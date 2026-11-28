@@ -66,6 +66,23 @@ struct DeckDetailViewDataTests {
         #expect(data.sections[0].cells[0].isNotLegal)
     }
 
+    @Test func theExportUsesPTCGLCodesAndNumbers() {
+        let set = CatalogSet(setID: "sv06", name: "Twilight Masquerade")
+        set.ptcglCode = "TWM"
+        context.insert(set)
+        let dreepy = CatalogCard(cardID: "sv06-128", setID: "sv06", localID: "128", name: "Dreepy", sortIndex: 0)
+        dreepy.categoryRaw = CardCategory.pokemon.rawValue
+        context.insert(dreepy)
+        let cards = [
+            deckCard("sv06-128", "Dreepy", 4, position: 0, section: .pokemon),
+            deckCard("gone-1", "Mystery", 1, position: 1, section: .trainer),
+        ]
+
+        let data = DeckDetailViewData(cards: cards, catalog: [dreepy], sets: [set], owned: [], format: .standard, now: now)
+
+        #expect(PTCGLCodec.encode(data.exportList) == "Pokémon: 4\n4 Dreepy TWM 128\n\nTrainer: 1\n1 Mystery\n\nTotal Cards: 5\n")
+    }
+
     private func make(cards: [DeckCard], catalog: [CatalogCard] = [], owned: [OwnedCard] = []) -> DeckDetailViewData {
         DeckDetailViewData(cards: cards, catalog: catalog, sets: [], owned: owned, format: .standard, now: now)
     }

@@ -137,11 +137,17 @@ nonisolated enum PTCGLCodec {
     }
 
     private static func line(for entry: DeckListEntry) -> String {
-        var parts = ["\(entry.count)", entry.name]
+        var parts = ["\(entry.count)", exportedName(entry.name)]
         if let reference = entry.reference {
             parts += [reference.setCode, exportedNumber(reference.number)]
         }
         return parts.joined(separator: " ")
+    }
+
+    /// TCGdex names some basic Energy "Basic Psychic Energy"; PTCGL lists write "Psychic Energy".
+    private static func exportedName(_ name: String) -> String {
+        guard let match = name.wholeMatch(of: /Basic (\w+) Energy/) else { return name }
+        return "\(match.1) Energy"
     }
 
     /// TCGdex pads numbers ("001"); PTCGL lists don't. Prefixed numbers stay as they are.
