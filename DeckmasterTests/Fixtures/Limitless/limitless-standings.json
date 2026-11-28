@@ -1,0 +1,267 @@
+[
+ {
+  "name": "player1",
+  "country": "XX",
+  "deck": {
+   "id": "rockets-honchkrow",
+   "name": "Rocket's Honchkrow",
+   "icons": [
+    "honchkrow",
+    "porygon2"
+   ]
+  },
+  "placing": 1,
+  "player": "player1",
+  "record": {
+   "wins": 9,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player2",
+  "country": "XX",
+  "deck": {
+   "id": "sharpedo-toxtricity",
+   "name": "Sharpedo Toxtricity",
+   "icons": [
+    "sharpedo-mega",
+    "toxtricity"
+   ]
+  },
+  "placing": 2,
+  "player": "player2",
+  "record": {
+   "wins": 8,
+   "losses": 1,
+   "ties": 1
+  },
+  "drop": null
+ },
+ {
+  "name": "player3",
+  "country": "XX",
+  "deck": {
+   "id": "rockets-honchkrow",
+   "name": "Rocket's Honchkrow",
+   "icons": [
+    "honchkrow",
+    "porygon2"
+   ]
+  },
+  "placing": 3,
+  "player": "player3",
+  "record": {
+   "wins": 7,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player4",
+  "country": "XX",
+  "deck": {
+   "id": "dragapult-ex",
+   "name": "Dragapult",
+   "icons": [
+    "dragapult"
+   ]
+  },
+  "placing": 4,
+  "player": "player4",
+  "record": {
+   "wins": 6,
+   "losses": 2,
+   "ties": 1
+  },
+  "drop": null
+ },
+ {
+  "name": "player5",
+  "country": "XX",
+  "deck": {
+   "id": "talonflame-dusknoir",
+   "name": "Talonflame Dusknoir",
+   "icons": [
+    "talonflame",
+    "dusknoir"
+   ]
+  },
+  "placing": 5,
+  "player": "player5",
+  "record": {
+   "wins": 5,
+   "losses": 1,
+   "ties": 2
+  },
+  "drop": null
+ },
+ {
+  "name": "player6",
+  "country": "XX",
+  "deck": {
+   "id": "mega-lucario-ex",
+   "name": "Mega Lucario",
+   "icons": [
+    "lucario-mega"
+   ]
+  },
+  "placing": 6,
+  "player": "player6",
+  "record": {
+   "wins": 5,
+   "losses": 3,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player7",
+  "country": "XX",
+  "deck": {
+   "id": "mega-lucario-ex",
+   "name": "Mega Lucario",
+   "icons": [
+    "lucario-mega"
+   ]
+  },
+  "placing": 7,
+  "player": "player7",
+  "record": {
+   "wins": 5,
+   "losses": 3,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player8",
+  "country": "XX",
+  "deck": {
+   "id": "dragapult-blaziken",
+   "name": "Dragapult Blaziken",
+   "icons": [
+    "dragapult",
+    "blaziken"
+   ]
+  },
+  "placing": 8,
+  "player": "player8",
+  "record": {
+   "wins": 5,
+   "losses": 3,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player9",
+  "country": "XX",
+  "deck": {
+   "id": "lillie-clefairy",
+   "name": "Lillie's Clefairy",
+   "icons": [
+    "clefairy"
+   ]
+  },
+  "placing": 9,
+  "player": "player9",
+  "record": {
+   "wins": 5,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player10",
+  "country": "XX",
+  "deck": {
+   "id": "n-zoroark",
+   "name": "N's Zoroark",
+   "icons": [
+    "zoroark"
+   ]
+  },
+  "placing": 10,
+  "player": "player10",
+  "record": {
+   "wins": 5,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player11",
+  "country": "XX",
+  "deck": {
+   "id": "ceruledge-ex",
+   "name": "Ceruledge",
+   "icons": [
+    "ceruledge"
+   ]
+  },
+  "placing": 12,
+  "player": "player11",
+  "record": {
+   "wins": 5,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player12",
+  "country": "XX",
+  "deck": {
+   "id": "crustle-dri",
+   "name": "Crustle",
+   "icons": [
+    "crustle"
+   ]
+  },
+  "placing": 13,
+  "player": "player12",
+  "record": {
+   "wins": 5,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null
+ },
+ {
+  "name": "player13",
+  "country": "XX",
+  "deck": null,
+  "placing": 99,
+  "player": "player13",
+  "record": {
+   "wins": 0,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": 1
+ },
+ {
+  "name": "player-other",
+  "country": "XX",
+  "deck": {
+   "id": "other",
+   "name": "Other",
+   "icons": [
+    "substitute"
+   ]
+  },
+  "placing": 100,
+  "player": "player-other",
+  "record": {
+   "wins": 0,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": 2
+ }
+]

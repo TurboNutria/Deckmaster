@@ -16,7 +16,11 @@ nonisolated struct NetworkClient: Sendable {
 
     @concurrent
     func get<Response: Decodable & Sendable>(_ endpoint: some Endpoint) async throws -> Response {
-        let request = URLRequest(url: baseURL.appending(path: endpoint.path))
+        var url = baseURL.appending(path: endpoint.path)
+        if !endpoint.queryItems.isEmpty {
+            url.append(queryItems: endpoint.queryItems)
+        }
+        let request = URLRequest(url: url)
         var attempt = 0
         while true {
             do {

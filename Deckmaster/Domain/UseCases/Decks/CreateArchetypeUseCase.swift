@@ -1,6 +1,6 @@
 import Foundation
 
-/// A custom archetype, until Limitless archetypes arrive in M4.
+/// A custom archetype, for decks and rivals Limitless doesn't name.
 struct CreateArchetypeUseCase {
     private let decks: any DeckRepository
 

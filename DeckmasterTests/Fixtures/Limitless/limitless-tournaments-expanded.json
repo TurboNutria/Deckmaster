@@ -1,0 +1,29 @@
+[
+ {
+  "game": "PTCG",
+  "name": "Redacted Black Friday Expanded (50 Codes)",
+  "date": "2026-11-27T23:30:00.000Z",
+  "format": "EXPANDED",
+  "id": "6b09f724e0b5cca158bbef07",
+  "players": 11,
+  "organizerId": 222
+ },
+ {
+  "game": "PTCG",
+  "name": "Expanded Weekly #3 (Top Cut + Code Prizing!)",
+  "date": "2026-11-27T19:00:00.000Z",
+  "format": "EXPANDED",
+  "id": "6b032899e0b5cca158bbb4fb",
+  "players": 44,
+  "organizerId": 2864
+ },
+ {
+  "game": "PTCG",
+  "name": "Expanded Showroom - PTCGL Expanded #1",
+  "date": "2026-11-27T13:00:00.000Z",
+  "format": "EXPANDED",
+  "id": "6b043a52ada8eea1c94d0c83",
+  "players": 15,
+  "organizerId": 2865
+ }
+]

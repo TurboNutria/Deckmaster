@@ -41,7 +41,7 @@ struct RootSplitView: View {
         }
         .task {
             guard !needsOnboarding else { return }
-            await viewModel.refreshCatalogIfStale()
+            await viewModel.refreshIfStale()
         }
         .onChange(of: horizontalSizeClass, initial: true) { _, sizeClass in
             // Regular width always shows a detail column, so it starts on Collection.

@@ -13,13 +13,22 @@ extension SchemaV3 {
         var name: String = ""
         /// Pokémon names ("dragapult"), not image URLs.
         var icons: [String] = []
-        /// Players on it in the standings read, to sort the picker.
-        var playerCount: Int = 0
+        /// Players on it in the last standings read, per format, to sort the
+        /// picker. Zero once it stops showing up; it stays for old matches' sake.
+        var standardPlayerCount: Int = 0
+        var expandedPlayerCount: Int = 0
         var updatedAt: Date = Date.now
 
         init(archetypeID: String, name: String) {
             self.archetypeID = archetypeID
             self.name = name
+        }
+
+        func playerCount(in format: GameFormat) -> Int {
+            switch format {
+            case .standard: standardPlayerCount
+            case .expanded: expandedPlayerCount
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ final class AppDependencies {
     let profiles: any ProfileRepository
     let catalogIndexer: any CatalogIndexing
     let catalogUpdater: CatalogUpdater
+    let archetypeUpdater: ArchetypeCatalogUpdater
     let cardDetails: any CardDetailsLoading
     let matcher: any CardMatching
     let resolver: any CardResolving
@@ -23,6 +24,7 @@ final class AppDependencies {
     init(
         modelContainer: ModelContainer,
         client: any TCGdexFetching = TCGdexClient(),
+        limitless: any LimitlessFetching = LimitlessClient(),
         images: any ImageCaching = ImageCache(),
         camera: any CameraAccessing = CameraAccess(),
         appIcons: any AppIconSwitching = AppIconSwitcher(),
@@ -35,6 +37,10 @@ final class AppDependencies {
         self.profiles = SwiftDataProfileRepository(context: modelContainer.mainContext)
         self.catalogIndexer = CatalogIndexer(modelContainer: modelContainer, client: client)
         self.catalogUpdater = CatalogUpdater(indexer: catalogIndexer, defaults: defaults)
+        self.archetypeUpdater = ArchetypeCatalogUpdater(
+            indexer: ArchetypeIndexer(modelContainer: modelContainer, client: limitless),
+            defaults: defaults
+        )
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
         self.matcher = CardMatcher(modelContainer: modelContainer)
         self.resolver = CardResolver(modelContainer: modelContainer)
