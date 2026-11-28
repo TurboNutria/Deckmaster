@@ -37,6 +37,13 @@ struct TournamentRulesTests {
         #expect(TournamentRules.startsFinished(on: date(27, hour: 23), now: date(28, hour: 0), calendar: calendar))
     }
 
+    @Test func zeroOrLessIsNoNumber() {
+        #expect(TournamentRules.positive(nil) == nil)
+        #expect(TournamentRules.positive(0) == nil)
+        #expect(TournamentRules.positive(-2) == nil)
+        #expect(TournamentRules.positive(11) == 11)
+    }
+
     @Test func onlineHasNoVenue() {
         #expect(TournamentCategory.allCases.filter { !$0.hasVenue } == [.online])
     }

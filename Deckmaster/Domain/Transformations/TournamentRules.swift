@@ -14,4 +14,9 @@ nonisolated enum TournamentRules {
     static func startsFinished(on date: Date, now: Date, calendar: Calendar = .current) -> Bool {
         date < calendar.startOfDay(for: now)
     }
+
+    /// A placing or player count of zero or less means none was given.
+    static func positive(_ value: Int?) -> Int? {
+        value.flatMap { $0 > 0 ? $0 : nil }
+    }
 }

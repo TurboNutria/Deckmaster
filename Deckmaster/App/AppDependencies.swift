@@ -7,6 +7,7 @@ final class AppDependencies {
     let modelContainer: ModelContainer
     let collection: any CollectionRepository
     let decks: any DeckRepository
+    let play: any PlayRepository
     let profiles: any ProfileRepository
     let catalogIndexer: any CatalogIndexing
     let catalogUpdater: CatalogUpdater
@@ -30,6 +31,7 @@ final class AppDependencies {
         self.modelContainer = modelContainer
         self.collection = SwiftDataCollectionRepository(context: modelContainer.mainContext)
         self.decks = SwiftDataDeckRepository(context: modelContainer.mainContext)
+        self.play = SwiftDataPlayRepository(context: modelContainer.mainContext)
         self.profiles = SwiftDataProfileRepository(context: modelContainer.mainContext)
         self.catalogIndexer = CatalogIndexer(modelContainer: modelContainer, client: client)
         self.catalogUpdater = CatalogUpdater(indexer: catalogIndexer, defaults: defaults)
