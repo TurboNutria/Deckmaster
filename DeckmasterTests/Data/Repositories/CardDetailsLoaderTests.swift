@@ -89,3 +89,29 @@ extension CardDetailsLoaderTests {
         #expect(try ModelContext(container).fetch(FetchDescriptor<OwnedCard>()).first?.functionalKey == "trainer:iono")
     }
 }
+
+extension CardDetailsLoaderTests {
+    private enum Stress {
+        static let rounds = 25
+        static let overlappingCalls = 4
+    }
+
+    /// The detail screen loads its card while the printings row loads the same
+    /// name's other cards, so calls overlap on the loader's one context.
+    @Test func overlappingLoadsShareTheContextSafely() async throws {
+        let ids = ["sv02-001", "sv02-185", "sve-001"]
+        let loader = loader
+        for _ in 0..<Stress.rounds {
+            clock.value += CardDetailsLoader.Constants.maxDetailsAge + 1
+            try await withThrowingTaskGroup { group in
+                for _ in 0..<Stress.overlappingCalls {
+                    group.addTask { try await loader.loadDetails(for: ids) }
+                }
+                try await group.waitForAll()
+            }
+        }
+
+        let cards = try ModelContext(container).fetch(FetchDescriptor<CatalogCard>())
+        #expect(cards.allSatisfy { $0.detailsFetchedAt == clock.value && $0.functionalKey != nil })
+    }
+}
