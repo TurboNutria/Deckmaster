@@ -1,0 +1,13 @@
+Pokémon: 8
+4 Charmander MEW 4
+3 Charmeleon PAF 8
+1 Pidgey OBF 162
+
+Trainer: 4
+4 Rare Candy SVI 191
+
+Energy: 9
+5 Basic {R} Energy Energy 2
+4 Basic {D} Energy SVE 7
+
+Total Cards: 21
