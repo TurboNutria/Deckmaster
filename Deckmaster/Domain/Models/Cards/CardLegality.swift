@@ -1,6 +1,7 @@
 import Foundation
 
-nonisolated enum StandardLegality: Equatable, Sendable {
+/// Whether a card may be played in a format (Standard or Expanded).
+nonisolated enum CardLegality: Hashable, Sendable {
     case legal
     case notLegal
     /// The card data has no verdict yet, as with brand-new sets.
@@ -10,7 +11,7 @@ nonisolated enum StandardLegality: Equatable, Sendable {
     /// regulation mark. A recent card without a mark is not trusted as "not legal".
     static let recentSetWindow: TimeInterval = .days(180)
 
-    static func resolve(isLegal: Bool?, regulationMark: String?, setReleaseDate: Date?, now: Date) -> StandardLegality {
+    static func resolve(isLegal: Bool?, regulationMark: String?, setReleaseDate: Date?, now: Date) -> CardLegality {
         switch isLegal {
         case true?:
             return .legal
