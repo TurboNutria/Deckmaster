@@ -10,6 +10,8 @@ struct DeckDetailViewData {
         /// Copies the collection covers, reprints included.
         let owned: Int
         let imageBaseURL: URL?
+        /// Can't be played in the deck's format.
+        let isNotLegal: Bool
 
         var isComplete: Bool {
             owned >= count
@@ -31,6 +33,8 @@ struct DeckDetailViewData {
     }
 
     let sections: [Section]
+    /// In list order, with what the catalog knows of each card.
+    let entries: [DeckEntry]
     let validation: DeckValidation
     let cardCount: Int
     /// Copies the collection doesn't cover.
@@ -49,6 +53,7 @@ struct DeckDetailViewData {
             owned: owned.map { OwnedCopies(cardID: $0.cardID, functionalKey: $0.functionalKey.map(FunctionalKey.init(rawValue:)), quantity: $0.quantity) }
         )
 
+        let validation = DeckValidator.validate(entries, format: format)
         var cellsByCategory: [CardCategory?: [Cell]] = [:]
         for (card, entry) in zip(ordered, entries) {
             let cell = Cell(
@@ -56,7 +61,8 @@ struct DeckDetailViewData {
                 name: entry.name,
                 count: entry.count,
                 owned: missing[entry.cardID]?.owned ?? .zero,
-                imageBaseURL: catalogByID[entry.cardID]?.imageBaseURL
+                imageBaseURL: catalogByID[entry.cardID]?.imageBaseURL,
+                isNotLegal: validation.notLegalCardIDs.contains(entry.cardID)
             )
             // The list's section sorts a card until its details arrive.
             cellsByCategory[entry.category ?? card.section, default: []].append(cell)
@@ -65,7 +71,8 @@ struct DeckDetailViewData {
         sections = order.compactMap { category in
             cellsByCategory[category].map { Section(category: category, cells: $0) }
         }
-        validation = DeckValidator.validate(entries, format: format)
+        self.entries = entries
+        self.validation = validation
         cardCount = entries.reduce(0) { $0 + $1.count }
         missingCount = missing.missingCount
     }

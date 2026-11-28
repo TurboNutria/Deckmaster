@@ -101,17 +101,7 @@ struct CardDetailContentView: View {
     }
 
     private var printings: [CatalogCard] {
-        let matches: [CatalogCard]
-        switch card.category {
-        case .trainer?, .energy?:
-            matches = sameName
-        case .pokemon?:
-            guard let key = card.functionalKey else { return [] }
-            matches = sameName.filter { $0.functionalKey == key }
-        case nil:
-            return []
-        }
-        return matches.sorted {
+        sameName.filter(card.isPrinting(of:)).sorted {
             (setsByID[$0.setID]?.releaseDate ?? .distantPast, $1.cardID) > (setsByID[$1.setID]?.releaseDate ?? .distantPast, $0.cardID)
         }
     }

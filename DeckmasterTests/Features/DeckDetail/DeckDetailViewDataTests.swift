@@ -63,6 +63,7 @@ struct DeckDetailViewDataTests {
 
         #expect(data.validation.notLegalCardIDs == ["sv05-157"])
         #expect(data.validation.issues.contains(.notLegal(copies: 1, format: .standard)))
+        #expect(data.sections[0].cells[0].isNotLegal)
     }
 
     private func make(cards: [DeckCard], catalog: [CatalogCard] = [], owned: [OwnedCard] = []) -> DeckDetailViewData {

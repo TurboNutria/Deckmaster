@@ -8,6 +8,7 @@ struct DeckCardCell: View {
         static let badgeHorizontalPadding: CGFloat = 5
         static let badgeVerticalPadding: CGFloat = 2
         static let namePadding: CGFloat = 8
+        static let notLegalSymbol = "exclamationmark.triangle.fill"
     }
 
     let cell: DeckDetailViewData.Cell
@@ -34,9 +35,20 @@ struct DeckCardCell: View {
                     .background(.thinMaterial, in: .capsule)
                     .padding(Constants.badgePadding)
             }
+            .overlay(alignment: .bottomLeading) {
+                // Outside the grey, so it stays visible on missing cards.
+                if cell.isNotLegal {
+                    Label(.deckDetailNotLegalBadge, systemImage: Constants.notLegalSymbol)
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .symbolRenderingMode(.multicolor)
+                        .padding(Constants.badgePadding)
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(cell.name))
             .accessibilityValue(Text(.deckDetailCardAccessibilityValue(cell.count, cell.owned)))
+            .accessibilityHint(cell.isNotLegal ? Text(.deckDetailNotLegalBadge) : Text(verbatim: ""))
     }
 
     private var badge: LocalizedStringResource {

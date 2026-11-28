@@ -66,6 +66,20 @@ final class ImportReviewViewModel {
         state == .loaded && !entries.isEmpty
     }
 
+    /// A card picked by hand for a line that needed a look; it counts as matched.
+    func choose(_ picked: PickedCard, for line: ImportReviewLine) {
+        guard let index = lines.firstIndex(where: { $0.id == line.id }) else { return }
+        let original = line.resolved.line
+        let resolved = ResolvedDeckLine(
+            line: original,
+            match: .exact,
+            entry: picked.entry.with(count: original.count),
+            printing: picked.printing,
+            imageBaseURL: picked.imageBaseURL
+        )
+        lines[index] = ImportReviewLine(id: line.id, resolved: resolved)
+    }
+
     func remove(_ line: ImportReviewLine) {
         lines.removeAll { $0.id == line.id }
     }

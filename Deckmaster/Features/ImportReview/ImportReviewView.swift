@@ -9,6 +9,7 @@ struct ImportReviewView: View {
     }
 
     @State private var viewModel: ImportReviewViewModel
+    @State private var choosingFor: ImportReviewLine?
     private let onCreated: (UUID) -> Void
 
     init(viewModel: ImportReviewViewModel, onCreated: @escaping (UUID) -> Void) {
@@ -36,6 +37,11 @@ struct ImportReviewView: View {
             }
         }
         .task { await viewModel.load() }
+        .sheet(item: $choosingFor) { line in
+            CardPickerView(title: .importReviewChooseCardTitle, initialQuery: line.resolved.line.name) { picked in
+                viewModel.choose(picked, for: line)
+            }
+        }
     }
 
     @ViewBuilder
@@ -52,29 +58,39 @@ struct ImportReviewView: View {
         }
         let needsALook = viewModel.linesNeedingALook
         if !needsALook.isEmpty || !viewModel.unreadableLines.isEmpty {
-            Section(.importReviewNeedsALookHeader(needsALook.count + viewModel.unreadableLines.count)) {
-                rows(needsALook)
+            Section {
+                ForEach(needsALook) { line in
+                    Button {
+                        choosingFor = line
+                    } label: {
+                        ImportLineRow(line: line)
+                    }
+                    .tint(.primary)
+                    .swipeActions { removeButton(line) }
+                }
                 ForEach(viewModel.unreadableLines, id: \.lineNumber) { line in
                     UnreadableLineRow(line: line)
                 }
+            } header: {
+                Text(.importReviewNeedsALookHeader(needsALook.count + viewModel.unreadableLines.count))
+            } footer: {
+                Text(.importReviewChooseCardFooter)
             }
         }
         let matched = viewModel.matchedLines
         if !matched.isEmpty {
             Section(.importReviewMatchedHeader(matched.count)) {
-                rows(matched)
+                ForEach(matched) { line in
+                    ImportLineRow(line: line)
+                        .swipeActions { removeButton(line) }
+                }
             }
         }
     }
 
-    private func rows(_ lines: [ImportReviewLine]) -> some View {
-        ForEach(lines) { line in
-            ImportLineRow(line: line)
-                .swipeActions {
-                    Button(.importReviewRemoveButton, systemImage: Constants.removeSymbol, role: .destructive) {
-                        viewModel.remove(line)
-                    }
-                }
+    private func removeButton(_ line: ImportReviewLine) -> some View {
+        Button(.importReviewRemoveButton, systemImage: Constants.removeSymbol, role: .destructive) {
+            viewModel.remove(line)
         }
     }
 

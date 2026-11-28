@@ -99,6 +99,29 @@ struct SwiftDataDeckRepositoryTests {
         }
     }
 
+    @Test func theHeroFollowsItsReplacement() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, heroCardID: "sv06-128", cards: list)
+        let deck = try fetchDeck(id)
+        deck.backgroundCardID = "sv06-128"
+        var draft = DeckListDraft(list)
+        draft.replace("sv06-128", with: .pokemon("Dreepy", 1, id: "sv08-086"))
+
+        try repository.saveList(draft.entries, deckID: id, replacements: ["sv06-128": "sv08-086"])
+
+        #expect(try fetchDeck(id).heroCardID == "sv08-086")
+        #expect(try fetchDeck(id).backgroundCardID == "sv08-086")
+    }
+
+    @Test func aRemovedHeroFallsBackToASuggestionAndTheBackgroundToNone() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, heroCardID: "sv06-128", cards: list + [.pokemon("Budew", 2, id: "me02.5-016")])
+        try fetchDeck(id).backgroundCardID = "sv06-128"
+
+        try repository.saveList(list.filter { $0.cardID != "sv06-128" } + [.pokemon("Budew", 2, id: "me02.5-016")], deckID: id)
+
+        #expect(try fetchDeck(id).heroCardID == "me02.5-016")
+        #expect(try fetchDeck(id).backgroundCardID == nil)
+    }
+
     private func fetchDeck(_ uuid: UUID) throws -> Deck {
         try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == uuid })).first)
     }

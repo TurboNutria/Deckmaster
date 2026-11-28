@@ -25,7 +25,7 @@ final class SwiftDataDeckRepository: DeckRepository {
         return deck.uuid
     }
 
-    func saveList(_ cards: [DeckEntry], deckID: UUID) throws -> VersionSaveAction {
+    func saveList(_ cards: [DeckEntry], deckID: UUID, replacements: [String: String]) throws -> VersionSaveAction {
         let deck = try deck(deckID)
         guard let current = deck.currentVersion else {
             addVersion(Constants.firstVersionNumber, with: cards, to: deck)
@@ -49,6 +49,7 @@ final class SwiftDataDeckRepository: DeckRepository {
         case .createVersion(let number):
             addVersion(number, with: cards, to: deck)
         }
+        keepArtwork(of: deck, in: cards, replacements: replacements)
         deck.updatedAt = now()
         try context.save()
         return action
@@ -99,6 +100,16 @@ final class SwiftDataDeckRepository: DeckRepository {
         context.insert(version)
         version.deck = deck
         fill(version, with: cards)
+    }
+
+    private func keepArtwork(of deck: Deck, in cards: [DeckEntry], replacements: [String: String]) {
+        let cardIDs = Set(cards.map(\.cardID))
+        if let hero = deck.heroCardID, !cardIDs.contains(hero) {
+            deck.heroCardID = replacements[hero].flatMap { cardIDs.contains($0) ? $0 : nil } ?? HeroCardSuggestion.pick(from: cards)
+        }
+        if let background = deck.backgroundCardID, !cardIDs.contains(background) {
+            deck.backgroundCardID = replacements[background].flatMap { cardIDs.contains($0) ? $0 : nil }
+        }
     }
 
     /// One row per printing, in list order.

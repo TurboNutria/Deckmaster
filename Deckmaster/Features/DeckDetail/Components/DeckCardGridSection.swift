@@ -8,10 +8,14 @@ struct DeckCardGridSection: View {
         static let headerPadding: CGFloat = 16
         static let columnSpacing: CGFloat = 10
         static let rowSpacing: CGFloat = 14
+        static let printingSymbol = "square.stack.3d.up"
+        static let replaceSymbol = "arrow.left.arrow.right"
+        static let removeSymbol = "trash"
     }
 
     let section: DeckDetailViewData.Section
     let titleStyle: Color
+    let onAction: (DeckCardAction, DeckDetailViewData.Cell) -> Void
 
     @ScaledMetric(relativeTo: .body) private var cellWidth = Constants.cellWidth
 
@@ -28,6 +32,11 @@ struct DeckCardGridSection: View {
                         DeckCardCell(cell: cell)
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button(.deckDetailChangePrintingButton, systemImage: Constants.printingSymbol) { onAction(.changePrinting, cell) }
+                        Button(.deckDetailReplaceButton, systemImage: Constants.replaceSymbol) { onAction(.replace, cell) }
+                        Button(.importReviewRemoveButton, systemImage: Constants.removeSymbol, role: .destructive) { onAction(.remove, cell) }
+                    }
                 }
             }
         }

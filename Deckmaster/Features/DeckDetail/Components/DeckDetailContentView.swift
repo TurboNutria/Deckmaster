@@ -11,6 +11,8 @@ struct DeckDetailContentView: View {
         static let bottomPadding: CGFloat = 24
         static let maxContentWidth: CGFloat = 900
         static let emptySymbol = "rectangle.stack"
+        static let editSymbol = "pencil"
+        static let settingsSymbol = "gearshape"
     }
 
     let deck: Deck
@@ -21,6 +23,8 @@ struct DeckDetailContentView: View {
     @Query private var sets: [CatalogSet]
     @Query private var owned: [OwnedCard]
     @State private var headerGeometry = HeaderGeometry()
+    @State private var sheet: DeckDetailSheet?
+    @Environment(\.dependencies) private var dependencies
 
     init(deck: Deck, cards: [DeckCard], viewModel: DeckDetailViewModel) {
         self.deck = deck
@@ -41,8 +45,16 @@ struct DeckDetailContentView: View {
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { [headerGeometry] in
                             headerGeometry.bottom = $0
                         }
+                    if let actionError = viewModel.actionError {
+                        Text(actionError).foregroundStyle(.red)
+                    }
                     if data.sections.isEmpty {
-                        ContentUnavailableView(.deckDetailEmptyLabel, systemImage: Constants.emptySymbol)
+                        ContentUnavailableView {
+                            Label(.deckDetailEmptyLabel, systemImage: Constants.emptySymbol)
+                        } actions: {
+                            Button(.editDeckListAddButton) { sheet = .editList }
+                                .buttonStyle(.borderedProminent)
+                        }
                     } else {
                         GlassSection(title: Text(.deckDetailRulesHeader), titleStyle: theme.secondaryText) {
                             DeckValidationRows(validation: data.validation)
@@ -51,7 +63,9 @@ struct DeckDetailContentView: View {
                             DeckCollectionRow(cardCount: data.cardCount, missingCount: data.missingCount)
                         }
                         ForEach(data.sections) { section in
-                            DeckCardGridSection(section: section, titleStyle: theme.secondaryText)
+                            DeckCardGridSection(section: section, titleStyle: theme.secondaryText) { action, cell in
+                                perform(action, on: cell)
+                            }
                         }
                     }
                 }
@@ -67,8 +81,63 @@ struct DeckDetailContentView: View {
         }
         .navigationTitle(deck.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(.deckDetailEditButton, systemImage: Constants.editSymbol) { sheet = .editList }
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button(.deckSettingsTitle, systemImage: Constants.settingsSymbol) { sheet = .settings }
+            }
+        }
+        .sheet(item: $sheet) { sheet in
+            sheetContent(sheet, entries: data.entries)
+        }
         .task(id: cards.map(\.cardID)) {
             await viewModel.loadDetails(for: cards.map(\.cardID))
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: DeckDetailSheet, entries: [DeckEntry]) -> some View {
+        switch sheet {
+        case .changePrinting(let cardID):
+            PrintingPickerView(cardID: cardID, viewModel: PrintingPickerViewModel(dependencies: dependencies)) { picked in
+                viewModel.replace(cardID, with: picked, in: listEntries)
+            }
+        case .replace(let cardID, let name):
+            CardPickerView(title: .deckDetailReplaceButton, initialQuery: name) { picked in
+                viewModel.replace(cardID, with: picked, in: listEntries)
+            }
+        case .editList:
+            EditDeckListView(viewModel: viewModel.makeEditList(
+                entries: entries,
+                format: deck.format,
+                hasMatches: (deck.currentVersion?.matchCount ?? .zero) > .zero
+            ))
+        case .settings:
+            DeckSettingsView(viewModel: viewModel.makeSettings(
+                DeckSettings(
+                    name: deck.name,
+                    format: deck.format,
+                    archetypeID: deck.archetypeID,
+                    heroCardID: deck.heroCardID,
+                    backgroundCardID: deck.backgroundCardID
+                ),
+                cardIDs: cards.map(\.cardID)
+            ))
+        }
+    }
+
+    /// As stored, for changes made straight from the page.
+    private var listEntries: [DeckEntry] {
+        cards.map(\.listEntry)
+    }
+
+    private func perform(_ action: DeckCardAction, on cell: DeckDetailViewData.Cell) {
+        switch action {
+        case .changePrinting: sheet = .changePrinting(cardID: cell.id)
+        case .replace: sheet = .replace(cardID: cell.id, name: cell.name)
+        case .remove: viewModel.remove(cell.id, from: listEntries)
         }
     }
 

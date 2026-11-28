@@ -52,6 +52,18 @@ struct ImportReviewViewModelTests {
         #expect(deck.currentVersion?.sortedCards.map(\.cardID) == ["sv06-130"])
     }
 
+    @Test func aCardChosenByHandCountsAsMatched() async throws {
+        let review = try await loadedReview("3 Mystery Card\n")
+        let line = try #require(review.linesNeedingALook.first)
+        let picked = PickedCard(entry: .pokemon("Dreepy", 1, id: "sv06-128"), printing: PrintingReference(setCode: "TWM", number: "128"), imageBaseURL: nil)
+
+        review.choose(picked, for: line)
+
+        #expect(review.linesNeedingALook.isEmpty)
+        #expect(review.matchedLines.first?.resolved.entry?.cardID == "sv06-128")
+        #expect(review.cardCount == 3, "The line's count is kept")
+    }
+
     @Test func theNameTypedInNewDeckIsUsed() async throws {
         newDeck.name = "  Pult  "
         let review = try await loadedReview("2 Dragapult ex TWM 130\n")
