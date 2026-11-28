@@ -29,22 +29,28 @@ struct PasteDeckListView: View {
             }
             .padding(.horizontal)
             .background(.themeGroupedBackground)
+            // Paste sits below the text, not in the top bar: on a narrow
+            // window the top bar only has room for Back, the title and Review.
+            // Here it also stays above the keyboard.
             .safeAreaInset(edge: .bottom) {
-                if !decoded.list.entries.isEmpty {
-                    Text(.pasteListCardCountLabel(decoded.list.cardCount))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding()
+                HStack {
+                    PasteButton(payloadType: String.self) { strings in
+                        viewModel.pastedText = strings.joined(separator: "\n")
+                    }
+                    .buttonBorderShape(.capsule)
+                    Spacer()
+                    if !decoded.list.entries.isEmpty {
+                        Text(.pasteListCardCountLabel(decoded.list.cardCount))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
                 }
+                .padding()
             }
             .navigationTitle(.pasteListTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    PasteButton(payloadType: String.self) { strings in
-                        viewModel.pastedText = strings.joined(separator: "\n")
-                    }
-                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.pasteListReviewButton) { review = viewModel.makeReview() }
                         .disabled(!viewModel.canReview)
