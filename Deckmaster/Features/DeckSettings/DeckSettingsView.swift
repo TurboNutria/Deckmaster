@@ -3,15 +3,12 @@ import SwiftUI
 
 struct DeckSettingsView: View {
     private enum Constants {
-        static let newArchetypeSymbol = "plus"
         static let avatarSide: CGFloat = 28
     }
 
     @State private var viewModel: DeckSettingsViewModel
-    @State private var isNamingArchetype = false
-    @State private var archetypeName = ""
-    @Query(sort: \CustomArchetype.name) private var archetypes: [CustomArchetype]
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dependencies) private var dependencies
     @ScaledMetric(relativeTo: .body) private var avatarSide = Constants.avatarSide
 
     init(viewModel: DeckSettingsViewModel) {
@@ -31,15 +28,25 @@ struct DeckSettingsView: View {
                         }
                     }
                     Section(.deckSettingsArchetypeHeader) {
-                        Picker(.deckSettingsArchetypeLabel, selection: $viewModel.settings.archetypeID) {
-                            Text(.deckSettingsNoArchetypeOption).tag(String?.none)
-                            ForEach(archetypes) { archetype in
-                                Text(archetype.name).tag(Optional(archetype.archetypeID))
+                        NavigationLink {
+                            ArchetypePickerView(
+                                title: .deckSettingsArchetypeLabel,
+                                format: viewModel.settings.format,
+                                selectedID: viewModel.settings.archetypeID,
+                                noneTitle: .deckSettingsNoArchetypeOption,
+                                newIconCardID: viewModel.settings.heroCardID,
+                                viewModel: ArchetypePickerViewModel(dependencies: dependencies)
+                            ) { choice in
+                                viewModel.settings.archetypeID = choice?.id
                             }
-                        }
-                        Button(.deckSettingsNewArchetypeButton, systemImage: Constants.newArchetypeSymbol) {
-                            archetypeName = ""
-                            isNamingArchetype = true
+                        } label: {
+                            LabeledContent(.deckSettingsArchetypeLabel) {
+                                if let archetypeID = viewModel.settings.archetypeID {
+                                    ArchetypeNameText(archetypeID: archetypeID, fallback: "")
+                                } else {
+                                    Text(.deckSettingsNoArchetypeOption)
+                                }
+                            }
                         }
                     }
                     Section(.deckSettingsArtworkHeader) {
@@ -86,13 +93,6 @@ struct DeckSettingsView: View {
                     Button(.commonDoneButton) {
                         if viewModel.save() { dismiss() }
                     }
-                }
-            }
-            .alert(.deckSettingsNewArchetypeButton, isPresented: $isNamingArchetype) {
-                TextField(.deckSettingsArchetypeNamePlaceholder, text: $archetypeName)
-                Button(.commonCancelButton, role: .cancel) {}
-                Button(.deckSettingsCreateArchetypeButton) {
-                    viewModel.addArchetype(named: archetypeName)
                 }
             }
         }

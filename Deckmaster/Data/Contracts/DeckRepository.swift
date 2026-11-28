@@ -18,6 +18,13 @@ protocol DeckRepository {
     /// Returns the new archetype's id.
     @discardableResult
     func createArchetype(name: String, iconCardID: String?) throws -> String
+    /// Matches logged against it take the new name too.
+    func renameArchetype(_ archetypeID: String, to name: String) throws
+    /// Moves the custom archetype's decks and matches to `targetID`, a custom
+    /// or Limitless archetype, then deletes it.
+    func mergeArchetype(_ archetypeID: String, into targetID: String) throws
+    /// Decks lose it; matches keep it with the name they were logged with.
+    func deleteArchetype(_ archetypeID: String) throws
 }
 
 extension DeckRepository {

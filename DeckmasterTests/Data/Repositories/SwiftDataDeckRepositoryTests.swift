@@ -140,6 +140,59 @@ struct SwiftDataDeckRepositoryTests {
         #expect(match.version?.sortedCards.map(\.cardID) == list.map(\.cardID))
     }
 
+    @Test func renamingAnArchetypeRenamesItsMatchesToo() throws {
+        let id = try repository.createArchetype(name: "Pult", iconCardID: nil)
+        let match = try opponentMatch(id, name: "Pult")
+
+        try repository.renameArchetype(id, to: "Dragapult Box")
+
+        #expect(try context.fetch(FetchDescriptor<CustomArchetype>()).map(\.name) == ["Dragapult Box"])
+        #expect(match.opponentArchetypeName == "Dragapult Box")
+    }
+
+    @Test func mergingMovesDecksAndMatchesToTheOtherArchetype() throws {
+        let source = try repository.createArchetype(name: "Pult", iconCardID: nil)
+        context.insert(CachedArchetype(archetypeID: "dragapult-ex", name: "Dragapult"))
+        let deckID = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+        try fetchDeck(deckID).archetypeID = source
+        let match = try opponentMatch(source, name: "Pult")
+
+        try repository.mergeArchetype(source, into: "dragapult-ex")
+
+        #expect(try fetchDeck(deckID).archetypeID == "dragapult-ex")
+        #expect(match.opponentArchetypeID == "dragapult-ex")
+        #expect(match.opponentArchetypeName == "Dragapult")
+        #expect(try context.fetchCount(FetchDescriptor<CustomArchetype>()) == 0)
+    }
+
+    @Test func mergingIntoAMissingArchetypeChangesNothing() throws {
+        let source = try repository.createArchetype(name: "Pult", iconCardID: nil)
+        #expect(throws: DeckRepositoryError.archetypeNotFound) { try repository.mergeArchetype(source, into: "nope") }
+        #expect(try context.fetchCount(FetchDescriptor<CustomArchetype>()) == 1)
+    }
+
+    @Test func deletingAnArchetypeClearsDecksButMatchesKeepItsName() throws {
+        let id = try repository.createArchetype(name: "Pult", iconCardID: nil)
+        let deckID = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+        try fetchDeck(deckID).archetypeID = id
+        let match = try opponentMatch(id, name: "Pult")
+
+        try repository.deleteArchetype(id)
+
+        #expect(try fetchDeck(deckID).archetypeID == nil)
+        #expect(match.opponentArchetypeName == "Pult")
+        #expect(try context.fetchCount(FetchDescriptor<CustomArchetype>()) == 0)
+    }
+
+    private func opponentMatch(_ archetypeID: String, name: String) throws -> Match {
+        let match = Match(date: clock.value, result: .win)
+        match.opponentArchetypeID = archetypeID
+        match.opponentArchetypeName = name
+        context.insert(match)
+        try context.save()
+        return match
+    }
+
     private func fetchDeck(_ uuid: UUID) throws -> Deck {
         try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == uuid })).first)
     }

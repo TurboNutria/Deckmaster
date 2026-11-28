@@ -2,6 +2,10 @@ import SwiftData
 import SwiftUI
 
 struct SettingsView: View {
+    private enum Constants {
+        static let archetypesSymbol = "square.stack.3d.up"
+    }
+
     @State private var viewModel: SettingsViewModel
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
     @Environment(\.dependencies) private var dependencies
@@ -30,6 +34,13 @@ struct SettingsView: View {
                     if viewModel.canChangeAppIcon {
                         AppIconSection(selection: viewModel.appIcon, error: viewModel.appIconError) { icon in
                             Task { await viewModel.chooseAppIcon(icon) }
+                        }
+                    }
+                    Section(.settingsPlayHeader) {
+                        NavigationLink {
+                            ArchetypesSettingsView(viewModel: ArchetypesSettingsViewModel(dependencies: dependencies))
+                        } label: {
+                            Label(.settingsArchetypesLabel, systemImage: Constants.archetypesSymbol)
                         }
                     }
                     Section {

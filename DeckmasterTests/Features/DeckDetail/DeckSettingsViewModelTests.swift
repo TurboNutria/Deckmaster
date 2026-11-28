@@ -16,8 +16,7 @@ struct DeckSettingsViewModelTests {
             deckID: deckID,
             settings: DeckSettings(name: "Dragapult", format: .standard, heroCardID: "sv06-130"),
             cardIDs: ["sv06-130"],
-            updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks),
-            createArchetype: CreateArchetypeUseCase(decks: decks)
+            updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks)
         )
     }
 
@@ -38,21 +37,6 @@ struct DeckSettingsViewModelTests {
         viewModel.settings.name = "   "
         #expect(viewModel.save())
         #expect(try deck().name == "Dragapult")
-    }
-
-    @Test func aNewArchetypeIsChosenForTheDeck() throws {
-        viewModel.addArchetype(named: " Dragapult Box ")
-
-        let archetype = try #require(try context.fetch(FetchDescriptor<CustomArchetype>()).first)
-        #expect(archetype.name == "Dragapult Box")
-        #expect(archetype.iconCardID == "sv06-130")
-        #expect(viewModel.settings.archetypeID == archetype.archetypeID)
-    }
-
-    @Test func anArchetypeNeedsAName() throws {
-        viewModel.addArchetype(named: "  ")
-        #expect(try context.fetch(FetchDescriptor<CustomArchetype>()).isEmpty)
-        #expect(viewModel.settings.archetypeID == nil)
     }
 
     private func deck() throws -> Deck {

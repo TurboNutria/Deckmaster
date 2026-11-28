@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 /// Name, format, archetype and artwork. Done saves them together.
+/// The archetype picker creates new archetypes itself.
 @Observable
 final class DeckSettingsViewModel {
     var settings: DeckSettings
@@ -12,33 +13,18 @@ final class DeckSettingsViewModel {
     private let deckID: UUID
     private let previousName: String
     private let updateDeckSettings: UpdateDeckSettingsUseCase
-    private let createArchetype: CreateArchetypeUseCase
 
     init(
         deckID: UUID,
         settings: DeckSettings,
         cardIDs: [String],
-        updateDeckSettings: UpdateDeckSettingsUseCase,
-        createArchetype: CreateArchetypeUseCase
+        updateDeckSettings: UpdateDeckSettingsUseCase
     ) {
         self.deckID = deckID
         self.settings = settings
         self.previousName = settings.name
         self.cardIDs = cardIDs
         self.updateDeckSettings = updateDeckSettings
-        self.createArchetype = createArchetype
-    }
-
-    /// The new archetype is chosen for the deck straight away.
-    func addArchetype(named name: String) {
-        do {
-            if let id = try createArchetype.execute(name: name, iconCardID: settings.heroCardID) {
-                settings.archetypeID = id
-            }
-            saveError = nil
-        } catch {
-            saveError = userMessage(for: error)
-        }
     }
 
     /// False when saving failed; the error is shown and the sheet stays.

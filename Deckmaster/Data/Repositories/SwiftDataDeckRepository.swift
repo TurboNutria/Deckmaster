@@ -85,7 +85,59 @@ final class SwiftDataDeckRepository: DeckRepository {
         return archetype.archetypeID
     }
 
+    func renameArchetype(_ archetypeID: String, to name: String) throws {
+        try customArchetype(archetypeID).name = name
+        for match in try matches(against: archetypeID) {
+            match.opponentArchetypeName = name
+        }
+        try context.save()
+    }
+
+    func mergeArchetype(_ archetypeID: String, into targetID: String) throws {
+        guard archetypeID != targetID else { return }
+        let source = try customArchetype(archetypeID)
+        let targetName = try archetypeName(targetID)
+        for deck in try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.archetypeID == archetypeID })) {
+            deck.archetypeID = targetID
+        }
+        for match in try matches(against: archetypeID) {
+            match.opponentArchetypeID = targetID
+            match.opponentArchetypeName = targetName
+        }
+        context.delete(source)
+        try context.save()
+    }
+
+    func deleteArchetype(_ archetypeID: String) throws {
+        let archetype = try customArchetype(archetypeID)
+        for deck in try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.archetypeID == archetypeID })) {
+            deck.archetypeID = nil
+        }
+        context.delete(archetype)
+        try context.save()
+    }
+
     // MARK: Helpers
+
+    private func customArchetype(_ archetypeID: String) throws -> CustomArchetype {
+        var descriptor = FetchDescriptor<CustomArchetype>(predicate: #Predicate { $0.archetypeID == archetypeID })
+        descriptor.fetchLimit = 1
+        guard let archetype = try context.fetch(descriptor).first else { throw DeckRepositoryError.archetypeNotFound }
+        return archetype
+    }
+
+    /// A custom archetype's name, or a cached Limitless one's.
+    private func archetypeName(_ archetypeID: String) throws -> String {
+        if let custom = try? customArchetype(archetypeID) { return custom.name }
+        var descriptor = FetchDescriptor<CachedArchetype>(predicate: #Predicate { $0.archetypeID == archetypeID })
+        descriptor.fetchLimit = 1
+        guard let cached = try context.fetch(descriptor).first else { throw DeckRepositoryError.archetypeNotFound }
+        return cached.name
+    }
+
+    private func matches(against archetypeID: String) throws -> [Match] {
+        try context.fetch(FetchDescriptor<Match>(predicate: #Predicate { $0.opponentArchetypeID == archetypeID }))
+    }
 
     private func deck(_ uuid: UUID) throws -> Deck {
         var descriptor = FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == uuid })

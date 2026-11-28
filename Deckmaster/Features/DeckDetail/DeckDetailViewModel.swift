@@ -11,7 +11,6 @@ final class DeckDetailViewModel {
     private let loadCardDetails: LoadCardDetailsUseCase
     private let saveDeckList: SaveDeckListUseCase
     private let updateDeckSettings: UpdateDeckSettingsUseCase
-    private let createArchetype: CreateArchetypeUseCase
     private let setDeckArchived: SetDeckArchivedUseCase
     private let deleteDeck: DeleteDeckUseCase
 
@@ -20,7 +19,6 @@ final class DeckDetailViewModel {
         loadCardDetails: LoadCardDetailsUseCase,
         saveDeckList: SaveDeckListUseCase,
         updateDeckSettings: UpdateDeckSettingsUseCase,
-        createArchetype: CreateArchetypeUseCase,
         setDeckArchived: SetDeckArchivedUseCase,
         deleteDeck: DeleteDeckUseCase
     ) {
@@ -28,7 +26,6 @@ final class DeckDetailViewModel {
         self.loadCardDetails = loadCardDetails
         self.saveDeckList = saveDeckList
         self.updateDeckSettings = updateDeckSettings
-        self.createArchetype = createArchetype
         self.setDeckArchived = setDeckArchived
         self.deleteDeck = deleteDeck
     }
@@ -39,7 +36,6 @@ final class DeckDetailViewModel {
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: dependencies.cardDetails),
             saveDeckList: SaveDeckListUseCase(decks: dependencies.decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: dependencies.decks),
-            createArchetype: CreateArchetypeUseCase(decks: dependencies.decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: dependencies.decks),
             deleteDeck: DeleteDeckUseCase(decks: dependencies.decks)
         )
@@ -83,8 +79,7 @@ final class DeckDetailViewModel {
             deckID: deckID,
             settings: settings,
             cardIDs: cardIDs,
-            updateDeckSettings: updateDeckSettings,
-            createArchetype: createArchetype
+            updateDeckSettings: updateDeckSettings
         )
     }
 

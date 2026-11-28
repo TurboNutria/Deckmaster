@@ -19,7 +19,6 @@ struct DeckDetailViewModelTests {
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: details),
             saveDeckList: SaveDeckListUseCase(decks: decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks),
-            createArchetype: CreateArchetypeUseCase(decks: decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: decks),
             deleteDeck: DeleteDeckUseCase(decks: decks)
         )
