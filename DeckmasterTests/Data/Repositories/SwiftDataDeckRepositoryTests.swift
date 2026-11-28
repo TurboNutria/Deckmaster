@@ -32,6 +32,11 @@ struct SwiftDataDeckRepositoryTests {
         #expect(version.sortedCards[1].functionalKey == "trainer:iono")
     }
 
+    @Test func theHeroCardIsSaved() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, heroCardID: "sv06-128", cards: list)
+        #expect(try fetchDeck(id).heroCardID == "sv06-128")
+    }
+
     @Test func repeatedPrintingsBecomeOneRow() throws {
         let id = try repository.createDeck(name: "Iono", format: .standard, cards: [.trainer("Iono", 2, id: "sv02-185"), .trainer("Iono", 2, id: "sv02-185")])
         #expect(try fetchDeck(id).currentVersion?.sortedCards.map(\.count) == [4])

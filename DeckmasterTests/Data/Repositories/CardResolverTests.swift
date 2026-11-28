@@ -101,6 +101,7 @@ struct CardResolverTests {
         #expect(entry.category == .trainer)
         #expect(entry.functionalKey == .trainer(name: "Iono"))
         #expect(entry.standardLegality == .legal)
+        #expect(resolved.printing == PrintingReference(setCode: "PAL", number: "185"))
 
         let energy = try #require(try await resolve("4 Basic {R} Energy SVE 2").entry)
         #expect(energy.name == "Fire Energy")

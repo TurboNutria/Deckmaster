@@ -12,6 +12,8 @@ struct RouteDestinationView: View {
                 SetDetailView(setID: id)
             case .card(let id):
                 CardDetailView(viewModel: CardDetailViewModel(cardID: id, dependencies: dependencies))
+            case .deck(let id):
+                DeckDetailView(deckID: id)
             }
         }
         .containerBackground(.themeBackground, for: .navigation)

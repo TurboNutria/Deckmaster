@@ -1,0 +1,91 @@
+import Foundation
+import Observation
+
+/// Every import passes here: what matched, what needs a look, and the deck
+/// rules on what would be created.
+@Observable
+final class ImportReviewViewModel {
+    let format: GameFormat
+    let unreadableLines: [DecodedDeckList.UnreadableLine]
+    private(set) var state: LoadState = .idle
+    private(set) var lines: [ImportReviewLine] = []
+    private(set) var createError: LocalizedStringResource?
+
+    private let decoded: DecodedDeckList
+    private let name: String?
+    private let createDeck: CreateDeckUseCase
+    private let resolveDeckList: ResolveDeckListUseCase
+
+    /// `name` nil names the deck after its hero card.
+    init(
+        decoded: DecodedDeckList,
+        name: String?,
+        format: GameFormat,
+        createDeck: CreateDeckUseCase,
+        resolveDeckList: ResolveDeckListUseCase
+    ) {
+        self.decoded = decoded
+        self.unreadableLines = decoded.unreadableLines
+        self.name = name
+        self.format = format
+        self.createDeck = createDeck
+        self.resolveDeckList = resolveDeckList
+    }
+
+    func load() async {
+        guard state != .loading, state != .loaded else { return }
+        state = .loading
+        do {
+            let resolved = try await resolveDeckList.execute(decoded.list, format: format)
+            lines = resolved.enumerated().map { ImportReviewLine(id: $0.offset, resolved: $0.element) }
+            state = .loaded
+        } catch is CancellationError {
+            state = .idle
+        } catch {
+            state = .failed(userMessage(for: error))
+        }
+    }
+
+    var linesNeedingALook: [ImportReviewLine] {
+        lines.filter(\.needsALook)
+    }
+
+    var matchedLines: [ImportReviewLine] {
+        lines.filter { !$0.needsALook }
+    }
+
+    var cardCount: Int {
+        entries.reduce(0) { $0 + $1.count }
+    }
+
+    var validation: DeckValidation {
+        DeckValidator.validate(entries, format: format)
+    }
+
+    var canCreate: Bool {
+        state == .loaded && !entries.isEmpty
+    }
+
+    func remove(_ line: ImportReviewLine) {
+        lines.removeAll { $0.id == line.id }
+    }
+
+    func create() -> UUID? {
+        do {
+            createError = nil
+            return try createDeck.execute(
+                name: name,
+                fallbackName: String(localized: .newDeckDefaultNameLabel),
+                format: format,
+                lines: lines.map(\.resolved)
+            )
+        } catch {
+            createError = userMessage(for: error)
+            return nil
+        }
+    }
+
+    private var entries: [DeckEntry] {
+        lines.compactMap(\.resolved.entry)
+    }
+}

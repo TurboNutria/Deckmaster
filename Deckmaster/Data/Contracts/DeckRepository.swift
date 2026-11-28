@@ -5,7 +5,7 @@ import Foundation
 protocol DeckRepository {
     /// A new deck with its first version.
     @discardableResult
-    func createDeck(name: String, format: GameFormat, cards: [DeckEntry]) throws -> UUID
+    func createDeck(name: String, format: GameFormat, heroCardID: String?, cards: [DeckEntry]) throws -> UUID
     /// Saves an edited list into the current version or a new one, as `VersioningPolicy` decides.
     @discardableResult
     func saveList(_ cards: [DeckEntry], deckID: UUID) throws -> VersionSaveAction
@@ -16,4 +16,11 @@ protocol DeckRepository {
     /// Returns the new archetype's id.
     @discardableResult
     func createArchetype(name: String, iconCardID: String?) throws -> String
+}
+
+extension DeckRepository {
+    @discardableResult
+    func createDeck(name: String, format: GameFormat, cards: [DeckEntry]) throws -> UUID {
+        try createDeck(name: name, format: format, heroCardID: nil, cards: cards)
+    }
 }

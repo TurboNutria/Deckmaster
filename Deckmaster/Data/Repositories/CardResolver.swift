@@ -33,8 +33,14 @@ actor CardResolver: ModelActor {
             guard let (card, match) = try printing(for: line, in: &lookup) else {
                 return ResolvedDeckLine(line: line, match: .notFound, entry: nil)
             }
-            let entry = card.deckEntry(count: line.count, setReleaseDate: lookup.sets[card.setID]?.releaseDate, now: now)
-            return ResolvedDeckLine(line: line, match: match, entry: entry)
+            let set = lookup.sets[card.setID]
+            return ResolvedDeckLine(
+                line: line,
+                match: match,
+                entry: card.deckEntry(count: line.count, setReleaseDate: set?.releaseDate, now: now),
+                printing: PrintingReference(setCode: set?.ptcglCode ?? card.setID, number: card.localID),
+                imageBaseURL: card.imageBaseURL
+            )
         }
     }
 

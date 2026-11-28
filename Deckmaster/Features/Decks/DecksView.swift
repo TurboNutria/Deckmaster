@@ -1,0 +1,91 @@
+import SwiftData
+import SwiftUI
+
+/// "All decks": archetype chips over a grid of hero cells, newest played first.
+struct DecksView: View {
+    private enum Constants {
+        static let spacing: CGFloat = 16
+        static let cellMinWidth: CGFloat = 300
+        static let newDeckSymbol = "plus"
+        static let emptySymbol = "rectangle.stack"
+        static let newDeckShortcut: KeyEquivalent = "n"
+    }
+
+    @Query(sort: [SortDescriptor(\Deck.lastPlayedAt, order: .reverse), SortDescriptor(\Deck.updatedAt, order: .reverse)])
+    private var decks: [Deck]
+    @Query(sort: \CustomArchetype.name) private var archetypes: [CustomArchetype]
+    @Environment(NavigationModel.self) private var navigation
+    @Environment(\.dependencies) private var dependencies
+    @State private var filter = DecksFilter.all
+    @State private var isShowingNewDeck = false
+
+    var body: some View {
+        let shown = decks.filter(filter.includes)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Constants.spacing) {
+                if filterOptions.count > 1 {
+                    DeckFilterChips(options: filterOptions, selection: $filter)
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: Constants.cellMinWidth), spacing: Constants.spacing)], spacing: Constants.spacing) {
+                    ForEach(shown) { deck in
+                        NavigationLink(value: Route.deck(id: deck.uuid)) {
+                            DeckHeroCell(deck: deck)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding()
+        }
+        .background(.themeGroupedBackground)
+        .overlay {
+            if decks.isEmpty {
+                ContentUnavailableView {
+                    Label(.decksEmptyLabel, systemImage: Constants.emptySymbol)
+                } description: {
+                    Text(.decksEmptyDescription)
+                } actions: {
+                    Button(.decksNewDeckButton) { isShowingNewDeck = true }
+                        .buttonStyle(.borderedProminent)
+                }
+            } else if shown.isEmpty {
+                ContentUnavailableView(.decksFilterEmptyLabel, systemImage: Constants.emptySymbol)
+            }
+        }
+        .navigationTitle(.decksRootTitle)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(.decksNewDeckButton, systemImage: Constants.newDeckSymbol) { isShowingNewDeck = true }
+                    .keyboardShortcut(Constants.newDeckShortcut)
+            }
+        }
+        .sheet(isPresented: $isShowingNewDeck) {
+            NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies)) { id in
+                isShowingNewDeck = false
+                navigation.path.append(.deck(id: id))
+            }
+        }
+        .onChange(of: filterOptions.map(\.filter)) { _, options in
+            // The last deck of an archetype was archived, or the last archived one restored.
+            if !options.contains(filter) { filter = .all }
+        }
+    }
+
+    private var filterOptions: [DeckFilterChips.Option] {
+        let inUse = Set(decks.filter { !$0.isArchived }.compactMap(\.archetypeID))
+        var options = [DeckFilterChips.Option(filter: .all, title: String(localized: .decksFilterAllOption))]
+        options += archetypes.filter { inUse.contains($0.archetypeID) }.map {
+            DeckFilterChips.Option(filter: .archetype(id: $0.archetypeID), title: $0.name)
+        }
+        if decks.contains(where: \.isArchived) {
+            options.append(DeckFilterChips.Option(filter: .archived, title: String(localized: .decksFilterArchivedOption)))
+        }
+        return options
+    }
+}
+
+#Preview(traits: .sampleData) {
+    NavigationStack {
+        DecksView()
+    }
+}
