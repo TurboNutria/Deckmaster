@@ -25,12 +25,13 @@ struct StoreFactoryTests {
         insertOneOfEach(into: context)
         try context.save()
 
-        let catalog = try ModelContext(storeAlone(StoreFactory.catalogName, models: SchemaV1.catalogModels, in: folder))
+        let catalog = try ModelContext(storeAlone(StoreFactory.catalogName, models: CurrentSchema.catalogModels, in: folder))
         #expect(try catalog.fetchCount(FetchDescriptor<CatalogCard>()) == 1)
 
-        let userData = try ModelContext(storeAlone(StoreFactory.userDataName, models: SchemaV1.userDataModels, in: folder))
+        let userData = try ModelContext(storeAlone(StoreFactory.userDataName, models: CurrentSchema.userDataModels, in: folder))
         #expect(try userData.fetchCount(FetchDescriptor<OwnedCard>()) == 1)
         #expect(try userData.fetchCount(FetchDescriptor<TrainerProfile>()) == 1)
+        #expect(try userData.fetchCount(FetchDescriptor<Deck>()) == 1)
     }
 
     @Test func deletingASeriesDeletesItsSets() throws {
@@ -51,6 +52,7 @@ struct StoreFactoryTests {
         context.insert(CatalogCard(cardID: "sv02-185", setID: "sv02", localID: "185", name: "Iono", sortIndex: 184))
         context.insert(OwnedCard(cardID: "sv02-185", variant: .normal, quantity: 2))
         context.insert(TrainerProfile(name: "Aura"))
+        context.insert(Deck(name: "Dragapult", format: .standard))
     }
 
     /// Opens one store file with only its own models, to prove what it contains.

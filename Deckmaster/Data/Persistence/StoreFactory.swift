@@ -15,11 +15,11 @@ nonisolated enum StoreFactory {
         if case .directory(let folder) = location {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
-        let catalog = configuration(catalogName, models: SchemaV1.catalogModels, at: location, cloudKit: .none)
+        let catalog = configuration(catalogName, models: CurrentSchema.catalogModels, at: location, cloudKit: .none)
         // Becomes .private("iCloud.dev.byaura.Deckmaster") once the iCloud entitlement exists.
-        let userData = configuration(userDataName, models: SchemaV1.userDataModels, at: location, cloudKit: .none)
+        let userData = configuration(userDataName, models: CurrentSchema.userDataModels, at: location, cloudKit: .none)
         return try ModelContainer(
-            for: Schema(versionedSchema: SchemaV1.self),
+            for: Schema(versionedSchema: CurrentSchema.self),
             migrationPlan: DeckmasterMigrationPlan.self,
             configurations: [catalog, userData]
         )

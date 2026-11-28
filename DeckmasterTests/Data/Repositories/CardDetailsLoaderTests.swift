@@ -55,6 +55,20 @@ struct CardDetailsLoaderTests {
         #expect(owned.map(\.functionalKey) == ["trainer:iono", "trainer:iono"])
     }
 
+    @Test func fillsInTheKeyAndCategoryOfDeckCards() async throws {
+        let context = ModelContext(container)
+        let row = DeckCard(cardID: "sv02-185", name: "Iono", count: 4, position: 0)
+        row.section = .pokemon
+        context.insert(row)
+        try context.save()
+
+        try await loader.loadDetails(for: ["sv02-185"])
+
+        let stored = try #require(try ModelContext(container).fetch(FetchDescriptor<DeckCard>()).first)
+        #expect(stored.functionalKey == "trainer:iono")
+        #expect(stored.section == .trainer, "The catalog wins over the section the list gave")
+    }
+
     @Test func freshDetailsAreNotDownloadedAgain() async throws {
         try await loader.loadDetails(for: ["sv02-185"])
         try await loader.loadDetails(for: ["sv02-185"])

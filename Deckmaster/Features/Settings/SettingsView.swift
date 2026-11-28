@@ -27,6 +27,11 @@ struct SettingsView: View {
                             ProfileSettingsRow(name: profile?.name ?? "", avatar: profile?.avatar ?? .none)
                         }
                     }
+                    if viewModel.canChangeAppIcon {
+                        AppIconSection(selection: viewModel.appIcon, error: viewModel.appIconError) { icon in
+                            Task { await viewModel.chooseAppIcon(icon) }
+                        }
+                    }
                     Section {
                         CatalogRefreshRow(state: viewModel.catalogState, lastUpdated: viewModel.catalogLastUpdated) {
                             viewModel.updateCatalog()

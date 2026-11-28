@@ -13,6 +13,10 @@ struct NameNormalizerTests {
         ("Flabebe", "Flabébé"),
         ("Charizard-EX", "Charizard EX"),
         ("Iono", "  Iono "),
+        ("Basic {P} Energy", "Psychic Energy"),
+        ("{D} Energy", "Darkness Energy"),
+        ("Unit Energy GRW", "Unit Energy GrassFireWater"),
+        ("Unit Energy FDY", "Unit Energy FightingDarknessFairy"),
     ])
     func spellingsOfTheSameCardMatch(limitless: String, tcgdex: String) {
         #expect(NameNormalizer.normalize(limitless) == NameNormalizer.normalize(tcgdex))
@@ -23,6 +27,7 @@ struct NameNormalizerTests {
         ("Nidoran ♀", "Nidoran ♂"),
         ("Porygon-Z", "Porygon Z"),
         ("Double Turbo Energy", "Turbo Energy"),
+        ("Unit Energy GRW", "Unit Energy LPM"),
     ])
     func differentCardsStayApart(first: String, second: String) {
         #expect(NameNormalizer.normalize(first) != NameNormalizer.normalize(second))
@@ -35,5 +40,9 @@ struct NameNormalizerTests {
     @Test func onlyBasicEnergyLosesThePrefix() {
         #expect(NameNormalizer.normalize("Basic Fire Energy") == "fire energy")
         #expect(NameNormalizer.normalize("Basic Energy Retrieval") == "basic energy retrieval")
+    }
+
+    @Test func unitEnergyKeepsTheSpellingAlreadyStored() {
+        #expect(NameNormalizer.normalize("Unit Energy GrassFireWater") == "unit energy grassfirewater")
     }
 }

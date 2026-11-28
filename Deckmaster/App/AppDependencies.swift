@@ -6,13 +6,16 @@ import SwiftUI
 final class AppDependencies {
     let modelContainer: ModelContainer
     let collection: any CollectionRepository
+    let decks: any DeckRepository
     let profiles: any ProfileRepository
     let catalogIndexer: any CatalogIndexing
     let catalogUpdater: CatalogUpdater
     let cardDetails: any CardDetailsLoading
     let matcher: any CardMatching
+    let resolver: any CardResolving
     let images: any ImageCaching
     let camera: any CameraAccessing
+    let appIcons: any AppIconSwitching
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
@@ -21,17 +24,21 @@ final class AppDependencies {
         client: any TCGdexFetching = TCGdexClient(),
         images: any ImageCaching = ImageCache(),
         camera: any CameraAccessing = CameraAccess(),
+        appIcons: any AppIconSwitching = AppIconSwitcher(),
         defaults: UserDefaults = .standard
     ) {
         self.modelContainer = modelContainer
         self.collection = SwiftDataCollectionRepository(context: modelContainer.mainContext)
+        self.decks = SwiftDataDeckRepository(context: modelContainer.mainContext)
         self.profiles = SwiftDataProfileRepository(context: modelContainer.mainContext)
         self.catalogIndexer = CatalogIndexer(modelContainer: modelContainer, client: client)
         self.catalogUpdater = CatalogUpdater(indexer: catalogIndexer, defaults: defaults)
         self.cardDetails = CardDetailsLoader(modelContainer: modelContainer, client: client)
         self.matcher = CardMatcher(modelContainer: modelContainer)
+        self.resolver = CardResolver(modelContainer: modelContainer)
         self.images = images
         self.camera = camera
+        self.appIcons = appIcons
     }
 
     static func live() throws -> AppDependencies {

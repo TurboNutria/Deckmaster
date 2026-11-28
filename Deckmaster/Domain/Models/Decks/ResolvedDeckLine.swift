@@ -1,0 +1,20 @@
+import Foundation
+
+/// A decklist line and the printing it was matched to.
+nonisolated struct ResolvedDeckLine: Hashable, Sendable {
+    enum Match: Hashable, Sendable {
+        /// The set code and number point at this printing.
+        case exact
+        /// The line gave no usable reference, so a printing with the same name was chosen.
+        case byName
+        case notFound
+    }
+
+    let line: DeckListEntry
+    let match: Match
+    /// Nil when not found. The name is the catalog's, the count the line's.
+    let entry: DeckEntry?
+    /// The chosen printing's code and number, to show what was picked.
+    var printing: PrintingReference?
+    var imageBaseURL: URL?
+}

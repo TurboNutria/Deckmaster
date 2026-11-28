@@ -3,7 +3,8 @@ import SwiftData
 
 /// Downloads card details on demand and computes their functional key.
 ///
-/// Owned copies added before their details existed get the key filled in here.
+/// Owned copies and deck cards added before their details existed get the
+/// key filled in here.
 actor CardDetailsLoader: ModelActor {
     nonisolated enum Constants {
         /// Legality changes with each rotation, so details are refreshed after this.
@@ -65,6 +66,14 @@ actor CardDetailsLoader: ModelActor {
         ))
         for row in owned {
             row.functionalKey = key
+        }
+        // The catalog's category also replaces the section the pasted list gave.
+        let deckCards = try modelContext.fetch(FetchDescriptor<DeckCard>(
+            predicate: #Predicate { $0.cardID == cardID && $0.functionalKey == nil }
+        ))
+        for row in deckCards {
+            row.functionalKey = key
+            row.section = card.category
         }
     }
 }

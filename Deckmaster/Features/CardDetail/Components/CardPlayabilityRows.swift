@@ -37,7 +37,7 @@ struct CardPlayabilityRows: View {
     }
 
     private var standardText: LocalizedStringResource {
-        let legality = StandardLegality.resolve(
+        let legality = CardLegality.resolve(
             isLegal: card.isStandardLegal,
             regulationMark: card.regulationMark,
             setReleaseDate: set?.releaseDate,

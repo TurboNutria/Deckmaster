@@ -17,7 +17,7 @@ struct CardDetailContentView: View {
     @Query private var owned: [OwnedCard]
     @Query private var sets: [CatalogSet]
     @Query private var sameName: [CatalogCard]
-    @State private var headerGeometry = CardHeaderGeometry()
+    @State private var headerGeometry = HeaderGeometry()
 
     init(card: CatalogCard, viewModel: CardDetailViewModel) {
         self.card = card
@@ -41,7 +41,7 @@ struct CardDetailContentView: View {
                             headerGeometry.bottom = $0
                         }
 
-                    CardDetailSection(title: Text(.cardDetailOwnedCopiesHeader(total)), titleStyle: theme.secondaryText) {
+                    GlassSection(title: Text(.cardDetailOwnedCopiesHeader(total)), titleStyle: theme.secondaryText) {
                         ForEach(CardVariant.displayed(available: card.variants, owned: Array(quantities.keys)), id: \.self) { variant in
                             VariantStepperRow(variant: variant, quantity: quantities[variant, default: 0]) { quantity in
                                 viewModel.setQuantity(quantity, variant: variant, of: card.collectible)
@@ -53,14 +53,14 @@ struct CardDetailContentView: View {
                         }
                     }
 
-                    CardDetailSection(title: Text(.cardDetailPlayabilityHeader), titleStyle: theme.secondaryText) {
+                    GlassSection(title: Text(.cardDetailPlayabilityHeader), titleStyle: theme.secondaryText) {
                         CardPlayabilityRows(card: card, set: set, state: viewModel.detailsState, theme: theme) {
                             Task { await viewModel.loadDetails() }
                         }
                     }
 
                     if !printings.isEmpty {
-                        CardDetailSection(title: Text(.cardDetailOtherPrintingsHeader), titleStyle: theme.secondaryText) {
+                        GlassSection(title: Text(.cardDetailOtherPrintingsHeader), titleStyle: theme.secondaryText) {
                             OtherPrintingsRow(cards: printings, setsByID: setsByID, labelStyle: theme.secondaryText)
                         }
                     }
@@ -74,7 +74,7 @@ struct CardDetailContentView: View {
             }
         }
         .background {
-            CardDetailBackdropView(imageBaseURL: card.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
+            CardArtBackdropView(imageBaseURL: card.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
         }
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -101,17 +101,7 @@ struct CardDetailContentView: View {
     }
 
     private var printings: [CatalogCard] {
-        let matches: [CatalogCard]
-        switch card.category {
-        case .trainer?, .energy?:
-            matches = sameName
-        case .pokemon?:
-            guard let key = card.functionalKey else { return [] }
-            matches = sameName.filter { $0.functionalKey == key }
-        case nil:
-            return []
-        }
-        return matches.sorted {
+        sameName.filter(card.isPrinting(of:)).sorted {
             (setsByID[$0.setID]?.releaseDate ?? .distantPast, $1.cardID) > (setsByID[$1.setID]?.releaseDate ?? .distantPast, $0.cardID)
         }
     }
