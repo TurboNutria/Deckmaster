@@ -1,0 +1,100 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Deckmaster
+
+struct SwiftDataDeckRepositoryTests {
+    private let container: ModelContainer
+    private let context: ModelContext
+    private let clock = LockedBox(Date(timeIntervalSince1970: 1_000))
+    let repository: SwiftDataDeckRepository
+
+    private let list: [DeckEntry] = [.pokemon("Dreepy", 4, id: "sv06-128"), .trainer("Iono", 4, id: "sv02-185"), .basicEnergy("Psychic Energy", 8, id: "sve-5")]
+
+    init() throws {
+        container = try StoreFactory.makeContainer(at: .inMemory)
+        context = ModelContext(container)
+        let clock = clock
+        repository = SwiftDataDeckRepository(context: context, now: { clock.value })
+    }
+
+    @Test func aNewDeckStartsWithVersionOneInListOrder() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+
+        let deck = try fetchDeck(id)
+        #expect(deck.name == "Dragapult")
+        #expect(deck.format == .standard)
+        #expect(deck.versions?.count == 1)
+        let version = try #require(deck.currentVersion)
+        #expect(version.number == 1)
+        #expect(version.sortedCards.map(\.cardID) == ["sv06-128", "sv02-185", "sve-5"])
+        #expect(version.sortedCards.map(\.section) == [.pokemon, .trainer, .energy])
+        #expect(version.sortedCards[1].functionalKey == "trainer:iono")
+    }
+
+    @Test func repeatedPrintingsBecomeOneRow() throws {
+        let id = try repository.createDeck(name: "Iono", format: .standard, cards: [.trainer("Iono", 2, id: "sv02-185"), .trainer("Iono", 2, id: "sv02-185")])
+        #expect(try fetchDeck(id).currentVersion?.sortedCards.map(\.count) == [4])
+    }
+
+    @Test func editingAnUnplayedListRewritesTheCurrentVersion() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+        clock.value = Date(timeIntervalSince1970: 2_000)
+
+        let action = try repository.saveList(list + [.trainer("Arven", 2, id: "sv01-166")], deckID: id)
+
+        let deck = try fetchDeck(id)
+        #expect(action == .updateCurrentVersion)
+        #expect(deck.versions?.count == 1)
+        #expect(deck.currentVersion?.sortedCards.map(\.cardID).last == "sv01-166")
+        #expect(try context.fetchCount(FetchDescriptor<DeckCard>()) == 4, "The old rows are deleted, not left behind")
+        #expect(deck.updatedAt == clock.value)
+    }
+
+    @Test func savingTheSameListTouchesNothing() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+        clock.value = Date(timeIntervalSince1970: 2_000)
+
+        #expect(try repository.saveList(list.reversed(), deckID: id) == .nothingChanged)
+        #expect(try fetchDeck(id).updatedAt == Date(timeIntervalSince1970: 1_000))
+    }
+
+    @Test func settingsAreSaved() throws {
+        let id = try repository.createDeck(name: "Draft", format: .standard, cards: list)
+        let archetype = try repository.createArchetype(name: "Dragapult Box", iconCardID: "sv06-130")
+
+        try repository.updateSettings(DeckSettings(name: "Dragapult", format: .expanded, archetypeID: archetype, heroCardID: "sv06-130", backgroundCardID: nil), deckID: id)
+
+        let deck = try fetchDeck(id)
+        #expect(deck.name == "Dragapult")
+        #expect(deck.format == .expanded)
+        #expect(deck.archetypeID == archetype)
+        #expect(deck.heroCardID == "sv06-130")
+        #expect(archetype.hasPrefix(CustomArchetype.idPrefix))
+    }
+
+    @Test func archivingKeepsTheDeck() throws {
+        let id = try repository.createDeck(name: "Old", format: .standard, cards: list)
+        try repository.setArchived(true, deckID: id)
+        #expect(try fetchDeck(id).isArchived)
+    }
+
+    @Test func deletingADeckDeletesItsVersionsAndCards() throws {
+        let id = try repository.createDeck(name: "Gone", format: .standard, cards: list)
+        try repository.deleteDeck(deckID: id)
+
+        #expect(try context.fetchCount(FetchDescriptor<Deck>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<DeckVersion>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<DeckCard>()) == 0)
+    }
+
+    @Test func aMissingDeckIsReported() {
+        #expect(throws: DeckRepositoryError.deckNotFound) {
+            try repository.saveList(list, deckID: UUID())
+        }
+    }
+
+    private func fetchDeck(_ uuid: UUID) throws -> Deck {
+        try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == uuid })).first)
+    }
+}
