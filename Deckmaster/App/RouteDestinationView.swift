@@ -18,6 +18,8 @@ struct RouteDestinationView: View {
                 DeckVersionsView(deckID: deckID)
             case .deckVersionChanges(let deckID, let number):
                 DeckVersionChangesView(deckID: deckID, number: number)
+            case .match(let id):
+                MatchDetailView(viewModel: MatchDetailViewModel(matchID: id, dependencies: dependencies))
             }
         }
         .containerBackground(.themeBackground, for: .navigation)
