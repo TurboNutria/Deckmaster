@@ -15,6 +15,7 @@ final class AppDependencies {
     let resolver: any CardResolving
     let images: any ImageCaching
     let camera: any CameraAccessing
+    let appIcons: any AppIconSwitching
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
@@ -23,6 +24,7 @@ final class AppDependencies {
         client: any TCGdexFetching = TCGdexClient(),
         images: any ImageCaching = ImageCache(),
         camera: any CameraAccessing = CameraAccess(),
+        appIcons: any AppIconSwitching = AppIconSwitcher(),
         defaults: UserDefaults = .standard
     ) {
         self.modelContainer = modelContainer
@@ -36,6 +38,7 @@ final class AppDependencies {
         self.resolver = CardResolver(modelContainer: modelContainer)
         self.images = images
         self.camera = camera
+        self.appIcons = appIcons
     }
 
     static func live() throws -> AppDependencies {
