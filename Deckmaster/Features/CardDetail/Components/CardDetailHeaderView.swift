@@ -13,13 +13,22 @@ struct CardDetailHeaderView: View {
     let set: CatalogSet?
 
     @ScaledMetric(relativeTo: .body) private var imageWidth = Constants.imageWidth
+    @State private var isShowingImage = false
+    @Namespace private var imageTransition
 
     var body: some View {
         VStack(spacing: Constants.spacing) {
-            CardImageView(imageBaseURL: card.imageBaseURL, quality: .high)
-                .frame(maxWidth: imageWidth)
-                .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffset)
-                .accessibilityHidden(true)
+            Button {
+                isShowingImage = true
+            } label: {
+                CardImageView(imageBaseURL: card.imageBaseURL, quality: .high)
+            }
+            .buttonStyle(.plain)
+            .matchedTransitionSource(id: card.cardID, in: imageTransition)
+            .frame(maxWidth: imageWidth)
+            .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffset)
+            .disabled(card.imageBaseURL == nil)
+            .accessibilityLabel(Text(.cardDetailEnlargeImageButton))
             Text(card.name)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
@@ -29,6 +38,10 @@ struct CardDetailHeaderView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .fullScreenCover(isPresented: $isShowingImage) {
+            CardImageViewer(cardName: card.name, imageBaseURL: card.imageBaseURL)
+                .navigationTransition(.zoom(sourceID: card.cardID, in: imageTransition))
+        }
     }
 
     private var subtitle: String {

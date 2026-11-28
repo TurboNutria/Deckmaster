@@ -52,6 +52,23 @@
         }
       }
     },
+    "cardDetail.enlargeImage.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlarge card image"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ampliar imagen de la carta"
+          }
+        }
+      }
+    },
     "cardDetail.expanded.label" : {
       "extractionState" : "manual",
       "localizations" : {
