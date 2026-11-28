@@ -20,6 +20,8 @@ struct RouteDestinationView: View {
                 DeckVersionChangesView(deckID: deckID, number: number)
             case .match(let id):
                 MatchDetailView(viewModel: MatchDetailViewModel(matchID: id, dependencies: dependencies))
+            case .tournament(let id):
+                TournamentDetailView(viewModel: TournamentDetailViewModel(tournamentID: id, dependencies: dependencies))
             }
         }
         .containerBackground(.themeBackground, for: .navigation)

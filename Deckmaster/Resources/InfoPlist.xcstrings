@@ -42,6 +42,24 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Shown when the app asks for location to list nearby tournament venues first.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deckmaster shows venues near you first when you add a tournament."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deckmaster te muestra primero los sitios cercanos al añadir un torneo."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

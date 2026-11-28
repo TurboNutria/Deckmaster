@@ -44,6 +44,15 @@ struct TournamentRulesTests {
         #expect(TournamentRules.positive(11) == 11)
     }
 
+    @Test func aPlacingCantBeWorseThanLast() {
+        #expect(TournamentRules.isPlacingPossible(2, playerCount: 32))
+        #expect(TournamentRules.isPlacingPossible(32, playerCount: 32))
+        #expect(!TournamentRules.isPlacingPossible(33, playerCount: 32))
+        #expect(TournamentRules.isPlacingPossible(5, playerCount: nil))
+        #expect(TournamentRules.isPlacingPossible(nil, playerCount: 8))
+        #expect(TournamentRules.isPlacingPossible(5, playerCount: 0), "Zero players means none was given")
+    }
+
     @Test func onlineHasNoVenue() {
         #expect(TournamentCategory.allCases.filter { !$0.hasVenue } == [.online])
     }

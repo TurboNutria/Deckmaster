@@ -8,4 +8,5 @@ enum Route: Hashable, Codable {
     case deckVersions(deckID: UUID)
     case deckVersionChanges(deckID: UUID, number: Int)
     case match(id: UUID)
+    case tournament(id: UUID)
 }

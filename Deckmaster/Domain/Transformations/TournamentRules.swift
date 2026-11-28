@@ -15,6 +15,12 @@ nonisolated enum TournamentRules {
         date < calendar.startOfDay(for: now)
     }
 
+    /// A placing can't be worse than last. Either may be missing.
+    static func isPlacingPossible(_ placing: Int?, playerCount: Int?) -> Bool {
+        guard let placing = positive(placing), let playerCount = positive(playerCount) else { return true }
+        return placing <= playerCount
+    }
+
     /// A placing or player count of zero or less means none was given.
     static func positive(_ value: Int?) -> Int? {
         value.flatMap { $0 > 0 ? $0 : nil }

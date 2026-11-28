@@ -17,6 +17,8 @@ final class AppDependencies {
     let resolver: any CardResolving
     let images: any ImageCaching
     let camera: any CameraAccessing
+    let location: any LocationProviding
+    let venues: any VenueSearching
     let appIcons: any AppIconSwitching
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
@@ -27,6 +29,8 @@ final class AppDependencies {
         limitless: any LimitlessFetching = LimitlessClient(),
         images: any ImageCaching = ImageCache(),
         camera: any CameraAccessing = CameraAccess(),
+        location: any LocationProviding = DeviceLocation(),
+        venues: any VenueSearching = MapKitVenueSearch(),
         appIcons: any AppIconSwitching = AppIconSwitcher(),
         defaults: UserDefaults = .standard
     ) {
@@ -46,6 +50,8 @@ final class AppDependencies {
         self.resolver = CardResolver(modelContainer: modelContainer)
         self.images = images
         self.camera = camera
+        self.location = location
+        self.venues = venues
         self.appIcons = appIcons
     }
 
