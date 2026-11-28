@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Deckmaster
 
@@ -13,5 +14,25 @@ struct PersistedRawValuesTests {
 
     @Test func gameFormat() {
         #expect(GameFormat.allCases.map(\.rawValue) == ["standard", "expanded"])
+    }
+
+    @Test func matchResult() {
+        #expect(MatchResult.allCases.map(\.rawValue) == ["win", "loss", "tie"])
+    }
+
+    @Test func tournamentCategory() {
+        #expect(TournamentCategory.allCases.map(\.rawValue) == [
+            "leagueChallenge", "leagueCup", "regional", "international", "worlds", "online",
+        ])
+    }
+
+    @Test func gameRecordCoding() throws {
+        let games = [GameRecord(.win, wentFirst: true), GameRecord(.tie)]
+        let json = try JSONEncoder().encode(games)
+        let object = try #require(try JSONSerialization.jsonObject(with: json) as? [[String: Any]])
+        #expect(object[0]["result"] as? String == "win")
+        #expect(object[0]["wentFirst"] as? Bool == true)
+        #expect(object[1]["wentFirst"] == nil)
+        #expect(try JSONDecoder().decode([GameRecord].self, from: json) == games)
     }
 }

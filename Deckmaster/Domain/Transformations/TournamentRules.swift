@@ -1,0 +1,17 @@
+import Foundation
+
+/// Defaults for logging a tournament: which round comes next, and whether
+/// a new one starts in progress or already finished.
+nonisolated enum TournamentRules {
+    /// One after the highest round logged. Rounds may be logged out of
+    /// order or deleted, so this is not the count. Nil rounds are ignored.
+    static func nextRound(after rounds: [Int?]) -> Int {
+        (rounds.compactMap(\.self).max() ?? 0) + 1
+    }
+
+    /// A tournament dated before today was logged after the fact, so it
+    /// starts finished; one dated today or later starts in progress.
+    static func startsFinished(on date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        date < calendar.startOfDay(for: now)
+    }
+}
