@@ -35,6 +35,13 @@ struct DeckHeroCell: View {
                 Text(deck.summaryText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                let record = deck.record
+                if record.total > .zero {
+                    Text(record.recordText)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: .zero)
         }

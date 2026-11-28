@@ -6,7 +6,7 @@ import SwiftUI
 struct PlayView: View {
     private enum Constants {
         static let addSymbol = "plus"
-        static let logMatchSymbol = "square.and.pencil"
+        static let logMatchSymbol = "plus.circle"
         static let tournamentSymbol = "trophy"
         static let emptySymbol = "trophy"
         static let logMatchShortcut: KeyEquivalent = "l"

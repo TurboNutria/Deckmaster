@@ -18,6 +18,8 @@ struct RouteDestinationView: View {
                 DeckVersionsView(deckID: deckID)
             case .deckVersionChanges(let deckID, let number):
                 DeckVersionChangesView(deckID: deckID, number: number)
+            case .deckStats(let deckID):
+                DeckStatsView(deckID: deckID)
             case .match(let id):
                 MatchDetailView(viewModel: MatchDetailViewModel(matchID: id, dependencies: dependencies))
             case .tournament(let id):

@@ -14,6 +14,7 @@ struct DecksView: View {
     @Query(sort: [SortDescriptor(\Deck.lastPlayedAt, order: .reverse), SortDescriptor(\Deck.updatedAt, order: .reverse)])
     private var decks: [Deck]
     @Query(sort: \CustomArchetype.name) private var archetypes: [CustomArchetype]
+    @Query private var cachedArchetypes: [CachedArchetype]
     @Environment(NavigationModel.self) private var navigation
     @Environment(\.dependencies) private var dependencies
     @State private var filter = DecksFilter.all
@@ -74,9 +75,12 @@ struct DecksView: View {
     private var filterOptions: [DeckFilterChips.Option] {
         let inUse = Set(decks.filter { !$0.isArchived }.compactMap(\.archetypeID))
         var options = [DeckFilterChips.Option(filter: .all, title: String(localized: .decksFilterAllOption))]
-        options += archetypes.filter { inUse.contains($0.archetypeID) }.map {
-            DeckFilterChips.Option(filter: .archetype(id: $0.archetypeID), title: $0.name)
-        }
+        // Custom and Limitless archetypes alike, by name.
+        let named = archetypes.map { ($0.archetypeID, $0.name) } + cachedArchetypes.map { ($0.archetypeID, $0.name) }
+        options += named
+            .filter { inUse.contains($0.0) }
+            .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+            .map { DeckFilterChips.Option(filter: .archetype(id: $0.0), title: $0.1) }
         if decks.contains(where: \.isArchived) {
             options.append(DeckFilterChips.Option(filter: .archived, title: String(localized: .decksFilterArchivedOption)))
         }

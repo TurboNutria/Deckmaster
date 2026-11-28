@@ -17,6 +17,9 @@ struct DeckDetailContentView: View {
         static let copySymbol = "doc.on.doc"
         static let shareSymbol = "square.and.arrow.up"
         static let versionsSymbol = "clock.arrow.circlepath"
+        static let statsSymbol = "chart.xyaxis.line"
+        static let logMatchSymbol = "plus.circle"
+        static let logMatchShortcut: KeyEquivalent = "l"
         static let archiveSymbol = "archivebox"
         static let unarchiveSymbol = "tray.and.arrow.up"
         static let deleteSymbol = "trash"
@@ -57,6 +60,7 @@ struct DeckDetailContentView: View {
                     if let actionError = viewModel.actionError {
                         Text(actionError).foregroundStyle(.red)
                     }
+                    DeckRecordSection(deck: deck, titleStyle: theme.secondaryText) { sheet = .logMatch }
                     if data.sections.isEmpty {
                         ContentUnavailableView {
                             Label(.deckDetailEmptyLabel, systemImage: Constants.emptySymbol)
@@ -92,6 +96,10 @@ struct DeckDetailContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
+                Button(.logMatchTitle, systemImage: Constants.logMatchSymbol) { sheet = .logMatch }
+                    .keyboardShortcut(Constants.logMatchShortcut)
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button(.deckDetailEditButton, systemImage: Constants.editSymbol) { sheet = .editList }
             }
             ToolbarItem(placement: .primaryAction) {
@@ -124,6 +132,9 @@ struct DeckDetailContentView: View {
                 }
             }
             Section {
+                NavigationLink(value: Route.deckStats(deckID: deck.uuid)) {
+                    Label(.deckStatsTitle, systemImage: Constants.statsSymbol)
+                }
                 NavigationLink(value: Route.deckVersions(deckID: deck.uuid)) {
                     Label(.deckVersionsTitle, systemImage: Constants.versionsSymbol)
                 }
@@ -157,6 +168,8 @@ struct DeckDetailContentView: View {
                 format: deck.format,
                 hasMatches: (deck.currentVersion?.matchCount ?? .zero) > .zero
             ))
+        case .logMatch:
+            LogMatchView(viewModel: .new(dependencies: dependencies, deckID: deck.uuid))
         case .settings:
             DeckSettingsView(viewModel: viewModel.makeSettings(
                 DeckSettings(

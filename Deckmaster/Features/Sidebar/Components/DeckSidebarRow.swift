@@ -22,6 +22,14 @@ struct DeckSidebarRow: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            Spacer()
+            let record = deck.record
+            if record.total > .zero {
+                Text(record.recordText)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }

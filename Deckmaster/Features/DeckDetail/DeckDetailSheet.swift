@@ -4,6 +4,7 @@ enum DeckDetailSheet: Identifiable {
     case replace(cardID: String, name: String)
     case editList
     case settings
+    case logMatch
 
     var id: String {
         switch self {
@@ -11,6 +12,7 @@ enum DeckDetailSheet: Identifiable {
         case .replace(let cardID, _): "replace-\(cardID)"
         case .editList: "edit"
         case .settings: "settings"
+        case .logMatch: "logMatch"
         }
     }
 }
