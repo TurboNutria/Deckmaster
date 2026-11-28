@@ -3,7 +3,7 @@ import SwiftUI
 /// The card's art, blurred, from behind the navigation bar down to the end of
 /// the header, fading into the page. It follows the header as the list scrolls
 /// and stretches when pulled down.
-struct CardDetailBackdropView: View {
+struct CardArtBackdropView: View {
     private enum Constants {
         /// How far past the header the fade reaches, and how far above it it starts.
         static let fadeLength: CGFloat = 64
@@ -15,7 +15,7 @@ struct CardDetailBackdropView: View {
 
     let imageBaseURL: URL?
     let theme: CardTheme
-    let headerGeometry: CardHeaderGeometry
+    let headerGeometry: HeaderGeometry
 
     @Environment(\.dependencies) private var dependencies
     @State private var backdrop: UIImage?

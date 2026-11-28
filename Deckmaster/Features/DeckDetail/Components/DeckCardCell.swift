@@ -1,0 +1,45 @@
+import SwiftUI
+
+/// A card in the deck: in colour with "×4" when the collection covers every
+/// copy, faded grey with "2/4" when it doesn't.
+struct DeckCardCell: View {
+    private enum Constants {
+        static let badgePadding: CGFloat = 4
+        static let badgeHorizontalPadding: CGFloat = 5
+        static let badgeVerticalPadding: CGFloat = 2
+        static let namePadding: CGFloat = 8
+    }
+
+    let cell: DeckDetailViewData.Cell
+
+    var body: some View {
+        CardImageView(imageBaseURL: cell.imageBaseURL)
+            .overlay(alignment: .bottom) {
+                // TCGdex has no art for some cards, such as recent basic Energy.
+                if cell.imageBaseURL == nil {
+                    Text(cell.name)
+                        .font(.caption.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(Constants.namePadding)
+                }
+            }
+            .saturation(cell.isComplete ? CardThumbnailView.Constants.ownedSaturation : CardThumbnailView.Constants.missingSaturation)
+            .opacity(cell.isComplete ? CardThumbnailView.Constants.ownedOpacity : CardThumbnailView.Constants.missingOpacity)
+            .overlay(alignment: .topTrailing) {
+                Text(badge)
+                    .font(.caption2.bold())
+                    .monospacedDigit()
+                    .padding(.horizontal, Constants.badgeHorizontalPadding)
+                    .padding(.vertical, Constants.badgeVerticalPadding)
+                    .background(.thinMaterial, in: .capsule)
+                    .padding(Constants.badgePadding)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(cell.name))
+            .accessibilityValue(Text(.deckDetailCardAccessibilityValue(cell.count, cell.owned)))
+    }
+
+    private var badge: LocalizedStringResource {
+        cell.isComplete ? .commonCopiesBadge(cell.count) : .deckDetailOwnedOfNeededBadge(cell.owned, cell.count)
+    }
+}

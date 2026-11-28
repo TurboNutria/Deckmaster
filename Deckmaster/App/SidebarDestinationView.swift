@@ -8,6 +8,8 @@ struct SidebarDestinationView: View {
 
     let item: SidebarItem?
 
+    @Environment(\.dependencies) private var dependencies
+
     var body: some View {
         Group {
             switch item {
@@ -18,7 +20,7 @@ struct SidebarDestinationView: View {
             case .allDecks:
                 DecksView()
             case .deck(let id):
-                DeckDetailView(deckID: id)
+                DeckDetailView(viewModel: DeckDetailViewModel(deckID: id, dependencies: dependencies))
             case .allMatches:
                 ComingSoonView(title: .playRootTitle, systemImage: Constants.playSymbol)
             case nil:

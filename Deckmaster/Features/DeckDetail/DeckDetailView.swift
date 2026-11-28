@@ -1,15 +1,17 @@
 import SwiftData
 import SwiftUI
 
-/// The deck's grid, rules and versions come in the next step of M2.
 struct DeckDetailView: View {
     private enum Constants {
-        static let symbol = "rectangle.stack"
+        static let notFoundSymbol = "rectangle.stack.badge.minus"
     }
 
+    @State private var viewModel: DeckDetailViewModel
     @Query private var decks: [Deck]
 
-    init(deckID: UUID) {
+    init(viewModel: DeckDetailViewModel) {
+        _viewModel = State(initialValue: viewModel)
+        let deckID = viewModel.deckID
         var descriptor = FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == deckID })
         descriptor.fetchLimit = 1
         _decks = Query(descriptor)
@@ -17,12 +19,9 @@ struct DeckDetailView: View {
 
     var body: some View {
         if let deck = decks.first {
-            ContentUnavailableView {
-                Label(deck.name, systemImage: Constants.symbol)
-            } description: {
-                Text(deck.summaryText)
-            }
-            .navigationTitle(deck.name)
+            DeckDetailContentView(deck: deck, cards: deck.currentVersion?.sortedCards ?? [], viewModel: viewModel)
+        } else {
+            ContentUnavailableView(.deckDetailNotFoundLabel, systemImage: Constants.notFoundSymbol)
         }
     }
 }

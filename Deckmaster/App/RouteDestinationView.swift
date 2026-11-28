@@ -13,7 +13,7 @@ struct RouteDestinationView: View {
             case .card(let id):
                 CardDetailView(viewModel: CardDetailViewModel(cardID: id, dependencies: dependencies))
             case .deck(let id):
-                DeckDetailView(deckID: id)
+                DeckDetailView(viewModel: DeckDetailViewModel(deckID: id, dependencies: dependencies))
             }
         }
         .containerBackground(.themeBackground, for: .navigation)
