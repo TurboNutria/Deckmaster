@@ -32,6 +32,9 @@ struct StoreFactoryTests {
         #expect(try userData.fetchCount(FetchDescriptor<OwnedCard>()) == 1)
         #expect(try userData.fetchCount(FetchDescriptor<TrainerProfile>()) == 1)
         #expect(try userData.fetchCount(FetchDescriptor<Deck>()) == 1)
+        #expect(try userData.fetchCount(FetchDescriptor<Match>()) == 1)
+        #expect(try userData.fetchCount(FetchDescriptor<Tournament>()) == 1)
+        #expect(try catalog.fetchCount(FetchDescriptor<CachedArchetype>()) == 1)
     }
 
     @Test func deletingASeriesDeletesItsSets() throws {
@@ -53,6 +56,9 @@ struct StoreFactoryTests {
         context.insert(OwnedCard(cardID: "sv02-185", variant: .normal, quantity: 2))
         context.insert(TrainerProfile(name: "Aura"))
         context.insert(Deck(name: "Dragapult", format: .standard))
+        context.insert(Match(date: .now, result: .win))
+        context.insert(Tournament(name: "League Cup", date: .now, category: .leagueCup))
+        context.insert(CachedArchetype(archetypeID: "dragapult-ex", name: "Dragapult ex"))
     }
 
     /// Opens one store file with only its own models, to prove what it contains.

@@ -122,6 +122,24 @@ struct SwiftDataDeckRepositoryTests {
         #expect(try fetchDeck(id).backgroundCardID == nil)
     }
 
+    @Test func editingAPlayedListStartsANewVersionAndTheMatchStaysOnTheOld() throws {
+        let id = try repository.createDeck(name: "Dragapult", format: .standard, cards: list)
+        let played = try #require(try fetchDeck(id).currentVersion)
+        let match = Match(date: clock.value, result: .win)
+        context.insert(match)
+        match.version = played
+        try context.save()
+
+        let action = try repository.saveList(list + [.trainer("Arven", 2, id: "sv01-166")], deckID: id)
+
+        let deck = try fetchDeck(id)
+        #expect(action == .createVersion(number: 2))
+        #expect(deck.currentVersion?.number == 2)
+        #expect(deck.currentVersion?.matchCount == 0)
+        #expect(match.version?.number == 1)
+        #expect(match.version?.sortedCards.map(\.cardID) == list.map(\.cardID))
+    }
+
     private func fetchDeck(_ uuid: UUID) throws -> Deck {
         try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == uuid })).first)
     }

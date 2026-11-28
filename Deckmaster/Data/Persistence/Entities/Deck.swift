@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV2 {
+extension SchemaV3 {
     /// A deck the trainer builds and plays. Its lists live in versions.
     @Model nonisolated final class Deck {
         #Index<Deck>([\.uuid], [\.isArchived], [\.lastPlayedAt])
@@ -10,14 +10,14 @@ extension SchemaV2 {
         var uuid: UUID = UUID()
         var name: String = ""
         var formatRaw: String = GameFormat.standard.rawValue
-        /// A `CustomArchetype.archetypeID`, or a Limitless archetype id from M4.
+        /// A `CustomArchetype.archetypeID` or a `CachedArchetype.archetypeID`.
         var archetypeID: String?
         var heroCardID: String?
         /// Whose art is blurred behind the deck; nil uses the hero card.
         var backgroundCardID: String?
         var createdAt: Date = Date.now
         var updatedAt: Date = Date.now
-        /// Orders the sidebar. Set when a match is logged (M3).
+        /// Orders the sidebar. Set when a match is logged.
         var lastPlayedAt: Date?
         /// Hidden from the sidebar and the deck list; stats are kept.
         var isArchived: Bool = false
