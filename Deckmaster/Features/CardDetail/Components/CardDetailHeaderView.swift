@@ -4,13 +4,14 @@ struct CardDetailHeaderView: View {
     private enum Constants {
         static let imageWidth: CGFloat = 260
         static let spacing: CGFloat = 10
-        static let shadowOpacity = 0.2
-        static let shadowRadius: CGFloat = 8
-        static let shadowOffset: CGFloat = 4
+        static let shadowOpacity = 0.25
+        static let shadowRadius: CGFloat = 16
+        static let shadowOffset: CGFloat = 8
     }
 
     let card: CatalogCard
     let set: CatalogSet?
+    let theme: CardTheme
 
     @ScaledMetric(relativeTo: .body) private var imageWidth = Constants.imageWidth
     @State private var isShowingImage = false
@@ -34,7 +35,8 @@ struct CardDetailHeaderView: View {
                 .multilineTextAlignment(.center)
             Text(subtitle)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .foregroundStyle(theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)

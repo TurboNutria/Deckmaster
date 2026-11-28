@@ -14,7 +14,7 @@ extension ShapeStyle where Self == Color {
     static var themeSurface: Color { .themed(light: .secondarySystemGroupedBackground, dark: Palette.surface) }
 }
 
-private enum Palette {
+enum Palette {
     static let sidebar = UIColor(hex: 0x232930)
     static let background = UIColor(hex: 0x1D2129)
     static let surface = UIColor(hex: 0x2C313A)
@@ -26,7 +26,7 @@ private extension Color {
     }
 }
 
-private extension UIColor {
+nonisolated extension UIColor {
     private enum Constants {
         static let channelMax: CGFloat = 255
         static let redShift: UInt32 = 16

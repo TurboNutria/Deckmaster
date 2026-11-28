@@ -3,6 +3,7 @@ import SwiftUI
 struct VariantStepperRow: View {
     private enum Constants {
         static let quantityRange = 0...999
+        static let spacing: CGFloat = 12
     }
 
     let variant: CardVariant
@@ -10,13 +11,17 @@ struct VariantStepperRow: View {
     let onChange: @MainActor (Int) -> Void
 
     var body: some View {
-        Stepper(value: Binding(get: { quantity }, set: { onChange($0) }), in: Constants.quantityRange) {
-            LabeledContent {
+        LabeledContent {
+            HStack(spacing: Constants.spacing) {
                 Text(quantity, format: .number)
                     .monospacedDigit()
-            } label: {
-                Text(variant.displayName)
+                Stepper(value: Binding(get: { quantity }, set: { onChange($0) }), in: Constants.quantityRange) {
+                    Text(variant.displayName)
+                }
+                .labelsHidden()
             }
+        } label: {
+            Text(variant.displayName)
         }
     }
 }

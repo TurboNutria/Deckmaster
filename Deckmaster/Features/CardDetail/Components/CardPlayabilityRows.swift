@@ -8,6 +8,7 @@ struct CardPlayabilityRows: View {
     let card: CatalogCard
     let set: CatalogSet?
     let state: LoadState
+    let theme: CardTheme
     let onRetry: () -> Void
 
     var body: some View {
@@ -18,6 +19,7 @@ struct CardPlayabilityRows: View {
                     Text(message)
                     Button(.commonTryAgainButton, action: onRetry)
                         .buttonStyle(.borderless)
+                        .tint(theme.accent)
                 }
             default:
                 ProgressView()

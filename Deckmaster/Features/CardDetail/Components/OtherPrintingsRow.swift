@@ -13,13 +13,15 @@ struct OtherPrintingsRow: View {
 
     let cards: [CatalogCard]
     let setsByID: [String: CatalogSet]
+    let labelStyle: Color
 
     @Query private var owned: [OwnedCard]
     @ScaledMetric(relativeTo: .body) private var width = Constants.cellWidth
 
-    init(cards: [CatalogCard], setsByID: [String: CatalogSet]) {
+    init(cards: [CatalogCard], setsByID: [String: CatalogSet], labelStyle: Color) {
         self.cards = cards
         self.setsByID = setsByID
+        self.labelStyle = labelStyle
         let ids = cards.map(\.cardID)
         _owned = Query(filter: #Predicate<OwnedCard> { ids.contains($0.cardID) })
     }
@@ -34,7 +36,7 @@ struct OtherPrintingsRow: View {
                             CardThumbnailView(imageBaseURL: card.imageBaseURL, quantity: quantities[card.cardID, default: 0])
                             Text(label(for: card))
                                 .font(.caption2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(labelStyle)
                                 .lineLimit(Constants.labelLineLimit)
                         }
                         .frame(width: width)

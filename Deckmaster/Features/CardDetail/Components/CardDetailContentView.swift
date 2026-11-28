@@ -2,12 +2,22 @@ import SwiftData
 import SwiftUI
 
 struct CardDetailContentView: View {
+    private enum Constants {
+        static let sectionSpacing: CGFloat = 32
+        static let horizontalPadding: CGFloat = 16
+        static let topPadding: CGFloat = 32
+        static let bottomPadding: CGFloat = 24
+        /// Keeps rows readable on iPad and Mac, where a List would add margins.
+        static let maxContentWidth: CGFloat = 700
+    }
+
     let card: CatalogCard
     let viewModel: CardDetailViewModel
 
     @Query private var owned: [OwnedCard]
     @Query private var sets: [CatalogSet]
     @Query private var sameName: [CatalogCard]
+    @State private var headerGeometry = CardHeaderGeometry()
 
     init(card: CatalogCard, viewModel: CardDetailViewModel) {
         self.card = card
@@ -22,42 +32,50 @@ struct CardDetailContentView: View {
         let set = setsByID[card.setID]
         let quantities = owned.reduce(into: [CardVariant: Int]()) { $0[$1.variant, default: 0] += $1.quantity }
         let total = quantities.values.reduce(0, +)
-        List {
-            Section {
-                CardDetailHeaderView(card: card, set: set)
-            }
-            .listRowBackground(Color.clear)
+        let theme = CardTheme(hue: card.hue)
+        ScrollView {
+            GlassEffectContainer {
+                VStack(spacing: Constants.sectionSpacing) {
+                    CardDetailHeaderView(card: card, set: set, theme: theme)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { [headerGeometry] in
+                            headerGeometry.bottom = $0
+                        }
 
-            Section {
-                ForEach(CardVariant.displayed(available: card.variants, owned: Array(quantities.keys)), id: \.self) { variant in
-                    VariantStepperRow(variant: variant, quantity: quantities[variant, default: 0]) { quantity in
-                        viewModel.setQuantity(quantity, variant: variant, of: card.collectible)
+                    CardDetailSection(title: Text(.cardDetailOwnedCopiesHeader(total)), titleStyle: theme.secondaryText) {
+                        ForEach(CardVariant.displayed(available: card.variants, owned: Array(quantities.keys)), id: \.self) { variant in
+                            VariantStepperRow(variant: variant, quantity: quantities[variant, default: 0]) { quantity in
+                                viewModel.setQuantity(quantity, variant: variant, of: card.collectible)
+                            }
+                        }
+                    } footer: {
+                        if let error = viewModel.actionError {
+                            Text(error).foregroundStyle(.red)
+                        }
+                    }
+
+                    CardDetailSection(title: Text(.cardDetailPlayabilityHeader), titleStyle: theme.secondaryText) {
+                        CardPlayabilityRows(card: card, set: set, state: viewModel.detailsState, theme: theme) {
+                            Task { await viewModel.loadDetails() }
+                        }
+                    }
+
+                    if !printings.isEmpty {
+                        CardDetailSection(title: Text(.cardDetailOtherPrintingsHeader), titleStyle: theme.secondaryText) {
+                            OtherPrintingsRow(cards: printings, setsByID: setsByID, labelStyle: theme.secondaryText)
+                        }
                     }
                 }
-            } header: {
-                Text(.cardDetailOwnedCopiesHeader(total))
-            } footer: {
-                if let error = viewModel.actionError {
-                    Text(error).foregroundStyle(.red)
-                }
-            }
-            .listRowBackground(Color.themeSurface)
-
-            Section(.cardDetailPlayabilityHeader) {
-                CardPlayabilityRows(card: card, set: set, state: viewModel.detailsState) {
-                    Task { await viewModel.loadDetails() }
-                }
-            }
-            .listRowBackground(Color.themeSurface)
-
-            if !printings.isEmpty {
-                Section(.cardDetailOtherPrintingsHeader) {
-                    OtherPrintingsRow(cards: printings, setsByID: setsByID)
-                }
-                .listRowBackground(Color.themeSurface)
+                .labeledContentStyle(CardDetailLabeledContentStyle(valueStyle: theme.secondaryText))
+                .padding(.horizontal, Constants.horizontalPadding)
+                .padding(.top, Constants.topPadding)
+                .padding(.bottom, Constants.bottomPadding)
+                .frame(maxWidth: Constants.maxContentWidth)
+                .frame(maxWidth: .infinity)
             }
         }
-        .themedGroupedList()
+        .background {
+            CardDetailBackdropView(imageBaseURL: card.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
+        }
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
