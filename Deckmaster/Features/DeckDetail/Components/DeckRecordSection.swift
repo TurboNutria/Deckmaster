@@ -15,6 +15,7 @@ struct DeckRecordSection: View {
     let titleStyle: Color
     let onLogMatch: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var badgeSide = Constants.badgeSide
 
     var body: some View {
@@ -33,35 +34,49 @@ struct DeckRecordSection: View {
         }
     }
 
+    /// Record and the way to Stats on top; win rate, matches and the last
+    /// results below. Stacks at accessibility sizes so nothing wraps mid-phrase.
     private func summary(_ stats: DeckStats) -> some View {
-        VStack(alignment: .leading, spacing: Constants.spacing) {
-            HStack(alignment: .firstTextBaseline) {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Constants.spacing)) : AnyLayout(HStackLayout())
+        return VStack(alignment: .leading, spacing: Constants.spacing) {
+            layout {
                 Text(stats.record.recordText)
                     .font(.title.bold())
                     .monospacedDigit()
-                if let winRate = stats.record.winRate {
-                    Text(.deckDetailWinRateLabel(winRate.formatted(.wholePercent)))
-                        .foregroundStyle(.secondary)
+                if !stacked { Spacer() }
+                HStack {
+                    Text(.deckDetailStatsButton)
+                    Image(systemName: Constants.chevronSymbol)
+                        .accessibilityHidden(true)
                 }
-                Spacer()
-                Text(.deckDetailStatsButton)
-                    .foregroundStyle(.tint)
-                Image(systemName: Constants.chevronSymbol)
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+                .foregroundStyle(.tint)
             }
-            HStack(spacing: Constants.badgeSpacing) {
-                Text(.commonMatchCountLabel(stats.record.total))
+            layout {
+                Text(detailText(stats))
                     .font(.subheadline)
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
-                Spacer()
-                ForEach(Array(stats.recentResults.enumerated()), id: \.offset) { _, result in
-                    MatchResultBadge(result: result)
-                        .frame(width: badgeSide, height: badgeSide)
+                if !stacked { Spacer() }
+                HStack(spacing: Constants.badgeSpacing) {
+                    ForEach(Array(stats.recentResults.enumerated()), id: \.offset) { _, result in
+                        MatchResultBadge(result: result)
+                            .frame(width: badgeSide, height: badgeSide)
+                    }
                 }
             }
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    /// "50% win rate · 2 matches".
+    private func detailText(_ stats: DeckStats) -> String {
+        var parts: [String] = []
+        if let winRate = stats.record.winRate {
+            parts.append(String(localized: .deckDetailWinRateLabel(winRate.formatted(.wholePercent))))
+        }
+        parts.append(String(localized: .commonMatchCountLabel(stats.record.total)))
+        return parts.joined(separator: TextSeparator.middleDot)
     }
 }

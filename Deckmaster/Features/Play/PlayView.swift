@@ -49,7 +49,7 @@ struct PlayView: View {
                     .listRowBackground(Color.themeSurface)
                 }
                 ForEach(data.months) { month in
-                    Section(month.id.formatted(.dateTime.month(.wide).year())) {
+                    Section(monthTitle(month.id)) {
                         ForEach(month.items) { item in
                             row(item)
                         }
@@ -93,6 +93,13 @@ struct PlayView: View {
                 TournamentEditorView(viewModel: .new(dependencies: dependencies))
             }
         }
+    }
+
+    /// "November 2026", "Noviembre de 2026": Spanish writes months lowercase,
+    /// which looks wrong as a header.
+    private func monthTitle(_ month: Date) -> String {
+        let title = month.formatted(.dateTime.month(.wide).year())
+        return title.prefix(1).localizedUppercase + title.dropFirst()
     }
 
     @ViewBuilder
