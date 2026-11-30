@@ -1,3 +1,4 @@
+import OSLog
 import SwiftData
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct DeckmasterApp: App {
         static let testConfigurationKey = "XCTestConfigurationFilePath"
         /// Launch with `-DeckmasterSampleData YES` to open on the sample catalog.
         static let sampleDataKey = "DeckmasterSampleData"
+        /// Launch with `-DeckmasterInitializeCloudKitSchema YES` after changing the synced models.
+        static let initializeCloudKitSchemaKey = "DeckmasterInitializeCloudKitSchema"
     }
 
     @State private var dependencies: AppDependencies
@@ -23,6 +26,14 @@ struct DeckmasterApp: App {
         if UserDefaults.standard.bool(forKey: Constants.sampleDataKey) {
             _dependencies = State(initialValue: SampleData.makeDependencies())
             return
+        }
+        // Before the real container opens, so the two never mirror at once.
+        if UserDefaults.standard.bool(forKey: Constants.initializeCloudKitSchemaKey) {
+            do {
+                try CloudKitSchemaInitializer.run()
+            } catch {
+                Logger.sync.error("CloudKit schema failed: \(String(describing: error), privacy: .public)")
+            }
         }
         #endif
         do {

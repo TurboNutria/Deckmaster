@@ -10,14 +10,19 @@ nonisolated enum StoreFactory {
     static let catalogName = "Catalog"
     static let userDataName = "UserData"
     static let storeExtension = "store"
+    static let iCloudContainer = "iCloud.dev.aurasilos.Deckmaster"
 
-    static func makeContainer(at location: StoreLocation = .applicationSupport) throws -> ModelContainer {
+    /// Only the trainer's own data can sync; the catalog can always be
+    /// downloaded again. Tests, previews and sample data keep `.none`.
+    static func makeContainer(
+        at location: StoreLocation = .applicationSupport,
+        userDataCloudKit: ModelConfiguration.CloudKitDatabase = .none
+    ) throws -> ModelContainer {
         if case .directory(let folder) = location {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
         let catalog = configuration(catalogName, models: CurrentSchema.catalogModels, at: location, cloudKit: .none)
-        // Becomes .private("iCloud.dev.byaura.Deckmaster") once the iCloud entitlement exists.
-        let userData = configuration(userDataName, models: CurrentSchema.userDataModels, at: location, cloudKit: .none)
+        let userData = configuration(userDataName, models: CurrentSchema.userDataModels, at: location, cloudKit: userDataCloudKit)
         return try ModelContainer(
             for: Schema(versionedSchema: CurrentSchema.self),
             migrationPlan: DeckmasterMigrationPlan.self,

@@ -4178,6 +4178,24 @@
         }
       }
     },
+    "onboarding.iCloudChecking.footer" : {
+      "comment" : "Under the trainer name on first launch, while the profile from another device may still be downloading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking iCloud for your profile…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando tu perfil en iCloud…"
+          }
+        }
+      }
+    },
     "onboarding.preparing.label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4225,6 +4243,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te damos la bienvenida"
+          }
+        }
+      }
+    },
+    "onboarding.savedProfile.footer" : {
+      "comment" : "Under the trainer name when onboarding shows a profile that already exists, from this device or from iCloud.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile is already saved. Edit it here or tap Start."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu perfil ya está guardado. Edítalo aquí o toca Empezar."
           }
         }
       }

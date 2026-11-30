@@ -1,9 +1,12 @@
+import SwiftData
 import SwiftUI
 
 /// Cannot be swiped away: it closes once the profile is saved.
 struct OnboardingView: View {
     @State private var viewModel: OnboardingViewModel
     @Environment(\.dismiss) private var dismiss
+    /// Watched so a profile iCloud brings while the sheet is open fills the form.
+    @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
 
     init(viewModel: OnboardingViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -26,9 +29,11 @@ struct OnboardingView: View {
                     } header: {
                         Text(.onboardingTrainerNameHeader)
                     } footer: {
-                        if let saveError = viewModel.saveError {
-                            Text(saveError).foregroundStyle(.red)
-                        }
+                        OnboardingNameFooter(
+                            saveError: viewModel.saveError,
+                            isCheckingICloud: viewModel.isCheckingICloud,
+                            isShowingSavedProfile: viewModel.isShowingSavedProfile
+                        )
                     }
                     Section {
                         CatalogDownloadStatusView(state: viewModel.downloadState) {
@@ -54,6 +59,11 @@ struct OnboardingView: View {
             }
         }
         .interactiveDismissDisabled()
+        .onChange(of: profiles.first?.persistentModelID, initial: true) {
+            if let profile = profiles.first {
+                viewModel.showSavedProfile(name: profile.name, avatar: profile.avatar)
+            }
+        }
         .onAppear { viewModel.startDownload() }
         .onDisappear { viewModel.stopDownload() }
     }

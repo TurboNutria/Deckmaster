@@ -20,6 +20,8 @@ final class AppDependencies {
     let location: any LocationProviding
     let venues: any VenueSearching
     let appIcons: any AppIconSwitching
+    let syncedChanges: any SyncedChangesObserving
+    let cloudImport: any CloudImportMonitoring
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
@@ -32,6 +34,8 @@ final class AppDependencies {
         location: any LocationProviding = DeviceLocation(),
         venues: any VenueSearching = MapKitVenueSearch(),
         appIcons: any AppIconSwitching = AppIconSwitcher(),
+        syncedChanges: any SyncedChangesObserving = StoreRemoteChanges(),
+        cloudImport: any CloudImportMonitoring = CloudKitImportMonitor(containerIdentifier: nil),
         defaults: UserDefaults = .standard
     ) {
         self.modelContainer = modelContainer
@@ -53,10 +57,17 @@ final class AppDependencies {
         self.location = location
         self.venues = venues
         self.appIcons = appIcons
+        self.syncedChanges = syncedChanges
+        self.cloudImport = cloudImport
     }
 
     static func live() throws -> AppDependencies {
-        AppDependencies(modelContainer: try StoreFactory.makeContainer())
+        // Made first, so it is listening before the container starts syncing.
+        let cloudImport = CloudKitImportMonitor(containerIdentifier: StoreFactory.iCloudContainer)
+        return AppDependencies(
+            modelContainer: try StoreFactory.makeContainer(userDataCloudKit: .private(StoreFactory.iCloudContainer)),
+            cloudImport: cloudImport
+        )
     }
 
     // Created once, so the environment default is stable.
