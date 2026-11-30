@@ -65,7 +65,7 @@ struct CardDetailContentView: View {
                         }
                     }
                 }
-                .labeledContentStyle(CardDetailLabeledContentStyle(valueStyle: theme.secondaryText))
+                .labeledContentStyle(RowLabeledContentStyle(valueStyle: theme.secondaryText))
                 .padding(.horizontal, Constants.horizontalPadding)
                 .padding(.top, Constants.topPadding)
                 .padding(.bottom, Constants.bottomPadding)

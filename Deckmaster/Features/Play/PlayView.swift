@@ -10,6 +10,7 @@ struct PlayView: View {
         static let tournamentSymbol = "trophy"
         static let emptySymbol = "trophy"
         static let logMatchShortcut: KeyEquivalent = "l"
+        static let controlsSpacing: CGFloat = 12
     }
 
     @Query(sort: \Tournament.date, order: .reverse) private var tournaments: [Tournament]
@@ -21,13 +22,11 @@ struct PlayView: View {
 
     var body: some View {
         let data = PlayViewData(tournaments: tournaments, casualMatches: casualMatches, filter: filter)
-        List {
+        GlassPage {
             if !data.isEmpty {
-                Group {
+                VStack(spacing: Constants.controlsSpacing) {
                     if !data.venues.isEmpty {
                         PlayMapView(venues: data.venues)
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
                     }
                     Picker(.playFilterLabel, selection: $filter) {
                         ForEach(PlayFilter.allCases, id: \.self) { filter in
@@ -35,30 +34,25 @@ struct PlayView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
                 }
                 if !data.inProgress.isEmpty {
-                    Section(.playInProgressHeader) {
+                    GlassSection(title: Text(.playInProgressHeader), titleStyle: .secondary) {
                         ForEach(data.inProgress) { tournament in
                             InProgressTournamentRows(tournament: tournament) {
                                 sheet = .logMatch(tournamentID: tournament.uuid)
                             }
                         }
                     }
-                    .listRowBackground(Color.themeSurface)
                 }
                 ForEach(data.months) { month in
-                    Section(monthTitle(month.id)) {
+                    GlassSection(title: Text(monthTitle(month.id)), titleStyle: .secondary) {
                         ForEach(month.items) { item in
                             row(item)
                         }
                     }
-                    .listRowBackground(Color.themeSurface)
                 }
             }
         }
-        .themedGroupedList()
         .overlay {
             if data.isEmpty {
                 ContentUnavailableView {
@@ -106,11 +100,11 @@ struct PlayView: View {
     private func row(_ item: PlayViewData.Item) -> some View {
         switch item {
         case .tournament(let tournament):
-            NavigationLink(value: Route.tournament(id: tournament.uuid)) {
+            GlassNavigationRow(value: .tournament(id: tournament.uuid)) {
                 TournamentRow(tournament: tournament)
             }
         case .match(let match):
-            NavigationLink(value: Route.match(id: match.uuid)) {
+            GlassNavigationRow(value: .match(id: match.uuid)) {
                 MatchRow(match: match, title: match.opponentTitle, detail: match.dateAndDeckText)
             }
         }

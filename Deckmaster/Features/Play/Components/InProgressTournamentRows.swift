@@ -10,7 +10,7 @@ struct InProgressTournamentRows: View {
     let onAddRound: () -> Void
 
     var body: some View {
-        NavigationLink(value: Route.tournament(id: tournament.uuid)) {
+        GlassNavigationRow(value: .tournament(id: tournament.uuid)) {
             TournamentRow(tournament: tournament)
         }
         Button(.tournamentAddRoundButton(nextRound), systemImage: Constants.addSymbol, action: onAddRound)

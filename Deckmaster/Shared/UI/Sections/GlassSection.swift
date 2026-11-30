@@ -10,21 +10,24 @@ private enum GlassSectionConstants {
     static let headerPadding: CGFloat = 16
 }
 
-/// A titled group of rows on a glass card, with hairlines between the rows.
+/// A group of rows on a glass card, with hairlines between the rows, and an
+/// optional title above and footer below.
 /// Place it inside a `GlassEffectContainer` with the page's other sections.
 struct GlassSection<Content: View, Footer: View>: View {
-    let title: Text
+    let title: Text?
     let titleStyle: Color
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
 
     var body: some View {
         VStack(alignment: .leading, spacing: GlassSectionConstants.headerSpacing) {
-            title
-                .font(.headline)
-                .foregroundStyle(titleStyle)
-                .padding(.horizontal, GlassSectionConstants.headerPadding)
-                .accessibilityAddTraits(.isHeader)
+            if let title {
+                title
+                    .font(.headline)
+                    .foregroundStyle(titleStyle)
+                    .padding(.horizontal, GlassSectionConstants.headerPadding)
+                    .accessibilityAddTraits(.isHeader)
+            }
             VStack(spacing: .zero) {
                 Group(subviews: content) { rows in
                     ForEach(rows) { row in
@@ -42,6 +45,7 @@ struct GlassSection<Content: View, Footer: View>: View {
             .glassEffect(.regular, in: .rect(cornerRadius: GlassSectionConstants.cornerRadius))
             footer
                 .font(.footnote)
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, GlassSectionConstants.headerPadding)
         }
     }
@@ -50,5 +54,15 @@ struct GlassSection<Content: View, Footer: View>: View {
 extension GlassSection where Footer == EmptyView {
     init(title: Text, titleStyle: Color, @ViewBuilder content: () -> Content) {
         self.init(title: title, titleStyle: titleStyle, content: content, footer: { EmptyView() })
+    }
+
+    init(@ViewBuilder content: () -> Content) {
+        self.init(title: nil, titleStyle: .secondary, content: content, footer: { EmptyView() })
+    }
+}
+
+extension GlassSection {
+    init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.init(title: nil, titleStyle: .secondary, content: content, footer: footer)
     }
 }

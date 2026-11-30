@@ -6,6 +6,7 @@ struct TournamentDetailContentView: View {
         static let addSymbol = "plus.circle.fill"
         static let finishSymbol = "flag.checkered"
         static let deleteSymbol = "trash"
+        static let headerPadding: CGFloat = 16
     }
 
     let tournament: Tournament
@@ -18,53 +19,45 @@ struct TournamentDetailContentView: View {
 
     var body: some View {
         let rounds = sortedRounds
-        List {
-            Group {
-                Section {
-                    TournamentDetailHeaderView(tournament: tournament)
-                        .listRowBackground(Color.clear)
-                }
-                Section {
-                    LabeledContent(.tournamentRecordLabel, value: tournament.record.recordText)
-                        .monospacedDigit()
-                    deckRow
-                    LabeledContent(.tournamentEditorCategoryLabel) { Text(tournament.category.title) }
-                }
-                .listRowBackground(Color.themeSurface)
-                Section(.tournamentRoundsHeader) {
-                    ForEach(rounds) { match in
-                        NavigationLink(value: Route.match(id: match.uuid)) {
-                            MatchRow(match: match, title: roundTitle(match), detail: match.opponentArchetypeName.map { String(localized: .playVersusLabel($0)) })
-                        }
-                    }
-                    Button(.tournamentAddRoundButton(nextRound(after: rounds)), systemImage: Constants.addSymbol) {
-                        sheet = .addRound
+        GlassPage {
+            TournamentDetailHeaderView(tournament: tournament)
+                .padding(.horizontal, Constants.headerPadding)
+            GlassSection {
+                LabeledContent(.tournamentRecordLabel, value: tournament.record.recordText)
+                    .monospacedDigit()
+                deckRow
+                LabeledContent(.tournamentEditorCategoryLabel) { Text(tournament.category.title) }
+            }
+            GlassSection(title: Text(.tournamentRoundsHeader), titleStyle: .secondary) {
+                ForEach(rounds) { match in
+                    GlassNavigationRow(value: .match(id: match.uuid)) {
+                        MatchRow(match: match, title: roundTitle(match), detail: match.opponentArchetypeName.map { String(localized: .playVersusLabel($0)) })
                     }
                 }
-                .listRowBackground(Color.themeSurface)
-                if !tournament.notes.isEmpty {
-                    Section(.matchDetailNotesHeader) {
-                        Text(tournament.notes)
-                    }
-                    .listRowBackground(Color.themeSurface)
+                Button(.tournamentAddRoundButton(nextRound(after: rounds)), systemImage: Constants.addSymbol) {
+                    sheet = .addRound
                 }
-                Section {
-                    if !tournament.isFinished {
-                        Button(.tournamentFinishButton, systemImage: Constants.finishSymbol) { sheet = .finish }
-                    }
-                    Button(.tournamentDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
-                        isConfirmingDelete = true
-                    }
-                    .foregroundStyle(.red)
-                } footer: {
-                    if let actionError = viewModel.actionError {
-                        Text(actionError).foregroundStyle(.red)
-                    }
+            }
+            if !tournament.notes.isEmpty {
+                GlassSection(title: Text(.matchDetailNotesHeader), titleStyle: .secondary) {
+                    Text(tournament.notes)
                 }
-                .listRowBackground(Color.themeSurface)
+            }
+            GlassSection {
+                if !tournament.isFinished {
+                    Button(.tournamentFinishButton, systemImage: Constants.finishSymbol) { sheet = .finish }
+                }
+                Button(.tournamentDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
+                    isConfirmingDelete = true
+                }
+                .foregroundStyle(.red)
+            } footer: {
+                if let actionError = viewModel.actionError {
+                    Text(actionError).foregroundStyle(.red)
+                }
             }
         }
-        .themedGroupedList()
+        .labeledContentStyle(RowLabeledContentStyle())
         .navigationTitle(tournament.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -96,7 +89,7 @@ struct TournamentDetailContentView: View {
     @ViewBuilder
     private var deckRow: some View {
         if let deckID = tournament.deckID, tournament.version != nil {
-            NavigationLink(value: Route.deck(id: deckID)) {
+            GlassNavigationRow(value: .deck(id: deckID)) {
                 LabeledContent(.logMatchDeckLabel, value: deckText)
             }
         } else {

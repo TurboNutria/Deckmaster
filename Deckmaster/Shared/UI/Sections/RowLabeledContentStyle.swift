@@ -1,13 +1,13 @@
 import SwiftUI
 
 /// Label on the leading edge and value on the trailing one, as a List row
-/// would lay them out, with the value in the card's text colour.
-struct CardDetailLabeledContentStyle: LabeledContentStyle {
+/// would lay them out, for rows on a `GlassSection`.
+struct RowLabeledContentStyle: LabeledContentStyle {
     private enum Constants {
         static let minimumGap: CGFloat = 16
     }
 
-    let valueStyle: Color
+    var valueStyle: Color = .secondary
 
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: Constants.minimumGap) {

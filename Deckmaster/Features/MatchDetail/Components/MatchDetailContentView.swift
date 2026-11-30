@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The result, the deck and event, the games and notes. Edit reopens Log match.
@@ -15,45 +16,13 @@ struct MatchDetailContentView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        List {
-            Group {
-                Section {
-                    MatchDetailHeaderView(match: match)
-                        .listRowBackground(Color.clear)
-                }
-                Section {
-                    deckRow
-                    LabeledContent(.matchDetailEventLabel, value: eventText)
-                }
-                .listRowBackground(Color.themeSurface)
-                if !match.games.isEmpty {
-                    Section(.logMatchGamesHeader) {
-                        ForEach(Array(match.games.enumerated()), id: \.offset) { index, game in
-                            MatchGameRow(number: index + 1, game: game)
-                        }
-                    }
-                    .listRowBackground(Color.themeSurface)
-                }
-                if !match.notes.isEmpty {
-                    Section(.matchDetailNotesHeader) {
-                        Text(match.notes)
-                    }
-                    .listRowBackground(Color.themeSurface)
-                }
-                Section {
-                    Button(.matchDetailDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
-                        isConfirmingDelete = true
-                    }
-                    .foregroundStyle(.red)
-                } footer: {
-                    if let deleteError = viewModel.deleteError {
-                        Text(deleteError).foregroundStyle(.red)
-                    }
-                }
-                .listRowBackground(Color.themeSurface)
+        Group {
+            if isGone {
+                Color.clear
+            } else {
+                page
             }
         }
-        .themedGroupedList()
         .navigationTitle(.matchDetailTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -73,10 +42,49 @@ struct MatchDetailContentView: View {
         }
     }
 
+    /// Deleting the match redraws this page once more before it closes, and
+    /// reading a deleted match's properties traps.
+    private var isGone: Bool {
+        match.isDeleted || match.modelContext == nil
+    }
+
+    private var page: some View {
+        GlassPage {
+            MatchDetailHeaderView(match: match)
+            GlassSection {
+                deckRow
+                LabeledContent(.matchDetailEventLabel, value: eventText)
+            }
+            if !match.games.isEmpty {
+                GlassSection(title: Text(.logMatchGamesHeader), titleStyle: .secondary) {
+                    ForEach(Array(match.games.enumerated()), id: \.offset) { index, game in
+                        MatchGameRow(number: index + 1, game: game)
+                    }
+                }
+            }
+            if !match.notes.isEmpty {
+                GlassSection(title: Text(.matchDetailNotesHeader), titleStyle: .secondary) {
+                    Text(match.notes)
+                }
+            }
+            GlassSection {
+                Button(.matchDetailDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) {
+                    isConfirmingDelete = true
+                }
+                .foregroundStyle(.red)
+            } footer: {
+                if let deleteError = viewModel.deleteError {
+                    Text(deleteError).foregroundStyle(.red)
+                }
+            }
+        }
+        .labeledContentStyle(RowLabeledContentStyle())
+    }
+
     @ViewBuilder
     private var deckRow: some View {
         if let deckID = match.deckID, match.version != nil {
-            NavigationLink(value: Route.deck(id: deckID)) {
+            GlassNavigationRow(value: .deck(id: deckID)) {
                 LabeledContent(.logMatchDeckLabel, value: deckText)
             }
         } else {

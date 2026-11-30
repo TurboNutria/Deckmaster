@@ -25,39 +25,34 @@ struct DeckStatsView: View {
         let deck = decks.first
         let summaries = deck?.matches.map(\.summary) ?? []
         let stats = DeckStatsCalculator.stats(for: summaries, filter: filter)
-        List {
-            Group {
-                if !summaries.isEmpty {
-                    filterSection(versions: deck?.versions?.map(\.number).sorted(by: >) ?? [])
+        GlassPage {
+            if !summaries.isEmpty {
+                filterSection(versions: deck?.versions?.map(\.number).sorted(by: >) ?? [])
+            }
+            if stats.record.total > .zero {
+                summarySection(stats)
+                if stats.goingFirst.total + stats.goingSecond.total > .zero {
+                    turnsSection(stats)
                 }
-                if stats.record.total > .zero {
-                    summarySection(stats)
-                    if stats.goingFirst.total + stats.goingSecond.total > .zero {
-                        turnsSection(stats)
+                GlassSection(title: Text(.deckStatsMatchupsHeader), titleStyle: .secondary) {
+                    ForEach(stats.matchups) { matchup in
+                        MatchupRow(matchup: matchup)
                     }
-                    Section {
-                        ForEach(stats.matchups) { matchup in
-                            MatchupRow(matchup: matchup)
-                        }
-                    } header: {
-                        Text(.deckStatsMatchupsHeader)
-                    } footer: {
-                        Text(.deckStatsMatchupsFooter)
-                    }
+                } footer: {
+                    Text(.deckStatsMatchupsFooter)
                 }
-                if !tournaments.isEmpty {
-                    Section(.deckStatsTournamentsHeader) {
-                        ForEach(tournaments) { tournament in
-                            NavigationLink(value: Route.tournament(id: tournament.uuid)) {
-                                TournamentRow(tournament: tournament)
-                            }
+            }
+            if !tournaments.isEmpty {
+                GlassSection(title: Text(.deckStatsTournamentsHeader), titleStyle: .secondary) {
+                    ForEach(tournaments) { tournament in
+                        GlassNavigationRow(value: .tournament(id: tournament.uuid)) {
+                            TournamentRow(tournament: tournament)
                         }
                     }
                 }
             }
-            .listRowBackground(Color.themeSurface)
         }
-        .themedGroupedList()
+        .labeledContentStyle(RowLabeledContentStyle())
         .overlay {
             if summaries.isEmpty {
                 ContentUnavailableView {
@@ -74,15 +69,20 @@ struct DeckStatsView: View {
     }
 
     private func filterSection(versions: [Int]) -> some View {
-        Section {
+        GlassSection {
             if versions.count > 1 {
-                Picker(.logMatchVersionLabel, selection: $filter.versionNumber) {
-                    Text(.deckStatsAllVersionsOption).tag(Int?.none)
-                    ForEach(versions, id: \.self) { number in
-                        Text(.deckDetailVersionLabel(number)).tag(Optional(number))
+                HStack {
+                    Text(.logMatchVersionLabel)
+                    Spacer()
+                    Picker(.logMatchVersionLabel, selection: $filter.versionNumber) {
+                        Text(.deckStatsAllVersionsOption).tag(Int?.none)
+                        ForEach(versions, id: \.self) { number in
+                            Text(.deckDetailVersionLabel(number)).tag(Optional(number))
+                        }
                     }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
                 }
-                .pickerStyle(.menu)
             }
             Toggle(.deckStatsCasualLabel, isOn: $filter.includesCasual)
         }
@@ -90,18 +90,16 @@ struct DeckStatsView: View {
 
     /// Only when some game noted who went first.
     private func turnsSection(_ stats: DeckStats) -> some View {
-        Section {
+        GlassSection(title: Text(.deckStatsTurnsHeader), titleStyle: .secondary) {
             TurnRecordRow(title: .deckStatsGoingFirstLabel, record: stats.goingFirst)
             TurnRecordRow(title: .deckStatsGoingSecondLabel, record: stats.goingSecond)
-        } header: {
-            Text(.deckStatsTurnsHeader)
         } footer: {
             Text(.deckStatsTurnsFooter)
         }
     }
 
     private func summarySection(_ stats: DeckStats) -> some View {
-        Section {
+        GlassSection {
             VStack(alignment: .leading, spacing: Constants.summarySpacing) {
                 if let winRate = stats.record.winRate {
                     Text(winRate, format: .wholePercent)
