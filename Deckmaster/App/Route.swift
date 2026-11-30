@@ -10,4 +10,5 @@ enum Route: Hashable, Codable {
     case deckStats(deckID: UUID)
     case match(id: UUID)
     case tournament(id: UUID)
+    case testingSession(id: UUID)
 }

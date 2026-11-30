@@ -1,27 +1,30 @@
 import SwiftData
 import SwiftUI
 
-/// "All matches": the map of venues, tournaments in progress, then everything
-/// played by month. + logs a match or starts a tournament.
+/// "All matches": the map of venues, tournaments and testing sessions in
+/// progress, then everything played by month. + logs a match, or starts a
+/// tournament or a testing session.
 struct PlayView: View {
     private enum Constants {
         static let addSymbol = "plus"
         static let logMatchSymbol = "plus.circle"
         static let tournamentSymbol = "trophy"
+        static let testingSymbol = "testtube.2"
         static let emptySymbol = "trophy"
         static let logMatchShortcut: KeyEquivalent = "l"
         static let controlsSpacing: CGFloat = 12
     }
 
     @Query(sort: \Tournament.date, order: .reverse) private var tournaments: [Tournament]
-    @Query(filter: #Predicate<Match> { $0.tournament == nil }, sort: \Match.date, order: .reverse)
+    @Query(sort: \TestingSession.date, order: .reverse) private var testingSessions: [TestingSession]
+    @Query(filter: #Predicate<Match> { $0.tournament == nil && $0.testingSession == nil }, sort: \Match.date, order: .reverse)
     private var casualMatches: [Match]
     @State private var filter = PlayFilter.all
     @State private var sheet: PlaySheet?
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {
-        let data = PlayViewData(tournaments: tournaments, casualMatches: casualMatches, filter: filter)
+        let data = PlayViewData(tournaments: tournaments, testingSessions: testingSessions, casualMatches: casualMatches, filter: filter)
         GlassPage {
             if !data.isEmpty {
                 VStack(spacing: Constants.controlsSpacing) {
@@ -35,11 +38,16 @@ struct PlayView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                if !data.inProgress.isEmpty {
+                if !data.inProgress.isEmpty || !data.testingInProgress.isEmpty {
                     GlassSection(title: Text(.playInProgressHeader), titleStyle: .secondary) {
                         ForEach(data.inProgress) { tournament in
                             InProgressTournamentRows(tournament: tournament) {
                                 sheet = .logMatch(tournamentID: tournament.uuid)
+                            }
+                        }
+                        ForEach(data.testingInProgress) { session in
+                            InProgressTestingRows(session: session) {
+                                sheet = .logTestingMatch(sessionID: session.uuid)
                             }
                         }
                     }
@@ -65,7 +73,7 @@ struct PlayView: View {
                     Button(.playAddTournamentButton) { sheet = .newTournament }
                         .buttonStyle(.bordered)
                 }
-            } else if data.months.isEmpty && data.inProgress.isEmpty {
+            } else if data.months.isEmpty && data.inProgress.isEmpty && data.testingInProgress.isEmpty {
                 ContentUnavailableView(.playFilterEmptyLabel, systemImage: Constants.emptySymbol)
             }
         }
@@ -76,6 +84,7 @@ struct PlayView: View {
                     Button(.logMatchTitle, systemImage: Constants.logMatchSymbol) { sheet = .logMatch(tournamentID: nil) }
                         .keyboardShortcut(Constants.logMatchShortcut)
                     Button(.tournamentEditorNewTitle, systemImage: Constants.tournamentSymbol) { sheet = .newTournament }
+                    Button(.playStartTestingButton, systemImage: Constants.testingSymbol) { sheet = .newTestingSession }
                 }
             }
         }
@@ -83,8 +92,12 @@ struct PlayView: View {
             switch sheet {
             case .logMatch(let tournamentID):
                 LogMatchView(viewModel: .new(dependencies: dependencies, tournamentID: tournamentID))
+            case .logTestingMatch(let sessionID):
+                LogMatchView(viewModel: .new(dependencies: dependencies, testingSessionID: sessionID))
             case .newTournament:
                 TournamentEditorView(viewModel: .new(dependencies: dependencies))
+            case .newTestingSession:
+                TestingSessionEditorView(viewModel: .new(dependencies: dependencies))
             }
         }
     }
@@ -102,6 +115,10 @@ struct PlayView: View {
         case .tournament(let tournament):
             GlassNavigationRow(value: .tournament(id: tournament.uuid)) {
                 TournamentRow(tournament: tournament)
+            }
+        case .testingSession(let session):
+            GlassNavigationRow(value: .testingSession(id: session.uuid)) {
+                TestingSessionRow(session: session)
             }
         case .match(let match):
             GlassNavigationRow(value: .match(id: match.uuid)) {

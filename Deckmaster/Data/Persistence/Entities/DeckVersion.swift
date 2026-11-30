@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV3 {
+extension SchemaV4 {
     /// One list of a deck. A list that has been played is never rewritten:
     /// see `VersioningPolicy`.
     @Model nonisolated final class DeckVersion {

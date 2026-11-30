@@ -22,6 +22,23 @@ struct DeckRecordTests {
         #expect(deck.versions?.count == 2)
         #expect(deck.record == WinLossRecord(wins: 1, losses: 1))
         #expect(Set(deck.matches.compactMap(\.summary.versionNumber)) == [1, 2])
-        #expect(deck.matches.allSatisfy { $0.summary.isCasual })
+        #expect(deck.matches.allSatisfy { $0.summary.kind == .casual })
+    }
+
+    @Test func testingMatchesStayOutOfTheRecord() throws {
+        let context = ModelContext(try StoreFactory.makeContainer(at: .inMemory))
+        let decks = SwiftDataDeckRepository(context: context)
+        let play = SwiftDataPlayRepository(context: context)
+        let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: [.pokemon("Zekrom", 4, id: "sv10-1")])
+        let day = Date(timeIntervalSince1970: 1_000_000)
+        let sessionID = try play.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+
+        try play.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
+        try play.logMatch(MatchDraft(date: day, result: .loss, testingSessionID: sessionID))
+
+        let deck = try #require(try context.fetch(FetchDescriptor<Deck>()).first)
+        #expect(deck.matches.count == 2)
+        #expect(deck.record == WinLossRecord(wins: 1))
+        #expect(Set(deck.matches.map(\.summary.kind)) == [.casual, .testing])
     }
 }

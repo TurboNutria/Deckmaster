@@ -24,10 +24,16 @@ final class LogMatchViewModel {
     }
 
     /// A new match. When the defaults can't be read, it starts plain rather than failing.
-    static func new(dependencies: AppDependencies, deckID: UUID? = nil, tournamentID: UUID? = nil, now: Date = .now) -> LogMatchViewModel {
+    static func new(
+        dependencies: AppDependencies,
+        deckID: UUID? = nil,
+        tournamentID: UUID? = nil,
+        testingSessionID: UUID? = nil,
+        now: Date = .now
+    ) -> LogMatchViewModel {
         let prepare = PrepareMatchUseCase(play: dependencies.play)
-        let draft = (try? prepare.execute(deckID: deckID, tournamentID: tournamentID, now: now))
-            ?? MatchDraft(date: now, result: .win, deckID: deckID, tournamentID: tournamentID)
+        let draft = (try? prepare.execute(deckID: deckID, tournamentID: tournamentID, testingSessionID: testingSessionID, now: now))
+            ?? MatchDraft(date: now, result: .win, deckID: deckID, tournamentID: tournamentID, testingSessionID: testingSessionID)
         return LogMatchViewModel(draft: draft, logMatch: LogMatchUseCase(play: dependencies.play))
     }
 
@@ -36,6 +42,7 @@ final class LogMatchViewModel {
     }
 
     var isRound: Bool { draft.tournamentID != nil }
+    var isTesting: Bool { draft.testingSessionID != nil }
     var resultFromGames: MatchResult? { MatchResultRule.result(from: draft.games) }
     var gamesScore: WinLossRecord { WinLossRecord(draft.games.map(\.result)) }
     var canAddGame: Bool { draft.games.count < Constants.maxGames }

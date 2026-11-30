@@ -178,6 +178,88 @@ struct SwiftDataPlayRepositoryTests {
     // MARK: Helpers
 
     /// A deck whose version 1 has a match, edited into version 2.
+    // MARK: Testing sessions
+
+    @Test func aTestingMatchPlaysTheSessionsDeckOnTheChosenVersion() throws {
+        let zekrom = try playedDeckOnVersionTwo()
+        let other = try decks.createDeck(name: "Dragapult", format: .standard, cards: list)
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: zekrom))
+
+        let onOne = try repository.logMatch(MatchDraft(date: day, result: .loss, deckID: other, versionNumber: 1, testingSessionID: sessionID))
+        let onCurrent = try repository.logMatch(MatchDraft(date: day, result: .win, testingSessionID: sessionID))
+
+        #expect(try fetchMatch(onOne).deckID == zekrom, "The session sets the deck")
+        #expect(try fetchMatch(onOne).version?.number == 1)
+        #expect(try fetchMatch(onCurrent).version?.number == 2)
+        #expect(try fetchMatch(onCurrent).testingSession?.uuid == sessionID)
+        let session = try fetchSession(sessionID)
+        #expect(session.deckName == "Zekrom")
+        #expect(session.record == WinLossRecord(wins: 1, losses: 1))
+        #expect(session.versionRecords.map(\.versionNumber) == [1, 2])
+    }
+
+    @Test func aSessionsDeckIsFixedOnceItHasMatches() throws {
+        let zekrom = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
+        let other = try decks.createDeck(name: "Dragapult", format: .standard, cards: list)
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: zekrom))
+
+        try repository.updateTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: other), sessionID: sessionID)
+        #expect(try fetchSession(sessionID).deckID == other)
+
+        try repository.logMatch(MatchDraft(date: day, result: .win, testingSessionID: sessionID))
+        try repository.updateTestingSession(TestingSessionDraft(name: "Renamed", date: day, deckID: zekrom), sessionID: sessionID)
+        #expect(try fetchSession(sessionID).deckID == other)
+        #expect(try fetchSession(sessionID).name == "Renamed")
+    }
+
+    @Test func movingAMatchOutOfASessionMakesItCasual() throws {
+        let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        let id = try repository.logMatch(MatchDraft(date: day, result: .win, testingSessionID: sessionID))
+
+        try repository.updateMatch(MatchDraft(date: day, result: .win, deckID: deckID), matchID: id)
+        #expect(try fetchMatch(id).testingSession == nil)
+        #expect(try fetchMatch(id).kind == .casual)
+    }
+
+    @Test func deletingASessionDeletesItsMatchesAndRedatesTheDeck() throws {
+        let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
+        try repository.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        try repository.logMatch(MatchDraft(date: day.addingTimeInterval(.days(1)), result: .win, testingSessionID: sessionID))
+        #expect(try fetchDeck(deckID).lastPlayedAt == day.addingTimeInterval(.days(1)))
+
+        try repository.deleteTestingSession(sessionID: sessionID)
+        #expect(try context.fetchCount(FetchDescriptor<TestingSession>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Match>()) == 1)
+        #expect(try fetchDeck(deckID).lastPlayedAt == day)
+    }
+
+    @Test func finishingASessionMarksItFinished() throws {
+        let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        try repository.finishTestingSession(sessionID: sessionID)
+        #expect(try fetchSession(sessionID).isFinished)
+    }
+
+    @Test func sessionDefaultsCarryTheLastMatchesVersionAndTheCurrentOne() throws {
+        let deckID = try playedDeckOnVersionTwo()
+        let sessionID = try repository.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        #expect(try repository.testingSessionDefaults(sessionID: sessionID).lastLogged == nil)
+
+        try repository.logMatch(MatchDraft(date: day, result: .win, versionNumber: 1, testingSessionID: sessionID))
+        let defaults = try repository.testingSessionDefaults(sessionID: sessionID)
+        #expect(defaults.deckID == deckID)
+        #expect(defaults.lastLogged?.number == 1)
+        #expect(defaults.current?.number == 2)
+    }
+
+    @Test func aMissingSessionIsAnError() throws {
+        #expect(throws: PlayRepositoryError.testingSessionNotFound) {
+            try repository.logMatch(MatchDraft(date: day, result: .win, testingSessionID: UUID()))
+        }
+    }
+
     private func playedDeckOnVersionTwo() throws -> UUID {
         let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
         try repository.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
@@ -192,6 +274,10 @@ struct SwiftDataPlayRepositoryTests {
 
     private func fetchTournament(_ uuid: UUID) throws -> Tournament {
         try #require(try context.fetch(FetchDescriptor<Tournament>(predicate: #Predicate { $0.uuid == uuid })).first)
+    }
+
+    private func fetchSession(_ uuid: UUID) throws -> TestingSession {
+        try #require(try context.fetch(FetchDescriptor<TestingSession>(predicate: #Predicate { $0.uuid == uuid })).first)
     }
 
     private func fetchDeck(_ uuid: UUID) throws -> Deck {

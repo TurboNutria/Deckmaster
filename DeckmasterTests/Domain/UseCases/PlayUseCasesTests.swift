@@ -83,6 +83,49 @@ struct PlayUseCasesTests {
         #expect(try context.fetchCount(FetchDescriptor<Tournament>()) == 0)
     }
 
+    @Test func aTestingSessionNeedsADeckAndABlankNameFallsBack() throws {
+        let save = SaveTestingSessionUseCase(play: play)
+        #expect(throws: PlayRepositoryError.deckRequired) {
+            try save.execute(TestingSessionDraft(name: "Testing", date: day), fallbackName: "Testing")
+        }
+
+        let deckID = try SwiftDataDeckRepository(context: context).createDeck(name: "Zekrom", format: .standard, cards: [.pokemon("Zekrom", 4, id: "sv10-1")])
+        let id = try save.execute(TestingSessionDraft(name: "  ", date: day, deckID: deckID, notes: " ok \n"), fallbackName: "Testing")
+        let session = try #require(try context.fetch(FetchDescriptor<TestingSession>(predicate: #Predicate { $0.uuid == id })).first)
+        #expect(session.name == "Testing")
+        #expect(session.notes == "ok")
+    }
+
+    @Test func aNewTestingMatchStartsOnTheSessionsDeckAndLastVersion() throws {
+        let decks = SwiftDataDeckRepository(context: context)
+        let list: [DeckEntry] = [.pokemon("Zekrom", 4, id: "sv10-1")]
+        let deckID = try decks.createDeck(name: "Zekrom", format: .standard, cards: list)
+        try play.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
+        try decks.saveList(list + [.trainer("Iono", 4, id: "sv02-185")], deckID: deckID)
+        let sessionID = try play.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        let prepare = PrepareMatchUseCase(play: play)
+
+        let first = try prepare.execute(deckID: nil, tournamentID: nil, testingSessionID: sessionID, now: day)
+        #expect(first.deckID == deckID)
+        #expect(first.testingSessionID == sessionID)
+        #expect(first.versionNumber == nil, "The current version")
+
+        try play.logMatch(MatchDraft(date: day, result: .loss, versionNumber: 1, testingSessionID: sessionID))
+        #expect(try prepare.execute(deckID: nil, tournamentID: nil, testingSessionID: sessionID, now: day).versionNumber == 1)
+    }
+
+    @Test func finishingAndDeletingASessionWorkThroughTheUseCases() throws {
+        let deckID = try SwiftDataDeckRepository(context: context).createDeck(name: "Zekrom", format: .standard, cards: [.pokemon("Zekrom", 4, id: "sv10-1")])
+        let sessionID = try play.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+        try play.logMatch(MatchDraft(date: day, result: .win, testingSessionID: sessionID))
+
+        try FinishTestingSessionUseCase(play: play).execute(sessionID: sessionID)
+        #expect(try context.fetch(FetchDescriptor<TestingSession>()).first?.isFinished == true)
+        try DeleteTestingSessionUseCase(play: play).execute(sessionID: sessionID)
+        #expect(try context.fetchCount(FetchDescriptor<TestingSession>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<Match>()) == 0)
+    }
+
     private func fetchMatch(_ uuid: UUID) throws -> Match {
         try #require(try context.fetch(FetchDescriptor<Match>(predicate: #Predicate { $0.uuid == uuid })).first)
     }

@@ -79,6 +79,36 @@ struct PlayViewDataTests {
         #expect(PlayViewData(tournaments: [withVenue], casualMatches: [], filter: .casual, calendar: calendar).venues.isEmpty)
     }
 
+    private func session(_ name: String, _ date: Date, finished: Bool = true) -> TestingSession {
+        let session = TestingSession(name: name, date: date)
+        session.isFinished = finished
+        context.insert(session)
+        return session
+    }
+
+    @Test func testingSessionsArePinnedWhileInProgressAndKeepTheirMatches() {
+        let live = session("Testing", date(11, 29), finished: false)
+        let done = session("Testing", date(11, 20))
+        let testingMatch = match(date(11, 20))
+        testingMatch.testingSession = done
+        let casual = match(date(11, 2))
+
+        let data = PlayViewData(
+            tournaments: [], testingSessions: [live, done], casualMatches: [casual, testingMatch], filter: .all, calendar: calendar
+        )
+        #expect(data.testingInProgress.map(\.uuid) == [live.uuid])
+        #expect(data.months.flatMap(\.items).map(\.id) == [done.uuid, casual.uuid])
+
+        let testingOnly = PlayViewData(
+            tournaments: [], testingSessions: [live, done], casualMatches: [casual], filter: .testing, calendar: calendar
+        )
+        #expect(testingOnly.months.flatMap(\.items).map(\.id) == [done.uuid])
+        let casualOnly = PlayViewData(
+            tournaments: [], testingSessions: [live, done], casualMatches: [casual], filter: .casual, calendar: calendar
+        )
+        #expect(casualOnly.testingInProgress.isEmpty)
+    }
+
     @Test func nothingLoggedIsEmpty() {
         #expect(PlayViewData(tournaments: [], casualMatches: [], filter: .all, calendar: calendar).isEmpty)
     }

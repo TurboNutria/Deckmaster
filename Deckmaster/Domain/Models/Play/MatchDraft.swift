@@ -9,11 +9,12 @@ nonisolated struct MatchDraft: Hashable, Sendable {
     var opponentArchetypeID: String?
     var opponentArchetypeName: String?
     var notes = ""
-    /// Ignored for a tournament round, which plays the tournament's deck.
+    /// Ignored for a tournament round or a testing match, which play their event's deck.
     var deckID: UUID?
-    /// Nil plays the deck's current version.
+    /// Nil plays the deck's current version. A testing match picks it; a round doesn't.
     var versionNumber: Int?
     var tournamentID: UUID?
+    var testingSessionID: UUID?
     /// Nil on a tournament round takes the next one.
     var round: Int?
 
@@ -27,6 +28,7 @@ nonisolated struct MatchDraft: Hashable, Sendable {
         deckID: UUID? = nil,
         versionNumber: Int? = nil,
         tournamentID: UUID? = nil,
+        testingSessionID: UUID? = nil,
         round: Int? = nil
     ) {
         self.date = date
@@ -38,6 +40,7 @@ nonisolated struct MatchDraft: Hashable, Sendable {
         self.deckID = deckID
         self.versionNumber = versionNumber
         self.tournamentID = tournamentID
+        self.testingSessionID = testingSessionID
         self.round = round
     }
 }

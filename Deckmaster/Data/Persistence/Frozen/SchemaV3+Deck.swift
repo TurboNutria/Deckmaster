@@ -1,0 +1,28 @@
+import Foundation
+import SwiftData
+
+extension SchemaV3 {
+    /// Frozen: the deck as M3 stored it, for migrating to V4. Never edit;
+    /// the live model is `SchemaV4.Deck`.
+    @Model nonisolated final class Deck {
+        #Index<Deck>([\.uuid], [\.isArchived], [\.lastPlayedAt])
+
+        var uuid: UUID = UUID()
+        var name: String = ""
+        var formatRaw: String = GameFormat.standard.rawValue
+        var archetypeID: String?
+        var heroCardID: String?
+        var backgroundCardID: String?
+        var createdAt: Date = Date.now
+        var updatedAt: Date = Date.now
+        var lastPlayedAt: Date?
+        var isArchived: Bool = false
+
+        @Relationship(deleteRule: .cascade, inverse: \DeckVersion.deck)
+        var versions: [DeckVersion]? = []
+
+        init(name: String) {
+            self.name = name
+        }
+    }
+}

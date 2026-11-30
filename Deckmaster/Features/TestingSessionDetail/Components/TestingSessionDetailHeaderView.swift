@@ -1,0 +1,37 @@
+import SwiftUI
+
+/// "In progress" or "Finished", the name, and the date.
+struct TestingSessionDetailHeaderView: View {
+    private enum Constants {
+        static let spacing: CGFloat = 6
+        static let inProgressSymbol = "clock"
+        static let finishedSymbol = "checkmark.circle.fill"
+    }
+
+    let session: TestingSession
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Constants.spacing) {
+            status
+                .font(.subheadline.weight(.semibold))
+            Text(session.name)
+                .font(.title.bold())
+            Text(session.date.formatted(date: .complete, time: .omitted))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        if session.isFinished {
+            Label(.testingSessionFinishedLabel, systemImage: Constants.finishedSymbol)
+                .foregroundStyle(.secondary)
+        } else {
+            Label(.testingSessionInProgressLabel, systemImage: Constants.inProgressSymbol)
+                .foregroundStyle(.tint)
+        }
+    }
+}

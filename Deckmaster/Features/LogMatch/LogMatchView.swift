@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// Logs or edits a match. Shared by Play, the deck page and tournaments.
+/// Logs or edits a match. Shared by Play, the deck page, tournaments and
+/// testing sessions.
 struct LogMatchView: View {
     private enum Constants {
         static let addGameSymbol = "plus"
@@ -108,6 +109,8 @@ struct LogMatchView: View {
         Section {
             if let tournamentID = viewModel.draft.tournamentID {
                 TournamentDeckRow(tournamentID: tournamentID)
+            } else if let sessionID = viewModel.draft.testingSessionID {
+                TestingDeckRows(sessionID: sessionID, versionNumber: $viewModel.draft.versionNumber)
             } else {
                 MatchDeckPicker(
                     decks: offeredDecks,
@@ -120,6 +123,8 @@ struct LogMatchView: View {
         } footer: {
             if viewModel.isRound {
                 Text(.logMatchDeckLockedFooter)
+            } else if viewModel.isTesting {
+                Text(.logMatchTestingDeckFooter)
             }
         }
     }

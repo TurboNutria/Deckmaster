@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV3 {
+extension SchemaV4 {
     /// An event played with one deck version. Its record comes from its rounds;
     /// it isn't stored.
     @Model nonisolated final class Tournament {

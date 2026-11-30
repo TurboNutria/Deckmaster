@@ -2,6 +2,7 @@ import Foundation
 
 /// Works out a deck's stats from its matches. Nothing is stored: matches
 /// are the only source, so a match logged on another device just counts.
+/// Testing matches never count here; `TestingStatsCalculator` has them.
 nonisolated enum DeckStatsCalculator {
     nonisolated enum Constants {
         static let matchesForMatchupWinRate = 5
@@ -10,7 +11,8 @@ nonisolated enum DeckStatsCalculator {
 
     static func stats(for matches: [MatchSummary], filter: DeckStatsFilter = DeckStatsFilter()) -> DeckStats {
         let counted = matches
-            .filter { filter.includesCasual || !$0.isCasual }
+            .filter { $0.kind != .testing }
+            .filter { filter.includesCasual || $0.kind != .casual }
             .filter { filter.versionNumber == nil || $0.versionNumber == filter.versionNumber }
             // Same date in either order would reshuffle the trend; the id keeps it stable.
             .sorted { ($0.date, $0.id.uuidString) < ($1.date, $1.id.uuidString) }

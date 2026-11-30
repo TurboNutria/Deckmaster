@@ -1,9 +1,10 @@
 import Foundation
 
-/// Writes matches and tournaments. Screens read them with `@Query`.
+/// Writes matches, tournaments and testing sessions. Screens read them with `@Query`.
 /// Both are addressed by `uuid`, which is stable across devices.
 protocol PlayRepository {
-    /// A tournament round plays the tournament's deck version, whatever the draft says.
+    /// A tournament round plays the tournament's deck version, whatever the
+    /// draft says; a testing match plays the session's deck, on the draft's version.
     @discardableResult
     func logMatch(_ draft: MatchDraft) throws -> UUID
     func updateMatch(_ draft: MatchDraft, matchID: UUID) throws
@@ -17,8 +18,18 @@ protocol PlayRepository {
     /// Deletes its rounds too.
     func deleteTournament(tournamentID: UUID) throws
 
+    @discardableResult
+    func createTestingSession(_ draft: TestingSessionDraft) throws -> UUID
+    /// The deck can't change once the session has matches.
+    func updateTestingSession(_ draft: TestingSessionDraft, sessionID: UUID) throws
+    func finishTestingSession(sessionID: UUID) throws
+    /// Deletes its matches too.
+    func deleteTestingSession(sessionID: UUID) throws
+
     /// The round numbers logged so far, to pick the next one.
     func roundNumbers(tournamentID: UUID) throws -> [Int?]
     /// The deck of the most recent match, for a new match's default.
     func lastPlayedDeckID() throws -> UUID?
+    /// The session's deck and the versions a new match picks from.
+    func testingSessionDefaults(sessionID: UUID) throws -> TestingSessionDefaults
 }

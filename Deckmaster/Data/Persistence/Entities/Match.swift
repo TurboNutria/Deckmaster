@@ -1,9 +1,10 @@
 import Foundation
 import SwiftData
 
-extension SchemaV3 {
-    /// One match, casual or a tournament round. Matches are their own records,
-    /// never counters on the deck, so the watch can add them without conflicts.
+extension SchemaV4 {
+    /// One match: casual, a tournament round or part of a testing session.
+    /// Matches are their own records, never counters on the deck, so the
+    /// watch can add them without conflicts.
     @Model nonisolated final class Match {
         #Index<Match>([\.uuid], [\.date], [\.opponentArchetypeID], [\.deckID])
 
@@ -26,6 +27,8 @@ extension SchemaV3 {
 
         var tournament: Tournament?
         var round: Int?
+
+        var testingSession: TestingSession?
 
         init(date: Date, result: MatchResult) {
             self.date = date
