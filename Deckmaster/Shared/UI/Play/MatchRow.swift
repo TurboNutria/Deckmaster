@@ -28,7 +28,7 @@ struct MatchRow: View {
             Spacer()
             if !match.games.isEmpty {
                 Text(WinLossRecord(match.games.map(\.result)).scoreText)
-                    .monospacedDigit()
+                    .monospaced()
                     .foregroundStyle(.secondary)
             }
         }

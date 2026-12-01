@@ -24,8 +24,11 @@ struct TestingSessionDetailContentView: View {
             TestingSessionDetailHeaderView(session: session)
                 .padding(.horizontal, Constants.headerPadding)
             GlassSection {
-                LabeledContent(.tournamentRecordLabel, value: session.record.recordText)
-                    .monospacedDigit()
+                LabeledContent {
+                    Text(session.record.recordText).monospaced()
+                } label: {
+                    Text(.tournamentRecordLabel)
+                }
                 deckRow
             }
             if !versions.isEmpty {

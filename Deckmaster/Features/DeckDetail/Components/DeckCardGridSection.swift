@@ -6,8 +6,8 @@ struct DeckCardGridSection: View {
         static let cellWidth: CGFloat = 100
         static let headerSpacing: CGFloat = 8
         static let headerPadding: CGFloat = 16
-        static let columnSpacing: CGFloat = 10
-        static let rowSpacing: CGFloat = 14
+        static let columnSpacing: CGFloat = 12
+        static let rowSpacing: CGFloat = 16
         static let printingSymbol = "square.stack.3d.up"
         static let replaceSymbol = "arrow.left.arrow.right"
         static let removeSymbol = "trash"

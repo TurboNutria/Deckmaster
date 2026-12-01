@@ -13,4 +13,12 @@ extension CatalogSet {
         officialCardCount = dto.cardCount.official
         totalCardCount = dto.cardCount.total
     }
+
+    /// The series listing names a set's logo and symbol too, so art TCGdex adds
+    /// after a set was indexed arrives without fetching the set again. A brief
+    /// that leaves one out keeps what's stored.
+    nonisolated func updateArt(from brief: TCGdexSetBrief) {
+        if let logo = brief.logo, logo != logoURL { logoURL = logo }
+        if let symbol = brief.symbol, symbol != symbolURL { symbolURL = symbol }
+    }
 }

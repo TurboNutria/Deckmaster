@@ -3,7 +3,7 @@ import SwiftUI
 struct DeckDetailHeaderView: View {
     private enum Constants {
         static let imageWidth: CGFloat = 180
-        static let spacing: CGFloat = 10
+        static let spacing: CGFloat = 8
         static let shadowOpacity = 0.25
         static let shadowRadius: CGFloat = 16
         static let shadowOffset: CGFloat = 8
@@ -25,7 +25,7 @@ struct DeckDetailHeaderView: View {
                     .accessibilityHidden(true)
             }
             Text(deck.name)
-                .font(.title2.bold())
+                .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
             Text(subtitle)
                 .font(.subheadline)

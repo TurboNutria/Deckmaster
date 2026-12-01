@@ -3,7 +3,7 @@ import SwiftUI
 
 struct FeaturedCardsSection: View {
     private enum Constants {
-        static let spacing: CGFloat = 10
+        static let spacing: CGFloat = 12
         static let cardSpacing: CGFloat = 12
     }
 
@@ -16,7 +16,8 @@ struct FeaturedCardsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.spacing) {
             Text(.collectionFeaturedHeader)
-                .font(.title2.bold())
+                .font(.title3.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Constants.cardSpacing) {
                     ForEach(cards) { card in

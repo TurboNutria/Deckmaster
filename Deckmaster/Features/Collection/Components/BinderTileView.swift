@@ -3,7 +3,8 @@ import SwiftUI
 /// A binder on the collection page: its cover, name and card count.
 struct BinderTileView: View {
     private enum Constants {
-        static let spacing: CGFloat = 6
+        static let spacing: CGFloat = 8
+        static let textSpacing: CGFloat = 2
         static let nameLineLimit = 2
     }
 
@@ -19,12 +20,14 @@ struct BinderTileView: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: Constants.spacing) {
             BinderCoverView(cardIDs: binder.displayedCoverCardIDs)
-            Text(binder.name)
-                .font(.footnote.weight(.semibold))
-                .lineLimit(Constants.nameLineLimit)
-            Text(.bindersCardCountLabel(binder.uniqueCardIDs.count))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Constants.textSpacing) {
+                Text(binder.name)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(Constants.nameLineLimit)
+                Text(.bindersCardCountLabel(binder.uniqueCardIDs.count))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(width: width)
         .accessibilityElement(children: .combine)

@@ -40,7 +40,10 @@ actor CatalogIndexer: ModelActor {
             series.update(from: dto)
             for brief in dto.sets {
                 seriesIDForSet[brief.id] = dto.id
-                if let set = setsByID[brief.id], set.isIndexed, set.totalCardCount == brief.cardCount.total { continue }
+                if let set = setsByID[brief.id] {
+                    set.updateArt(from: brief)
+                    if set.isIndexed, set.totalCardCount == brief.cardCount.total { continue }
+                }
                 setsToFetch.append(brief.id)
             }
         }

@@ -1,0 +1,60 @@
+import SwiftUI
+
+/// The lower field of a set tile: the set's logo, which already spells its
+/// name. The name in text holds the space until the logo loads. A set TCGdex
+/// has no logo for gets drawn art if it's basic Energy, or its name.
+struct SetLogoView: View {
+    private enum Constants {
+        static let height: CGFloat = 64
+        static let nameLineLimit = 2
+        static let appearDuration = 0.2
+    }
+
+    let setID: String
+    let name: String
+    let logoURL: URL?
+
+    @Environment(\.dependencies) private var dependencies
+    @ScaledMetric(relativeTo: .headline) private var height = Constants.height
+    @State private var logo: UIImage?
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if logoURL == nil {
+                SetEnergyArtView(setID: setID, name: name)
+            } else {
+                Text(name)
+                    .font(.headline)
+                    .lineLimit(Constants.nameLineLimit)
+                    .opacity(logo == nil ? 1 : .zero)
+            }
+            if let logo {
+                Image(uiImage: logo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name))
+        .task(id: logoURL) {
+            guard let logoURL else {
+                logo = nil
+                return
+            }
+            let loadSetImage = LoadSetImageUseCase(images: dependencies.images)
+            if let cached = loadSetImage.cached(baseURL: logoURL) {
+                logo = cached
+                return
+            }
+            // A failed load leaves the name in text; the next appearance tries again.
+            guard let loaded = try? await loadSetImage.execute(baseURL: logoURL) else { return }
+            withAnimation(.easeOut(duration: Constants.appearDuration)) {
+                logo = loaded
+            }
+        }
+    }
+}

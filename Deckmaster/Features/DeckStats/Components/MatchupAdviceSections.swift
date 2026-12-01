@@ -6,7 +6,7 @@ import SwiftUI
 /// this deck doesn't, with the model's reason once it has one.
 struct MatchupAdviceSections: View {
     private enum Constants {
-        static let adviceSymbol = "sparkles"
+        static let adviceSymbol = "lightbulb"
     }
 
     let deck: Deck
@@ -40,10 +40,10 @@ struct MatchupAdviceSections: View {
         GlassSection(title: Text(.deckStatsAdviceHeader), titleStyle: .secondary) {
             if facts.isEnough {
                 ForEach(facts.hardest, id: \.self) { matchup in
-                    LabeledContent { Text(matchupText(matchup)).monospacedDigit() } label: { Text(.deckStatsAdviceHardestLabel) }
+                    LabeledContent { Text(matchupText(matchup)) } label: { Text(.deckStatsAdviceHardestLabel) }
                 }
                 if let best = facts.best {
-                    LabeledContent { Text(matchupText(best)).monospacedDigit() } label: { Text(.deckStatsAdviceBestLabel) }
+                    LabeledContent { Text(matchupText(best)) } label: { Text(.deckStatsAdviceBestLabel) }
                 }
                 adviceRow(state: state, facts: facts)
             } else {
@@ -102,9 +102,9 @@ struct MatchupAdviceSections: View {
         }
     }
 
-    /// "Gardevoir · 2–5–0 · 29%".
+    /// "Gardevoir · 29%". The record is in the matchups just above.
     private func matchupText(_ matchup: MatchupAdviceFacts.Matchup) -> String {
-        [matchup.name, matchup.record.recordText, matchup.record.winRate?.formatted(.wholePercent)]
+        [matchup.name, matchup.record.winRate?.formatted(.wholePercent)]
             .compactMap(\.self)
             .joined(separator: TextSeparator.middleDot)
     }

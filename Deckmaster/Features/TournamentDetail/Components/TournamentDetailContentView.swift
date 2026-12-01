@@ -23,8 +23,11 @@ struct TournamentDetailContentView: View {
             TournamentDetailHeaderView(tournament: tournament)
                 .padding(.horizontal, Constants.headerPadding)
             GlassSection {
-                LabeledContent(.tournamentRecordLabel, value: tournament.record.recordText)
-                    .monospacedDigit()
+                LabeledContent {
+                    Text(tournament.record.recordText).monospaced()
+                } label: {
+                    Text(.tournamentRecordLabel)
+                }
                 deckRow
                 LabeledContent(.tournamentEditorCategoryLabel) { Text(tournament.category.title) }
             }

@@ -6,7 +6,7 @@ import SwiftUI
 struct BindersSection: View {
     private enum Constants {
         static let tileWidth: CGFloat = 110
-        static let spacing: CGFloat = 10
+        static let spacing: CGFloat = 12
         static let tileSpacing: CGFloat = 12
     }
 
@@ -19,7 +19,7 @@ struct BindersSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.spacing) {
             Text(.collectionBindersHeader)
-                .font(.title2.bold())
+                .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: Constants.tileSpacing) {

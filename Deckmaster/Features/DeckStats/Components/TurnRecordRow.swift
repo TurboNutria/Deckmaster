@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Games going first or second: "69% · 9–4".
+/// Games going first or second: "69%" then "9–4" in mono, as matchups read.
 struct TurnRecordRow: View {
     let title: LocalizedStringResource
     let record: WinLossRecord
@@ -10,11 +10,13 @@ struct TurnRecordRow: View {
             HStack {
                 if let winRate = record.winRate {
                     Text(winRate, format: .wholePercent)
+                        .monospacedDigit()
+                        .foregroundStyle(.primary)
                 }
                 Text(record.scoreText)
+                    .monospaced()
                     .foregroundStyle(.secondary)
             }
-            .monospacedDigit()
         }
     }
 }

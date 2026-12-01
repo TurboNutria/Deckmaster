@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// An opponent archetype with the deck's record against it, and its win rate
-/// once there are enough matches to mean something.
+/// An opponent archetype with its win rate, once there are enough matches to
+/// mean something, then the deck's record against it in mono.
 struct MatchupRow: View {
     private enum Constants {
         static let iconSide: CGFloat = 28
@@ -34,10 +34,11 @@ struct MatchupRow: View {
             Spacer()
             if matchup.showsWinRate, let winRate = matchup.record.winRate {
                 Text(winRate, format: .wholePercent)
-                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
             Text(matchup.record.recordText)
-                .monospacedDigit()
+                .monospaced()
+                .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
     }

@@ -72,7 +72,11 @@ enum SampleData {
         ]
         guard let deckID = try? decks.createDeck(name: "Zekrom", format: .standard, cards: list) else { return }
         _ = try? play.logMatch(MatchDraft(date: .now.addingTimeInterval(-86_400), result: .win, deckID: deckID))
-        _ = try? decks.saveList(list + [DeckEntry(cardID: "me03-020", name: "Arven", count: 2, category: .trainer)], deckID: deckID)
+        // Basic Energy has no art on TCGdex, so it shows the drawn token.
+        _ = try? decks.saveList(list + [
+            DeckEntry(cardID: "me03-020", name: "Arven", count: 2, category: .trainer),
+            DeckEntry(cardID: "mee-004", name: "Basic Lightning Energy", count: 8, category: .energy),
+        ], deckID: deckID)
 
         let opponents: [(id: String, name: String, results: [MatchResult])] = [
             ("gardevoir-ex", "Gardevoir", [.loss, .win, .loss, .loss, .loss, .loss]),
@@ -89,6 +93,54 @@ enum SampleData {
                     opponentArchetypeName: opponent.name,
                     deckID: deckID
                 ))
+            }
+        }
+        seedEvents(play, deckID: deckID)
+    }
+
+    /// A finished League Cup last month with a venue for the map, a League
+    /// Challenge in progress and a testing session in progress, so Play shows
+    /// every kind of row.
+    private static func seedEvents(_ play: SwiftDataPlayRepository, deckID: UUID) {
+        let day: TimeInterval = 86_400
+        let cupDate = Date.now.addingTimeInterval(-20 * day)
+        let venue = TournamentVenue(name: "Card Hub", city: "Madrid", latitude: 40.4168, longitude: -3.7038)
+        if let cupID = try? play.createTournament(TournamentDraft(name: "League Cup", date: cupDate, category: .leagueCup, venue: venue, deckID: deckID)) {
+            let rounds: [(MatchResult, [MatchResult], String)] = [
+                (.win, [.win, .loss, .win], "Gardevoir"),
+                (.win, [.win, .win], "Dragapult"),
+                (.loss, [.loss, .win, .loss], "Charizard"),
+                (.win, [.win, .win], "Raging Bolt"),
+            ]
+            for (index, round) in rounds.enumerated() {
+                _ = try? play.logMatch(MatchDraft(
+                    date: cupDate.addingTimeInterval(Double(index) * 3_600),
+                    result: round.0,
+                    games: round.1.enumerated().map { GameRecord($1, wentFirst: $0.isMultiple(of: 2)) },
+                    opponentArchetypeName: round.2,
+                    deckID: deckID,
+                    tournamentID: cupID,
+                    round: index + 1
+                ))
+            }
+            try? play.finishTournament(tournamentID: cupID, placing: 5, playerCount: 42)
+        }
+        if let challengeID = try? play.createTournament(TournamentDraft(name: "League Challenge", date: .now, category: .leagueChallenge, deckID: deckID)) {
+            for (index, result) in [MatchResult.win, .loss].enumerated() {
+                _ = try? play.logMatch(MatchDraft(
+                    date: .now.addingTimeInterval(Double(index - 2) * 1_800),
+                    result: result,
+                    games: [GameRecord(result, wentFirst: index.isMultiple(of: 2))],
+                    opponentArchetypeName: "Gholdengo",
+                    deckID: deckID,
+                    tournamentID: challengeID,
+                    round: index + 1
+                ))
+            }
+        }
+        if let sessionID = try? play.createTestingSession(TestingSessionDraft(name: "Mirror practice", date: .now, deckID: deckID)) {
+            for result in [MatchResult.win, .win, .loss] {
+                _ = try? play.logMatch(MatchDraft(date: .now, result: result, opponentArchetypeName: "Zekrom", deckID: deckID, testingSessionID: sessionID))
             }
         }
     }

@@ -3,7 +3,7 @@ import SwiftUI
 /// "In progress" or "Finished", the name, and the date.
 struct TestingSessionDetailHeaderView: View {
     private enum Constants {
-        static let spacing: CGFloat = 6
+        static let spacing: CGFloat = 8
         static let inProgressSymbol = "clock"
         static let finishedSymbol = "checkmark.circle.fill"
     }
@@ -15,8 +15,8 @@ struct TestingSessionDetailHeaderView: View {
             status
                 .font(.subheadline.weight(.semibold))
             Text(session.name)
-                .font(.title.bold())
-            Text(session.date.formatted(date: .complete, time: .omitted))
+                .font(.title.weight(.semibold))
+            Text(session.date.formatted(.playDay))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

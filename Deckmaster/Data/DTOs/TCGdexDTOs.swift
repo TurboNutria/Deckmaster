@@ -25,6 +25,8 @@ nonisolated struct TCGdexCardCount: Decodable, Sendable {
 nonisolated struct TCGdexSetBrief: Decodable, Sendable {
     var id: String
     var name: String
+    var logo: URL?
+    var symbol: URL?
     var cardCount: TCGdexCardCount
 }
 

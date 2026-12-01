@@ -26,8 +26,7 @@ struct DeckSidebarRow: View {
             let record = deck.record
             if record.total > .zero {
                 Text(record.recordText)
-                    .font(.subheadline)
-                    .monospacedDigit()
+                    .font(.subheadline.monospaced())
                     .foregroundStyle(.secondary)
             }
         }

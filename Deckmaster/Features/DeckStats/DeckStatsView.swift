@@ -114,7 +114,7 @@ struct DeckStatsView: View {
             VStack(alignment: .leading, spacing: Constants.summarySpacing) {
                 if let winRate = stats.record.winRate {
                     Text(winRate, format: .wholePercent)
-                        .font(.largeTitle.bold())
+                        .font(.largeTitle.weight(.semibold))
                         .monospacedDigit()
                 }
                 Text([stats.record.recordText, String(localized: .commonMatchCountLabel(stats.record.total))].joined(separator: TextSeparator.middleDot))

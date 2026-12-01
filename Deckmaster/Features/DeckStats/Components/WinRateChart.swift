@@ -2,7 +2,8 @@ import Charts
 import SwiftUI
 
 /// The win rate after each match, with 50% marked and a line where each
-/// version starts.
+/// version starts. Guides are plain grey: in a chart, `.secondary` would be a
+/// shade of the line's colour.
 struct WinRateChart: View {
     private enum Constants {
         static let height: CGFloat = 160
@@ -10,6 +11,7 @@ struct WinRateChart: View {
         static let dash: [CGFloat] = [3, 4]
         static let pointSize: CGFloat = 40
         static let versionLineOpacity = 0.5
+        static let versionLabelInset: CGFloat = 4
     }
 
     let trend: [DeckStats.TrendPoint]
@@ -20,15 +22,10 @@ struct WinRateChart: View {
         Chart {
             RuleMark(y: .value(Text(.deckStatsWinRateLabel), Constants.half))
                 .lineStyle(StrokeStyle(dash: Constants.dash))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondary)
             ForEach(versionStarts, id: \.index) { start in
                 RuleMark(x: .value(Text(.deckStatsMatchAxisLabel), start.index))
-                    .foregroundStyle(.secondary.opacity(Constants.versionLineOpacity))
-                    .annotation(position: .top, alignment: .leading) {
-                        Text(.deckDetailVersionLabel(start.number))
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
+                    .foregroundStyle(Color.secondary.opacity(Constants.versionLineOpacity))
             }
             ForEach(Array(trend.enumerated()), id: \.offset) { index, point in
                 LineMark(
@@ -56,6 +53,28 @@ struct WinRateChart: View {
             }
         }
         .chartXAxis(.hidden)
+        .chartOverlay { proxy in
+            // Charts left annotations on these rules undrawn, so the labels are
+            // placed by hand: beside each line's foot, where a win rate rarely sits.
+            GeometryReader { geometry in
+                if let plotFrame = proxy.plotFrame {
+                    let plot = geometry[plotFrame]
+                    ForEach(versionStarts, id: \.index) { start in
+                        if let x = proxy.position(forX: start.index) {
+                            Text(.deckDetailVersionLabel(start.number))
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                                .offset(
+                                    x: plot.minX + x + Constants.versionLabelInset,
+                                    y: plot.maxY - geometry.size.height - Constants.versionLabelInset
+                                )
+                        }
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+        }
         .frame(height: height)
         .accessibilityLabel(Text(.deckStatsTrendLabel))
     }
