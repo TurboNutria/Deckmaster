@@ -1,0 +1,104 @@
+import SwiftUI
+import UIKit
+
+/// Real-size proxies to print: which cards, which paper, a preview, and
+/// Print or Share.
+struct ProxySheetView: View {
+    private enum Constants {
+        static let printSymbol = "printer"
+        static let completeSymbol = "checkmark.seal"
+        static let spacing: CGFloat = 8
+    }
+
+    @State private var viewModel: ProxySheetViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: ProxySheetViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: .zero) {
+                options
+                preview
+            }
+            .background(.themeGroupedBackground)
+            .navigationTitle(.proxiesTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(.commonDoneButton) { dismiss() }
+                }
+                ToolbarItemGroup(placement: .confirmationAction) {
+                    if let pdf = viewModel.pdf {
+                        Button(.proxiesPrintButton, systemImage: Constants.printSymbol) { print(pdf) }
+                    }
+                    if let fileURL = viewModel.fileURL {
+                        ShareLink(item: fileURL)
+                    }
+                }
+            }
+            .task { await viewModel.load() }
+        }
+    }
+
+    private var options: some View {
+        VStack(alignment: .leading, spacing: Constants.spacing) {
+            Picker(.proxiesCardsLabel, selection: $viewModel.onlyMissing) {
+                Text(.proxiesMissingOption).tag(true)
+                Text(.proxiesWholeDeckOption).tag(false)
+            }
+            .pickerStyle(.segmented)
+            HStack {
+                Text(summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                Spacer()
+                Picker(.proxiesPaperLabel, selection: $viewModel.paper) {
+                    Text(.proxiesA4Option).tag(PaperSize.a4)
+                    Text(.proxiesLetterOption).tag(PaperSize.letter)
+                }
+                .pickerStyle(.menu)
+            }
+            Text(.proxiesFooter)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        if let pdf = viewModel.pdf {
+            PDFPreview(data: pdf)
+        } else if viewModel.state == .loaded {
+            ContentUnavailableView {
+                Label(.proxiesCompleteLabel, systemImage: Constants.completeSymbol)
+            } description: {
+                Text(.proxiesCompleteDescription)
+            }
+        } else {
+            ProgressView(.proxiesLoadingLabel)
+                .frame(maxHeight: .infinity)
+        }
+    }
+
+    /// "12 cards · 2 pages".
+    private var summary: String {
+        [String(localized: .deckCardCountLabel(viewModel.copies.count)), String(localized: .proxiesPageCountLabel(viewModel.pageCount))]
+            .joined(separator: TextSeparator.middleDot)
+    }
+
+    private func print(_ pdf: Data) {
+        let controller = UIPrintInteractionController.shared
+        let info = UIPrintInfo.printInfo()
+        // A document, not a photo: photo paper would scale the cards off their real size.
+        info.outputType = .general
+        info.jobName = String(localized: .proxiesFileName(viewModel.deckName))
+        controller.printInfo = info
+        controller.printingItem = pdf
+        controller.present(animated: true)
+    }
+}
