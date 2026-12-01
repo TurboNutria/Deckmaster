@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV4 {
+extension SchemaV7 {
     /// Casual matches played to try a deck out, often across several of its
     /// versions. Each match keeps its own version, so the record by version
     /// comes from grouping them; nothing else is stored.

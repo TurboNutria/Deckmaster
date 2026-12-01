@@ -14,10 +14,6 @@ struct DeckDetailContentView: View {
         static let editSymbol = "pencil"
         static let settingsSymbol = "gearshape"
         static let moreSymbol = "ellipsis"
-        static let copySymbol = "doc.on.doc"
-        static let shareSymbol = "square.and.arrow.up"
-        static let imageSymbol = "photo"
-        static let proxiesSymbol = "printer"
         static let versionsSymbol = "clock.arrow.circlepath"
         static let statsSymbol = "chart.xyaxis.line"
         static let logMatchSymbol = "plus.circle"
@@ -36,9 +32,6 @@ struct DeckDetailContentView: View {
     @Query private var owned: [OwnedCard]
     /// The archetype's community lists in the deck's format, for staples.
     @Query private var communityLists: [CachedDeckList]
-    /// The deck's archetype, whichever kind it is, for the shared image.
-    @Query private var cachedArchetypes: [CachedArchetype]
-    @Query private var customArchetypes: [CustomArchetype]
     @State private var headerGeometry = HeaderGeometry()
     @State private var sheet: DeckDetailSheet?
     @State private var isConfirmingDelete = false
@@ -54,8 +47,6 @@ struct DeckDetailContentView: View {
         let archetypeID = deck.archetypeID ?? ""
         let formatRaw = deck.formatRaw
         _communityLists = Query(filter: #Predicate<CachedDeckList> { $0.archetypeID == archetypeID && $0.formatRaw == formatRaw })
-        _cachedArchetypes = Query(filter: #Predicate<CachedArchetype> { $0.archetypeID == archetypeID })
-        _customArchetypes = Query(filter: #Predicate<CustomArchetype> { $0.archetypeID == archetypeID })
     }
 
     var body: some View {
@@ -152,16 +143,7 @@ struct DeckDetailContentView: View {
 
     private func moreMenu(exportText: String) -> some View {
         Menu(.deckDetailMoreButton, systemImage: Constants.moreSymbol) {
-            Section {
-                Button(.deckDetailCopyListButton, systemImage: Constants.copySymbol) {
-                    UIPasteboard.general.string = exportText
-                }
-                ShareLink(item: exportText, subject: Text(deck.name)) {
-                    Label(.deckDetailShareListButton, systemImage: Constants.shareSymbol)
-                }
-                Button(.deckImageTitle, systemImage: Constants.imageSymbol) { sheet = .shareImage }
-                Button(.proxiesTitle, systemImage: Constants.proxiesSymbol) { sheet = .proxies }
-            }
+            DeckShareMenuSection(deckName: deck.name, exportText: exportText) { sheet = .share($0) }
             Section {
                 NavigationLink(value: Route.deckStats(deckID: deck.uuid)) {
                     Label(.deckStatsTitle, systemImage: Constants.statsSymbol)
@@ -172,6 +154,7 @@ struct DeckDetailContentView: View {
                 Button(.deckSettingsTitle, systemImage: Constants.settingsSymbol) { sheet = .settings }
             }
             Section {
+                DeckFavoriteButton(isFavorite: deck.isFavorite) { viewModel.setFavorite($0) }
                 if deck.isArchived {
                     Button(.deckDetailUnarchiveButton, systemImage: Constants.unarchiveSymbol) { viewModel.setArchived(false) }
                 } else {
@@ -201,28 +184,8 @@ struct DeckDetailContentView: View {
             ))
         case .logMatch:
             LogMatchView(viewModel: .new(dependencies: dependencies, deckID: deck.uuid))
-        case .shareImage:
-            let hero = card(deck.heroCardID)
-            DeckImageView(viewModel: DeckImageViewModel(
-                content: DeckImageContent(
-                    name: deck.name,
-                    format: deck.format,
-                    archetypeName: customArchetypes.first?.name ?? cachedArchetypes.first?.name,
-                    record: deck.record,
-                    hue: hero?.hue ?? .colorless,
-                    heroImageBaseURL: hero?.imageBaseURL,
-                    sections: data.sections
-                ),
-                dependencies: dependencies
-            ))
-        case .proxies:
-            ProxySheetView(viewModel: ProxySheetViewModel(
-                deckName: deck.name,
-                cards: data.sections.flatMap(\.cells).map {
-                    ProxyCard(cardID: $0.id, name: $0.name, count: $0.count, owned: $0.owned, imageBaseURL: $0.imageBaseURL)
-                },
-                dependencies: dependencies
-            ))
+        case .share(let kind):
+            DeckShareView(deck: deck, kind: kind)
         case .settings:
             DeckSettingsView(viewModel: viewModel.makeSettings(
                 DeckSettings(

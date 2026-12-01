@@ -10,6 +10,7 @@ struct DeckHeroCell: View {
         static let textSpacing: CGFloat = 4
         static let cornerRadius: CGFloat = 16
         static let nameLineLimit = 2
+        static let favoriteSymbol = "star.fill"
     }
 
     let deck: Deck
@@ -44,6 +45,11 @@ struct DeckHeroCell: View {
                 }
             }
             Spacer(minLength: .zero)
+            if deck.isFavorite {
+                Image(systemName: Constants.favoriteSymbol)
+                    .foregroundStyle(.yellow)
+                    .accessibilityLabel(Text(.decksFavoriteLabel))
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, minHeight: Constants.minHeight, alignment: .leading)
@@ -52,6 +58,7 @@ struct DeckHeroCell: View {
         }
         .clipShape(.rect(cornerRadius: Constants.cornerRadius))
         .contentShape(.rect(cornerRadius: Constants.cornerRadius))
+        .contentShape(.contextMenuPreview, .rect(cornerRadius: Constants.cornerRadius))
         .accessibilityElement(children: .combine)
     }
 

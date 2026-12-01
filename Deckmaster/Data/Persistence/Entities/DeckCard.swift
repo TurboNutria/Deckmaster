@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV4 {
+extension SchemaV7 {
     /// Copies of one printing in a deck version.
     ///
     /// Name, section and functional key are copied from the catalog, so the
