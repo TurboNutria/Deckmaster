@@ -8,6 +8,8 @@ nonisolated final class FakeLimitlessClient: LimitlessFetching {
     /// Overrides the recorded tournament list of a format.
     let tournaments = LockedBox<[GameFormat: [LimitlessTournament]]>([:])
     let failsStandings = LockedBox(false)
+    /// Overrides the recorded standings for every tournament.
+    let standings = LockedBox<[LimitlessStanding]?>(nil)
 
     func tournaments(format: GameFormat, limit: Int) async throws -> [LimitlessTournament] {
         requests.update { $0.append("tournaments-\(format.rawValue)") }
@@ -18,6 +20,7 @@ nonisolated final class FakeLimitlessClient: LimitlessFetching {
     func standings(tournamentID: String) async throws -> [LimitlessStanding] {
         requests.update { $0.append("standings-\(tournamentID)") }
         if failsStandings.value { throw NetworkError.httpStatus(503) }
+        if let standings = standings.value { return standings }
         return try Fixture.decode("limitless-standings")
     }
 }

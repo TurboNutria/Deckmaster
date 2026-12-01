@@ -20,7 +20,11 @@ struct ImportReviewViewModelTests {
         try context.save()
         newDeck = NewDeckViewModel(
             createDeck: CreateDeckUseCase(decks: SwiftDataDeckRepository(context: ModelContext(container))),
-            resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: details)
+            resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: details),
+            refreshArchetypes: RefreshArchetypesUseCase(updater: ArchetypeCatalogUpdater(
+                indexer: ArchetypeIndexer(modelContainer: container, client: FakeLimitlessClient()),
+                defaults: .scratch
+            ))
         )
     }
 

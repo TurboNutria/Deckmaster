@@ -11,7 +11,11 @@ struct NewDeckViewModelTests {
         container = try StoreFactory.makeContainer(at: .inMemory)
         viewModel = NewDeckViewModel(
             createDeck: CreateDeckUseCase(decks: SwiftDataDeckRepository(context: ModelContext(container))),
-            resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: FakeCardDetailsLoader())
+            resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: FakeCardDetailsLoader()),
+            refreshArchetypes: RefreshArchetypesUseCase(updater: ArchetypeCatalogUpdater(
+                indexer: ArchetypeIndexer(modelContainer: container, client: FakeLimitlessClient()),
+                defaults: .scratch
+            ))
         )
     }
 

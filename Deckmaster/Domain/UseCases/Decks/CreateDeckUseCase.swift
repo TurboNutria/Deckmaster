@@ -15,7 +15,13 @@ struct CreateDeckUseCase {
     /// Lines that weren't found are left out. A card without details is stored
     /// under the section the list gave; the details replace it when they arrive.
     /// Without a name, the deck is named after its hero card, else `fallbackName`.
-    func execute(name: String?, fallbackName: String, format: GameFormat, lines: [ResolvedDeckLine]) throws -> UUID {
+    func execute(
+        name: String?,
+        fallbackName: String,
+        format: GameFormat,
+        archetypeID: String? = nil,
+        lines: [ResolvedDeckLine]
+    ) throws -> UUID {
         let cards = lines.compactMap { line in
             line.entry.map { entry in
                 DeckEntry(
@@ -32,6 +38,12 @@ struct CreateDeckUseCase {
         }
         let heroCardID = HeroCardSuggestion.pick(from: cards)
         let heroName = cards.first { $0.cardID == heroCardID }?.name
-        return try decks.createDeck(name: name ?? heroName ?? fallbackName, format: format, heroCardID: heroCardID, cards: cards)
+        return try decks.createDeck(
+            name: name ?? heroName ?? fallbackName,
+            format: format,
+            heroCardID: heroCardID,
+            archetypeID: archetypeID,
+            cards: cards
+        )
     }
 }

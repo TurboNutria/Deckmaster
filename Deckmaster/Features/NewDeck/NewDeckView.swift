@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The three ways to start a deck. Community lists arrive in M4.
+/// The three ways to start a deck.
 struct NewDeckView: View {
     private enum Constants {
         static let emptySymbol = "plus.rectangle.on.rectangle"
@@ -40,12 +40,11 @@ struct NewDeckView: View {
                         } label: {
                             Label(.newDeckPasteLink, systemImage: Constants.pasteSymbol)
                         }
-                        LabeledContent {
-                            Text(.commonComingSoonLabel)
+                        NavigationLink {
+                            CommunityListsView(viewModel: viewModel.makeCommunityLists(), onCreated: onCreated)
                         } label: {
                             Label(.newDeckCommunityLink, systemImage: Constants.communitySymbol)
                         }
-                        .foregroundStyle(.secondary)
                     } header: {
                         Text(.newDeckStartFromHeader)
                     } footer: {
