@@ -9,6 +9,8 @@ final class DeckDetailViewModel {
     private(set) var actionError: LocalizedStringResource?
     /// Suggestions being applied, so their buttons wait.
     private(set) var applyingSuggestionIDs: Set<String> = []
+    /// The model's order and sentences for the suggestions it was last given.
+    private(set) var explanations: SuggestionExplanations?
 
     private let loadCardDetails: LoadCardDetailsUseCase
     private let saveDeckList: SaveDeckListUseCase
@@ -16,6 +18,7 @@ final class DeckDetailViewModel {
     private let setDeckArchived: SetDeckArchivedUseCase
     private let deleteDeck: DeleteDeckUseCase
     private let applyDeckFix: ApplyDeckFixUseCase
+    private let explainSuggestions: ExplainSuggestionsUseCase
 
     init(
         deckID: UUID,
@@ -24,7 +27,8 @@ final class DeckDetailViewModel {
         updateDeckSettings: UpdateDeckSettingsUseCase,
         setDeckArchived: SetDeckArchivedUseCase,
         deleteDeck: DeleteDeckUseCase,
-        applyDeckFix: ApplyDeckFixUseCase
+        applyDeckFix: ApplyDeckFixUseCase,
+        explainSuggestions: ExplainSuggestionsUseCase
     ) {
         self.deckID = deckID
         self.loadCardDetails = loadCardDetails
@@ -33,6 +37,7 @@ final class DeckDetailViewModel {
         self.setDeckArchived = setDeckArchived
         self.deleteDeck = deleteDeck
         self.applyDeckFix = applyDeckFix
+        self.explainSuggestions = explainSuggestions
     }
 
     convenience init(deckID: UUID, dependencies: AppDependencies) {
@@ -46,7 +51,8 @@ final class DeckDetailViewModel {
             applyDeckFix: ApplyDeckFixUseCase(
                 resolveDeckList: ResolveDeckListUseCase(resolver: dependencies.resolver, cardDetails: dependencies.cardDetails),
                 saveDeckList: SaveDeckListUseCase(decks: dependencies.decks)
-            )
+            ),
+            explainSuggestions: ExplainSuggestionsUseCase(advisor: dependencies.advisor)
         )
     }
 
@@ -82,6 +88,13 @@ final class DeckDetailViewModel {
         } catch {
             actionError = userMessage(for: error)
         }
+    }
+
+    /// Run whenever the suggestions change. Until the model answers (or if it
+    /// can't), the page shows them in their own order and words.
+    func explain(_ suggestions: [DeckSuggestion], deckName: String) async {
+        explanations = nil
+        explanations = await explainSuggestions.execute(suggestions, deckName: deckName)
     }
 
     func setArchived(_ isArchived: Bool) {

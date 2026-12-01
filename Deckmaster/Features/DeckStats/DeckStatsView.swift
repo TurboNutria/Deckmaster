@@ -15,8 +15,10 @@ struct DeckStatsView: View {
     @Query private var tournaments: [Tournament]
     @Query private var testingSessions: [TestingSession]
     @State private var filter = DeckStatsFilter()
+    @State private var viewModel: DeckStatsViewModel
 
-    init(deckID: UUID) {
+    init(deckID: UUID, viewModel: DeckStatsViewModel) {
+        _viewModel = State(initialValue: viewModel)
         var deck = FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == deckID })
         deck.fetchLimit = 1
         _decks = Query(deck)
@@ -43,6 +45,9 @@ struct DeckStatsView: View {
                     }
                 } footer: {
                     Text(.deckStatsMatchupsFooter)
+                }
+                if let deck {
+                    MatchupAdviceSections(deck: deck, stats: stats, viewModel: viewModel)
                 }
             }
             if !tournaments.isEmpty {

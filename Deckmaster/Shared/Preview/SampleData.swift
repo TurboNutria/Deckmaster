@@ -46,7 +46,8 @@ enum SampleData {
     }
 
     /// A deck on its second version, after a casual match on the first, so
-    /// stats and testing have versions to compare.
+    /// stats and testing have versions to compare. Matches against two
+    /// archetypes give matchup advice something to read.
     private static func seedDeck(_ context: ModelContext) {
         let decks = SwiftDataDeckRepository(context: context)
         let play = SwiftDataPlayRepository(context: context)
@@ -57,6 +58,24 @@ enum SampleData {
         guard let deckID = try? decks.createDeck(name: "Zekrom", format: .standard, cards: list) else { return }
         _ = try? play.logMatch(MatchDraft(date: .now.addingTimeInterval(-86_400), result: .win, deckID: deckID))
         _ = try? decks.saveList(list + [DeckEntry(cardID: "me03-020", name: "Arven", count: 2, category: .trainer)], deckID: deckID)
+
+        let opponents: [(id: String, name: String, results: [MatchResult])] = [
+            ("gardevoir-ex", "Gardevoir", [.loss, .win, .loss, .loss, .loss, .loss]),
+            ("charizard-ex", "Charizard", [.win, .win, .loss, .win, .win]),
+        ]
+        for (offset, opponent) in opponents.enumerated() {
+            for (index, result) in opponent.results.enumerated() {
+                let wentFirst = index.isMultiple(of: 2)
+                _ = try? play.logMatch(MatchDraft(
+                    date: .now.addingTimeInterval(Double(-(offset * 10 + index + 2) * 3_600)),
+                    result: result,
+                    games: [GameRecord(result, wentFirst: wentFirst)],
+                    opponentArchetypeID: opponent.id,
+                    opponentArchetypeName: opponent.name,
+                    deckID: deckID
+                ))
+            }
+        }
     }
 }
 
