@@ -49,6 +49,19 @@ nonisolated struct DeckListDraft: Hashable, Sendable {
         setCount(.zero, of: cardID)
     }
 
+    /// Takes copies of a name out, whatever their printing, from the last
+    /// printing listed back.
+    mutating func cut(_ copies: Int, named name: String) {
+        let key = NameNormalizer.normalize(name)
+        var left = copies
+        for index in entries.indices.reversed() where left > .zero && NameNormalizer.normalize(entries[index].name) == key {
+            let taken = min(left, entries[index].count)
+            left -= taken
+            entries[index] = entries[index].with(count: entries[index].count - taken)
+        }
+        entries.removeAll { $0.count <= .zero }
+    }
+
     /// Another printing or another card takes this one's place and copies.
     /// When it's already in the list, the copies join it there.
     mutating func replace(_ cardID: String, with replacement: DeckEntry) {

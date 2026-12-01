@@ -7,12 +7,15 @@ import Observation
 final class DeckDetailViewModel {
     let deckID: UUID
     private(set) var actionError: LocalizedStringResource?
+    /// Suggestions being applied, so their buttons wait.
+    private(set) var applyingSuggestionIDs: Set<String> = []
 
     private let loadCardDetails: LoadCardDetailsUseCase
     private let saveDeckList: SaveDeckListUseCase
     private let updateDeckSettings: UpdateDeckSettingsUseCase
     private let setDeckArchived: SetDeckArchivedUseCase
     private let deleteDeck: DeleteDeckUseCase
+    private let applyDeckFix: ApplyDeckFixUseCase
 
     init(
         deckID: UUID,
@@ -20,7 +23,8 @@ final class DeckDetailViewModel {
         saveDeckList: SaveDeckListUseCase,
         updateDeckSettings: UpdateDeckSettingsUseCase,
         setDeckArchived: SetDeckArchivedUseCase,
-        deleteDeck: DeleteDeckUseCase
+        deleteDeck: DeleteDeckUseCase,
+        applyDeckFix: ApplyDeckFixUseCase
     ) {
         self.deckID = deckID
         self.loadCardDetails = loadCardDetails
@@ -28,6 +32,7 @@ final class DeckDetailViewModel {
         self.updateDeckSettings = updateDeckSettings
         self.setDeckArchived = setDeckArchived
         self.deleteDeck = deleteDeck
+        self.applyDeckFix = applyDeckFix
     }
 
     convenience init(deckID: UUID, dependencies: AppDependencies) {
@@ -37,7 +42,11 @@ final class DeckDetailViewModel {
             saveDeckList: SaveDeckListUseCase(decks: dependencies.decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: dependencies.decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: dependencies.decks),
-            deleteDeck: DeleteDeckUseCase(decks: dependencies.decks)
+            deleteDeck: DeleteDeckUseCase(decks: dependencies.decks),
+            applyDeckFix: ApplyDeckFixUseCase(
+                resolveDeckList: ResolveDeckListUseCase(resolver: dependencies.resolver, cardDetails: dependencies.cardDetails),
+                saveDeckList: SaveDeckListUseCase(decks: dependencies.decks)
+            )
         )
     }
 
@@ -59,6 +68,20 @@ final class DeckDetailViewModel {
         var draft = DeckListDraft(entries)
         draft.replace(cardID, with: picked.entry)
         save(draft, replacements: [cardID: picked.entry.cardID])
+    }
+
+    /// Adds the suggestion's copies. Once saved, the deck no longer triggers it.
+    func apply(_ suggestion: DeckSuggestion, to entries: [DeckEntry], format: GameFormat) async {
+        guard let fix = suggestion.fix, applyingSuggestionIDs.insert(suggestion.id).inserted else { return }
+        defer { applyingSuggestionIDs.remove(suggestion.id) }
+        do {
+            try await applyDeckFix.execute(fix, to: entries, deckID: deckID, format: format)
+            actionError = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            actionError = userMessage(for: error)
+        }
     }
 
     func setArchived(_ isArchived: Bool) {

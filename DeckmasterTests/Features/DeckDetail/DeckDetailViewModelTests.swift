@@ -11,7 +11,14 @@ struct DeckDetailViewModelTests {
     private let list: [DeckEntry] = [.pokemon("Dreepy", 4, id: "sv06-128"), .trainer("Iono", 4, id: "sv02-185")]
 
     init() throws {
-        context = ModelContext(try StoreFactory.makeContainer(at: .inMemory))
+        let container = try StoreFactory.makeContainer(at: .inMemory)
+        context = ModelContext(container)
+        let set = CatalogSet(setID: "sv06", name: "Twilight Masquerade")
+        set.ptcglCode = "TWM"
+        set.isStandardLegal = true
+        context.insert(set)
+        context.insert(CatalogCard(cardID: "sv06-129", setID: "sv06", localID: "129", name: "Drakloak", sortIndex: 1))
+        try context.save()
         let decks = SwiftDataDeckRepository(context: context)
         deckID = try decks.createDeck(name: "Dragapult", format: .standard, heroCardID: "sv06-128", cards: list)
         viewModel = DeckDetailViewModel(
@@ -20,7 +27,11 @@ struct DeckDetailViewModelTests {
             saveDeckList: SaveDeckListUseCase(decks: decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: decks),
-            deleteDeck: DeleteDeckUseCase(decks: decks)
+            deleteDeck: DeleteDeckUseCase(decks: decks),
+            applyDeckFix: ApplyDeckFixUseCase(
+                resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: details),
+                saveDeckList: SaveDeckListUseCase(decks: decks)
+            )
         )
     }
 
@@ -38,6 +49,26 @@ struct DeckDetailViewModelTests {
         details.error.value = URLError(.notConnectedToInternet)
         await viewModel.loadDetails(for: ["sv06-128"])
         #expect(details.requests.value.count == 1)
+    }
+
+    @Test func applyingASuggestionAddsItsCopies() async throws {
+        let fix = DeckFix(line: DeckListEntry(count: 3, name: "Drakloak", reference: PrintingReference(setCode: "TWM", number: "129"), section: .pokemon))
+
+        await viewModel.apply(.staple(name: "Drakloak", listsPlaying: 9, listCount: 10, typicalCount: 3, deckCount: 0, fix: fix), to: list, format: .standard)
+
+        #expect(try cardIDs() == ["sv06-128", "sv02-185", "sv06-129"])
+        #expect(try deck().currentVersion?.sortedCards.last?.count == 3)
+        #expect(viewModel.actionError == nil)
+        #expect(viewModel.applyingSuggestionIDs.isEmpty)
+    }
+
+    @Test func aSuggestedCardMissingFromTheCatalogShowsAnError() async throws {
+        let fix = DeckFix(line: DeckListEntry(count: 4, name: "Not A Card", reference: nil, section: .pokemon))
+
+        await viewModel.apply(.missingPreEvolution(card: "Drakloak", evolvesFrom: "Not A Card", fix: fix), to: list, format: .standard)
+
+        #expect(try cardIDs() == ["sv06-128", "sv02-185"])
+        #expect(viewModel.actionError?.key == "error.cardNotFound.message")
     }
 
     @Test func removingACardSavesTheList() throws {
