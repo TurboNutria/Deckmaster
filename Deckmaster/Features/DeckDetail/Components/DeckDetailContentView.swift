@@ -80,17 +80,22 @@ struct DeckDetailContentView: View {
                         GlassSection(title: Text(.deckDetailCollectionHeader), titleStyle: theme.secondaryText) {
                             DeckCollectionRow(cardCount: data.cardCount, missingCount: data.missingCount)
                         }
+                        let suggestions = DeckSuggestionsViewData(
+                            entries: data.entries,
+                            catalog: catalog,
+                            communityLists: communityLists,
+                            hasLimitlessArchetype: deck.archetypeID.map { !$0.hasPrefix(CustomArchetype.idPrefix) } ?? false
+                        )
                         DeckSuggestionsSection(
-                            data: DeckSuggestionsViewData(
-                                entries: data.entries,
-                                catalog: catalog,
-                                communityLists: communityLists,
-                                hasLimitlessArchetype: deck.archetypeID.map { !$0.hasPrefix(CustomArchetype.idPrefix) } ?? false
-                            ),
+                            data: suggestions,
+                            explanations: viewModel.explanations,
                             titleStyle: theme.secondaryText,
                             applyingIDs: viewModel.applyingSuggestionIDs
                         ) { suggestion in
                             Task { await viewModel.apply(suggestion, to: listEntries, format: deck.format) }
+                        }
+                        .task(id: suggestions.suggestions) {
+                            await viewModel.explain(suggestions.suggestions, deckName: deck.name)
                         }
                         ForEach(data.sections) { section in
                             DeckCardGridSection(section: section, titleStyle: theme.secondaryText) { action, cell in

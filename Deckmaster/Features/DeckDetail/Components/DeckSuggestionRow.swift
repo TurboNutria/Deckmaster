@@ -8,6 +8,8 @@ struct DeckSuggestionRow: View {
     }
 
     let suggestion: DeckSuggestion
+    /// The model's sentence; the facts stay below it, so its numbers can be checked.
+    let explanation: String?
     let isApplying: Bool
     let onApply: () -> Void
 
@@ -20,8 +22,13 @@ struct DeckSuggestionRow: View {
         layout {
             VStack(alignment: .leading) {
                 Text(suggestion.title)
+                if let explanation {
+                    Text(explanation)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(suggestion.detail)
-                    .font(.subheadline)
+                    .font(explanation == nil ? .subheadline : .footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
