@@ -72,6 +72,11 @@ final class SwiftDataDeckRepository: DeckRepository {
         try context.save()
     }
 
+    func setFavorite(_ isFavorite: Bool, deckID: UUID) throws {
+        try deck(deckID).isFavorite = isFavorite
+        try context.save()
+    }
+
     func deleteDeck(deckID: UUID) throws {
         context.delete(try deck(deckID))
         try context.save()

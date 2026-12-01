@@ -16,6 +16,7 @@ final class DeckDetailViewModel {
     private let saveDeckList: SaveDeckListUseCase
     private let updateDeckSettings: UpdateDeckSettingsUseCase
     private let setDeckArchived: SetDeckArchivedUseCase
+    private let setDeckFavorite: SetDeckFavoriteUseCase
     private let deleteDeck: DeleteDeckUseCase
     private let applyDeckFix: ApplyDeckFixUseCase
     private let explainSuggestions: ExplainSuggestionsUseCase
@@ -26,6 +27,7 @@ final class DeckDetailViewModel {
         saveDeckList: SaveDeckListUseCase,
         updateDeckSettings: UpdateDeckSettingsUseCase,
         setDeckArchived: SetDeckArchivedUseCase,
+        setDeckFavorite: SetDeckFavoriteUseCase,
         deleteDeck: DeleteDeckUseCase,
         applyDeckFix: ApplyDeckFixUseCase,
         explainSuggestions: ExplainSuggestionsUseCase
@@ -35,6 +37,7 @@ final class DeckDetailViewModel {
         self.saveDeckList = saveDeckList
         self.updateDeckSettings = updateDeckSettings
         self.setDeckArchived = setDeckArchived
+        self.setDeckFavorite = setDeckFavorite
         self.deleteDeck = deleteDeck
         self.applyDeckFix = applyDeckFix
         self.explainSuggestions = explainSuggestions
@@ -47,6 +50,7 @@ final class DeckDetailViewModel {
             saveDeckList: SaveDeckListUseCase(decks: dependencies.decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: dependencies.decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: dependencies.decks),
+            setDeckFavorite: SetDeckFavoriteUseCase(decks: dependencies.decks),
             deleteDeck: DeleteDeckUseCase(decks: dependencies.decks),
             applyDeckFix: ApplyDeckFixUseCase(
                 resolveDeckList: ResolveDeckListUseCase(resolver: dependencies.resolver, cardDetails: dependencies.cardDetails),
@@ -99,6 +103,10 @@ final class DeckDetailViewModel {
 
     func setArchived(_ isArchived: Bool) {
         perform { try setDeckArchived.execute(isArchived, deckID: deckID) }
+    }
+
+    func setFavorite(_ isFavorite: Bool) {
+        perform { try setDeckFavorite.execute(isFavorite, deckID: deckID) }
     }
 
     /// False when deleting failed; the error is shown on the page.

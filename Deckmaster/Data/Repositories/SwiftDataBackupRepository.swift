@@ -72,6 +72,7 @@ final class SwiftDataBackupRepository: BackupRepository {
             uuid: deck.uuid, name: deck.name, format: deck.formatRaw, archetypeID: deck.archetypeID,
             heroCardID: deck.heroCardID, backgroundCardID: deck.backgroundCardID, createdAt: deck.createdAt,
             updatedAt: deck.updatedAt, lastPlayedAt: deck.lastPlayedAt, isArchived: deck.isArchived,
+            isFavorite: deck.isFavorite,
             versions: (deck.versions ?? []).sorted { $0.number < $1.number }.map { version in
                 BackupDeckVersion(number: version.number, createdAt: version.createdAt, cards: version.sortedCards.map {
                     BackupDeckCard(
@@ -253,6 +254,7 @@ final class SwiftDataBackupRepository: BackupRepository {
         new.updatedAt = deck.updatedAt
         new.lastPlayedAt = deck.lastPlayedAt
         new.isArchived = deck.isArchived
+        new.isFavorite = deck.isFavorite ?? false
         context.insert(new)
         var versions: [Int: DeckVersion] = [:]
         for version in deck.versions {

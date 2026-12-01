@@ -96,6 +96,26 @@ struct MigrationTests {
         #expect(try context.fetchCount(FetchDescriptor<CachedDeckList>()) == 1)
     }
 
+    @Test func aVersionSixStoreKeepsItsDecksAndGainsFavorites() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        try writeVersionSixStores()
+
+        let context = ModelContext(try StoreFactory.makeContainer(at: .directory(folder)))
+        let deck = try #require(try context.fetch(FetchDescriptor<Deck>()).first)
+        #expect(deck.name == "Zekrom")
+        #expect(deck.isArchived)
+        #expect(!deck.isFavorite)
+        #expect(deck.currentVersion?.sortedCards.map(\.cardID) == ["sv06-128"])
+        #expect(deck.record == WinLossRecord(wins: 1))
+        #expect(try context.fetch(FetchDescriptor<Binder>()).map(\.name) == ["Favourites"])
+
+        deck.isFavorite = true
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<Deck>(predicate: #Predicate { $0.isFavorite })) == 1)
+    }
+
     /// The container M1 shipped with, closed before returning.
     private func writeVersionOneStores() throws {
         let context = ModelContext(try container(for: SchemaV1.self, catalog: SchemaV1.catalogModels, userData: SchemaV1.userDataModels))
@@ -170,6 +190,25 @@ struct MigrationTests {
         context.insert(match)
         match.version = version
         match.testingSession = session
+        try context.save()
+    }
+
+    /// The container binders shipped with: an archived deck with a casual win, and a binder.
+    private func writeVersionSixStores() throws {
+        let context = ModelContext(try container(for: SchemaV6.self, catalog: SchemaV6.catalogModels, userData: SchemaV6.userDataModels))
+        let deck = SchemaV4.Deck(name: "Zekrom", format: .standard)
+        deck.isArchived = true
+        context.insert(deck)
+        let version = SchemaV4.DeckVersion(number: 1)
+        context.insert(version)
+        version.deck = deck
+        let card = SchemaV4.DeckCard(cardID: "sv06-128", name: "Zekrom", count: 4, position: 0)
+        context.insert(card)
+        card.version = version
+        let match = SchemaV4.Match(date: .now, result: .win)
+        context.insert(match)
+        match.version = version
+        context.insert(SchemaV6.Binder(name: "Favourites", sortOrder: 0))
         try context.save()
     }
 

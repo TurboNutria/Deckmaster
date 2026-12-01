@@ -28,6 +28,7 @@ struct DeckDetailViewModelTests {
             saveDeckList: SaveDeckListUseCase(decks: decks),
             updateDeckSettings: UpdateDeckSettingsUseCase(decks: decks),
             setDeckArchived: SetDeckArchivedUseCase(decks: decks),
+            setDeckFavorite: SetDeckFavoriteUseCase(decks: decks),
             deleteDeck: DeleteDeckUseCase(decks: decks),
             applyDeckFix: ApplyDeckFixUseCase(
                 resolveDeckList: ResolveDeckListUseCase(resolver: CardResolver(modelContainer: container), cardDetails: details),

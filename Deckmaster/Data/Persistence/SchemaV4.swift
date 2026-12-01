@@ -3,6 +3,7 @@ import SwiftData
 /// Testing sessions. Matches gain their session, so `Match` and everything
 /// linked to it (`Tournament`, `Deck`, `DeckVersion`, `DeckCard`) move here,
 /// and SchemaV3 keeps frozen copies; the stage from V3 is lightweight.
+/// Since V7 its deck and play models are frozen copies too.
 nonisolated enum SchemaV4: VersionedSchema {
     static let versionIdentifier = Schema.Version(4, 0, 0)
 

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// "All decks", then every deck that isn't archived, most recently played first.
+/// "All decks", then the favorite decks that aren't archived, most recently played first.
 struct DecksSidebarSection: View {
     private enum Constants {
         static let expandedKey = "sidebar.decks.expanded"
@@ -9,7 +9,7 @@ struct DecksSidebarSection: View {
     }
 
     @Query(
-        filter: #Predicate<Deck> { !$0.isArchived },
+        filter: #Predicate<Deck> { $0.isFavorite && !$0.isArchived },
         sort: [SortDescriptor(\Deck.lastPlayedAt, order: .reverse), SortDescriptor(\Deck.updatedAt, order: .reverse)]
     )
     private var decks: [Deck]

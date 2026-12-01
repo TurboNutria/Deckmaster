@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV4 {
+extension SchemaV7 {
     /// A deck the trainer builds and plays. Its lists live in versions.
     @Model nonisolated final class Deck {
         #Index<Deck>([\.uuid], [\.isArchived], [\.lastPlayedAt])
@@ -21,6 +21,8 @@ extension SchemaV4 {
         var lastPlayedAt: Date?
         /// Hidden from the sidebar and the deck list; stats are kept.
         var isArchived: Bool = false
+        /// Shown in the sidebar under Decks.
+        var isFavorite: Bool = false
 
         @Relationship(deleteRule: .cascade, inverse: \DeckVersion.deck)
         var versions: [DeckVersion]? = []

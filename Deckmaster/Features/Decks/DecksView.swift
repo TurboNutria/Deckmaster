@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// "All decks": archetype chips over a grid of hero cells, newest played first.
+/// Long-press a deck to favorite it or share it.
 struct DecksView: View {
     private enum Constants {
         static let spacing: CGFloat = 16
@@ -19,6 +20,7 @@ struct DecksView: View {
     @Environment(\.dependencies) private var dependencies
     @State private var filter = DecksFilter.all
     @State private var isShowingNewDeck = false
+    @State private var sharing: DeckShareRequest?
 
     var body: some View {
         let shown = decks.filter(filter.includes)
@@ -33,6 +35,9 @@ struct DecksView: View {
                             DeckHeroCell(deck: deck)
                         }
                         .buttonStyle(.plain)
+                        .contextMenu {
+                            DeckContextMenu(deck: deck) { sharing = DeckShareRequest(deck: deck, kind: $0) }
+                        }
                     }
                 }
             }
@@ -65,6 +70,9 @@ struct DecksView: View {
                 isShowingNewDeck = false
                 navigation.path.append(.deck(id: id))
             }
+        }
+        .sheet(item: $sharing) { request in
+            DeckShareView(deck: request.deck, kind: request.kind)
         }
         .onChange(of: filterOptions.map(\.filter)) { _, options in
             // The last deck of an archetype was archived, or the last archived one restored.

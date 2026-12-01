@@ -84,6 +84,15 @@ struct SwiftDataDeckRepositoryTests {
         #expect(try fetchDeck(id).isArchived)
     }
 
+    @Test func favoritingADeckCanBeUndone() throws {
+        let id = try repository.createDeck(name: "Main", format: .standard, cards: list)
+        #expect(try !fetchDeck(id).isFavorite)
+        try repository.setFavorite(true, deckID: id)
+        #expect(try fetchDeck(id).isFavorite)
+        try repository.setFavorite(false, deckID: id)
+        #expect(try !fetchDeck(id).isFavorite)
+    }
+
     @Test func deletingADeckDeletesItsVersionsAndCards() throws {
         let id = try repository.createDeck(name: "Gone", format: .standard, cards: list)
         try repository.deleteDeck(deckID: id)

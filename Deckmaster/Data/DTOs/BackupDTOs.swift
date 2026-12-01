@@ -76,6 +76,8 @@ nonisolated struct BackupDeck: Codable, Sendable, Equatable {
     var updatedAt: Date
     var lastPlayedAt: Date?
     var isArchived: Bool
+    /// Added after format 1 shipped: nil in older files.
+    var isFavorite: Bool?
     var versions: [BackupDeckVersion]
 }
 

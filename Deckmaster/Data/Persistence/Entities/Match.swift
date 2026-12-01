@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV4 {
+extension SchemaV7 {
     /// One match: casual, a tournament round or part of a testing session.
     /// Matches are their own records, never counters on the deck, so the
     /// watch can add them without conflicts.

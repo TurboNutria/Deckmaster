@@ -28,6 +28,7 @@ struct SwiftDataBackupRepositoryTests {
         let deck = try #require(try context.fetch(FetchDescriptor<Deck>()).first)
         #expect(deck.uuid == deckID)
         #expect(deck.archetypeID == "custom-zekrom")
+        #expect(deck.isFavorite)
         #expect((deck.versions ?? []).map(\.number).sorted() == [1, 2])
         #expect(deck.currentVersion?.sortedCards.map(\.cardID) == ["sv06-128", "sv02-185"])
         #expect(deck.record == WinLossRecord(wins: 1, losses: 1), "Matches link back to their versions")
@@ -45,18 +46,26 @@ struct SwiftDataBackupRepositoryTests {
         #expect(binder.coverCardIDs == ["sv06-128"])
     }
 
-    @Test func aFileFromBeforeBindersStillImports() throws {
+    @Test func aFileFromBeforeBindersAndFavoritesStillImports() throws {
         let source = try Store()
         try source.fill(day: day)
         var json = try #require(
             try JSONSerialization.jsonObject(with: BackupCodec.encode(try source.backups.export(at: day))) as? [String: Any]
         )
         json["binders"] = nil
+        json["decks"] = (json["decks"] as? [[String: Any]])?.map { deck in
+            var deck = deck
+            deck["isFavorite"] = nil
+            return deck
+        }
 
         let file = try BackupCodec.decode(try JSONSerialization.data(withJSONObject: json))
 
         #expect(file.binders == nil)
-        #expect(try Store().backups.importBackup(file).decks == 1)
+        #expect(file.decks.map(\.isFavorite) == [nil])
+        let target = try Store()
+        #expect(try target.backups.importBackup(file).decks == 1)
+        #expect(try target.context.fetch(FetchDescriptor<Deck>()).map(\.isFavorite) == [false])
     }
 
     @Test func importAddsAndNeverReplaces() throws {
@@ -137,6 +146,7 @@ struct SwiftDataBackupRepositoryTests {
             var settings = DeckSettings(name: "Dragapult", format: .standard)
             settings.archetypeID = "custom-zekrom"
             try decks.updateSettings(settings, deckID: deckID)
+            try decks.setFavorite(true, deckID: deckID)
             try play.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
             try decks.saveList([.pokemon("Dreepy", 4, id: "sv06-128"), .trainer("Iono", 4, id: "sv02-185")], deckID: deckID)
             let cup = try play.createTournament(TournamentDraft(name: "Cup", date: day, category: .leagueCup, deckID: deckID))

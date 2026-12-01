@@ -13,6 +13,7 @@ protocol DeckRepository {
     func saveList(_ cards: [DeckEntry], deckID: UUID, replacements: [String: String]) throws -> VersionSaveAction
     func updateSettings(_ settings: DeckSettings, deckID: UUID) throws
     func setArchived(_ isArchived: Bool, deckID: UUID) throws
+    func setFavorite(_ isFavorite: Bool, deckID: UUID) throws
     /// Deletes the deck and its versions. Matches and tournaments keep the deck's name (M3).
     func deleteDeck(deckID: UUID) throws
     /// Returns the new archetype's id.
