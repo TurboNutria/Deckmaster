@@ -1,6 +1,15 @@
 import Foundation
 
 extension CatalogCard {
+    /// TCGdex's verdict, overruled by the ban list.
+    nonisolated var isExpandedLegalAfterBans: Bool? {
+        isBanned(in: .expanded) ? false : isExpandedLegal
+    }
+
+    nonisolated func isBanned(in format: GameFormat) -> Bool {
+        BanList.isBanned(name: name, category: category, setID: setID, number: localID, in: format)
+    }
+
     nonisolated var traits: CardTraits {
         CardTraits.of(cardID: cardID, name: name, category: category, rarity: rarity, stage: stage, energyType: energyType)
     }
@@ -26,7 +35,7 @@ extension CatalogCard {
             functionalKey: functionalKey.map(FunctionalKey.init(rawValue:)) ?? fallbackKey,
             traits: traits,
             standardLegality: legality(isStandardLegal),
-            expandedLegality: legality(isExpandedLegal)
+            expandedLegality: legality(isExpandedLegalAfterBans)
         )
     }
 }

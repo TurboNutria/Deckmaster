@@ -27,13 +27,16 @@ struct CardPlayabilityRows: View {
             }
         } else {
             LabeledContent(.cardDetailStandardLabel) { Text(standardText) }
-            LabeledContent(.cardDetailExpandedLabel) { Text(card.isExpandedLegal == true ? .cardDetailLegalValue : .cardDetailNotLegalValue) }
+            LabeledContent(.cardDetailExpandedLabel) { Text(expandedText) }
             if let mark = card.regulationMark {
                 LabeledContent(.cardDetailRegulationMarkLabel) { Text(verbatim: mark) }
             }
         }
-        // Decks arrive in M2; until then no card can be in one.
-        LabeledContent(.cardDetailInDecksLabel) { Text(.cardDetailNoDecksValue) }
+    }
+
+    private var expandedText: LocalizedStringResource {
+        if card.isBanned(in: .expanded) { return .cardDetailBannedValue }
+        return card.isExpandedLegal == true ? .cardDetailLegalValue : .cardDetailNotLegalValue
     }
 
     private var standardText: LocalizedStringResource {
