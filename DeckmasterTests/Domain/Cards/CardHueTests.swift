@@ -24,4 +24,15 @@ struct CardHueTests {
         #expect(CardHue.resolve(category: .pokemon, types: ["Shadow"], trainerType: nil) == .colorless)
         #expect(CardHue.resolve(category: nil, types: [], trainerType: nil) == .colorless)
     }
+
+    @Test func aGroupTakesItsMostCommonHue() {
+        #expect(CardHue.dominant(among: [.fire, .water, .water]) == .water)
+        #expect(CardHue.dominant(among: [.fire, .water]) == .fire, "Ties go to the first card")
+    }
+
+    @Test func colorlessOnlyCountsWhenNothingElseDoes() {
+        #expect(CardHue.dominant(among: [.colorless, .colorless, .grass]) == .grass)
+        #expect(CardHue.dominant(among: [.colorless]) == .colorless)
+        #expect(CardHue.dominant(among: []) == nil)
+    }
 }

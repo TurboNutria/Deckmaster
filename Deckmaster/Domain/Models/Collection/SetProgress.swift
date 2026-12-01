@@ -48,13 +48,4 @@ nonisolated struct SetProgress: Hashable, Sendable {
         }
         return result
     }
-
-    /// Incomplete sets, most recently added to first.
-    static func inProgress(owned: [Entry], officialCounts: [String: Int], limit: Int) -> [SetProgress] {
-        compute(owned: owned, officialCounts: officialCounts).values
-            .filter { !$0.isComplete }
-            .sorted { ($0.lastAdded, $1.setID) > ($1.lastAdded, $0.setID) }
-            .prefix(limit)
-            .map { $0 }
-    }
 }

@@ -1,0 +1,32 @@
+import SwiftUI
+
+/// A binder on the collection page: its cover, name and card count.
+struct BinderTileView: View {
+    private enum Constants {
+        static let spacing: CGFloat = 6
+        static let nameLineLimit = 2
+    }
+
+    let binder: Binder
+    let width: CGFloat
+
+    var body: some View {
+        if binder.isAlive {
+            content
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Constants.spacing) {
+            BinderCoverView(cardIDs: binder.displayedCoverCardIDs)
+            Text(binder.name)
+                .font(.footnote.weight(.semibold))
+                .lineLimit(Constants.nameLineLimit)
+            Text(.bindersCardCountLabel(binder.uniqueCardIDs.count))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(width: width)
+        .accessibilityElement(children: .combine)
+    }
+}

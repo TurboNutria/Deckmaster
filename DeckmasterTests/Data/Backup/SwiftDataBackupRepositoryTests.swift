@@ -16,7 +16,7 @@ struct SwiftDataBackupRepositoryTests {
 
         #expect(summary == BackupImportSummary(
             addsProfile: true, decks: 1, matches: 3, tournaments: 1, testingSessions: 1,
-            customArchetypes: 1, ownedCardsAdded: 2, ownedCardsRaised: 0
+            customArchetypes: 1, binders: 1, ownedCardsAdded: 2, ownedCardsRaised: 0
         ))
         let context = target.context
         let profile = try #require(try context.fetch(FetchDescriptor<TrainerProfile>()).first)
@@ -38,6 +38,25 @@ struct SwiftDataBackupRepositoryTests {
         #expect(tournament.record == WinLossRecord(losses: 1))
         let session = try #require(try context.fetch(FetchDescriptor<TestingSession>()).first)
         #expect(session.record == WinLossRecord(ties: 1))
+
+        let binder = try #require(try context.fetch(FetchDescriptor<Binder>()).first)
+        #expect(binder.name == "Favourites")
+        #expect(binder.uniqueCardIDs == ["sv02-185", "sv06-128"])
+        #expect(binder.coverCardIDs == ["sv06-128"])
+    }
+
+    @Test func aFileFromBeforeBindersStillImports() throws {
+        let source = try Store()
+        try source.fill(day: day)
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: BackupCodec.encode(try source.backups.export(at: day))) as? [String: Any]
+        )
+        json["binders"] = nil
+
+        let file = try BackupCodec.decode(try JSONSerialization.data(withJSONObject: json))
+
+        #expect(file.binders == nil)
+        #expect(try Store().backups.importBackup(file).decks == 1)
     }
 
     @Test func importAddsAndNeverReplaces() throws {
@@ -99,7 +118,7 @@ struct SwiftDataBackupRepositoryTests {
         }
 
         /// A profile, a collection, a custom archetype, a deck on v2, a casual
-        /// win on v1, a tournament round lost on v2 and a testing tie.
+        /// win on v1, a tournament round lost on v2, a testing tie and a binder.
         @discardableResult
         func fill(day: Date) throws -> UUID {
             let profile = TrainerProfile(name: "Aura")
@@ -124,6 +143,13 @@ struct SwiftDataBackupRepositoryTests {
             try play.logMatch(MatchDraft(date: day, result: .loss, tournamentID: cup, round: 1))
             let session = try play.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
             try play.logMatch(MatchDraft(date: day, result: .tie, testingSessionID: session))
+            let binders = SwiftDataBinderRepository(context: context)
+            let binderID = try binders.createBinder(name: "Favourites")
+            try binders.add([
+                CollectibleCard(cardID: "sv02-185", setID: "sv02", name: "Iono"),
+                CollectibleCard(cardID: "sv06-128", setID: "sv06", name: "Dreepy"),
+            ], toBinder: binderID)
+            try binders.setCover(["sv06-128"], binderID: binderID)
             return deckID
         }
     }

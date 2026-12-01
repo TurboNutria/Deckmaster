@@ -12,11 +12,14 @@ struct CardDetailViewModelTests {
     init() throws {
         context = ModelContext(try StoreFactory.makeContainer(at: .inMemory))
         let collection = SwiftDataCollectionRepository(context: context)
+        let binders = SwiftDataBinderRepository(context: context)
         viewModel = CardDetailViewModel(
             cardID: "sv02-185",
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: loader),
             setCardQuantity: SetCardQuantityUseCase(collection: collection),
-            setCardFeatured: SetCardFeaturedUseCase(collection: collection)
+            setCardFeatured: SetCardFeaturedUseCase(collection: collection),
+            createBinder: CreateBinderUseCase(binders: binders),
+            addCardsToBinder: AddCardsToBinderUseCase(binders: binders)
         )
     }
 

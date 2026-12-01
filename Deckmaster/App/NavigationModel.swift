@@ -13,6 +13,16 @@ final class NavigationModel {
 
     var path: [Route] = []
 
+    /// A sidebar tap. Tapping the item already shown goes back to its first
+    /// page, as tapping the current tab does.
+    func select(_ item: SidebarItem?) {
+        if item == selection {
+            path = []
+        } else {
+            selection = item
+        }
+    }
+
     func show(_ item: SidebarItem, then routes: [Route] = []) {
         selection = item
         path = routes

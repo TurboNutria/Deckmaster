@@ -20,7 +20,7 @@ struct RootSplitView: View {
     var body: some View {
         @Bindable var navigation = navigation
         NavigationSplitView {
-            SidebarView(selection: $navigation.selection)
+            SidebarView(selection: Binding { navigation.selection } set: { navigation.select($0) })
         } detail: {
             NavigationStack(path: $navigation.path) {
                 SidebarDestinationView(item: navigation.selection)

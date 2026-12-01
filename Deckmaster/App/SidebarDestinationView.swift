@@ -14,8 +14,8 @@ struct SidebarDestinationView: View {
             switch item {
             case .allSets:
                 CollectionView()
-            case .set(let id):
-                SetDetailView(setID: id)
+            case .binder(let id):
+                BinderDetailView(viewModel: BinderDetailViewModel(binderID: id, dependencies: dependencies))
             case .allDecks:
                 DecksView()
             case .deck(let id):
@@ -28,6 +28,10 @@ struct SidebarDestinationView: View {
                 ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
             }
         }
+        // A detail page keeps its view model in @State, so moving from one
+        // binder, deck or tournament to another must build a new page;
+        // otherwise its actions keep going to the first one.
+        .id(item)
         .containerBackground(.themeBackground, for: .navigation)
     }
 }

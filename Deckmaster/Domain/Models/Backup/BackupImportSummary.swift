@@ -7,6 +7,7 @@ nonisolated struct BackupImportSummary: Hashable, Sendable {
     var tournaments = 0
     var testingSessions = 0
     var customArchetypes = 0
+    var binders = 0
     /// Cards the collection didn't have.
     var ownedCardsAdded = 0
     /// Cards the backup has more copies of.
@@ -14,6 +15,6 @@ nonisolated struct BackupImportSummary: Hashable, Sendable {
 
     var isEmpty: Bool {
         !addsProfile && decks == 0 && matches == 0 && tournaments == 0 && testingSessions == 0
-            && customArchetypes == 0 && ownedCardsAdded == 0 && ownedCardsRaised == 0
+            && customArchetypes == 0 && binders == 0 && ownedCardsAdded == 0 && ownedCardsRaised == 0
     }
 }
