@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// The New deck sheet: a name and format, then an empty deck or a pasted list.
+/// The New deck sheet: a name and format, then an empty deck, a pasted list
+/// or a community one.
 @Observable
 final class NewDeckViewModel {
     var name = ""
@@ -11,16 +12,19 @@ final class NewDeckViewModel {
 
     private let createDeck: CreateDeckUseCase
     private let resolveDeckList: ResolveDeckListUseCase
+    private let refreshArchetypes: RefreshArchetypesUseCase
 
-    init(createDeck: CreateDeckUseCase, resolveDeckList: ResolveDeckListUseCase) {
+    init(createDeck: CreateDeckUseCase, resolveDeckList: ResolveDeckListUseCase, refreshArchetypes: RefreshArchetypesUseCase) {
         self.createDeck = createDeck
         self.resolveDeckList = resolveDeckList
+        self.refreshArchetypes = refreshArchetypes
     }
 
     convenience init(dependencies: AppDependencies) {
         self.init(
             createDeck: CreateDeckUseCase(decks: dependencies.decks),
-            resolveDeckList: ResolveDeckListUseCase(resolver: dependencies.resolver, cardDetails: dependencies.cardDetails)
+            resolveDeckList: ResolveDeckListUseCase(resolver: dependencies.resolver, cardDetails: dependencies.cardDetails),
+            refreshArchetypes: RefreshArchetypesUseCase(updater: dependencies.archetypeUpdater)
         )
     }
 
@@ -48,6 +52,16 @@ final class NewDeckViewModel {
             decoded: decodedList,
             name: trimmedName,
             format: format,
+            createDeck: createDeck,
+            resolveDeckList: resolveDeckList
+        )
+    }
+
+    func makeCommunityLists() -> CommunityListsViewModel {
+        CommunityListsViewModel(
+            format: format,
+            deckName: trimmedName,
+            refreshArchetypes: refreshArchetypes,
             createDeck: createDeck,
             resolveDeckList: resolveDeckList
         )

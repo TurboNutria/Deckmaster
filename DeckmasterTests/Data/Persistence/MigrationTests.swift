@@ -79,6 +79,23 @@ struct MigrationTests {
         #expect(deck.record == WinLossRecord(wins: 1, losses: 1), "Testing stays out of the deck's record")
     }
 
+    @Test func aVersionFourStoreKeepsItsSessionsAndGainsCommunityLists() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        try writeVersionFourStores()
+
+        let context = ModelContext(try StoreFactory.makeContainer(at: .directory(folder)))
+        let session = try #require(try context.fetch(FetchDescriptor<TestingSession>()).first)
+        #expect(session.name == "Testing")
+        #expect(session.record == WinLossRecord(wins: 1))
+        #expect(try context.fetch(FetchDescriptor<CachedArchetype>()).map(\.name) == ["Dragapult"])
+
+        context.insert(CachedDeckList(draft: .sample(), updatedAt: .now))
+        try context.save()
+        #expect(try context.fetchCount(FetchDescriptor<CachedDeckList>()) == 1)
+    }
+
     /// The container M1 shipped with, closed before returning.
     private func writeVersionOneStores() throws {
         let context = ModelContext(try container(for: SchemaV1.self, catalog: SchemaV1.catalogModels, userData: SchemaV1.userDataModels))
@@ -135,6 +152,24 @@ struct MigrationTests {
         round.version = version
         round.tournament = tournament
         round.round = 1
+        try context.save()
+    }
+
+    /// The container testing sessions shipped with: a session with one win.
+    private func writeVersionFourStores() throws {
+        let context = ModelContext(try container(for: SchemaV4.self, catalog: SchemaV4.catalogModels, userData: SchemaV4.userDataModels))
+        context.insert(CachedArchetype(archetypeID: "dragapult-ex", name: "Dragapult"))
+        let deck = SchemaV4.Deck(name: "Zekrom", format: .standard)
+        context.insert(deck)
+        let version = SchemaV4.DeckVersion(number: 1)
+        context.insert(version)
+        version.deck = deck
+        let session = SchemaV4.TestingSession(name: "Testing", date: .now)
+        context.insert(session)
+        let match = SchemaV4.Match(date: .now, result: .win)
+        context.insert(match)
+        match.version = version
+        match.testingSession = session
         try context.save()
     }
 

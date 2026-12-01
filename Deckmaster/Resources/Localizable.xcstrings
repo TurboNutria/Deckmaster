@@ -1195,6 +1195,241 @@
         }
       }
     },
+    "communityLists.bestPlacing.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mejor %@"
+          }
+        }
+      }
+    },
+    "communityLists.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of the recent %@ tournaments read had finished with lists. Pull down to try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de los torneos recientes de %@ que se leyeron había terminado con listas. Desliza hacia abajo para reintentar."
+          }
+        }
+      }
+    },
+    "communityLists.empty.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lists yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay listas"
+          }
+        }
+      }
+    },
+    "communityLists.failed.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read Limitless"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer Limitless"
+          }
+        }
+      }
+    },
+    "communityLists.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top 16 lists from recent Limitless tournaments. Updated %@; refreshes once a week."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas del top 16 de torneos recientes de Limitless. Actualizadas %@; se actualizan una vez por semana."
+          }
+        }
+      }
+    },
+    "communityLists.listCount.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld list"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lists"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lista"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld listas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "communityLists.loading.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading recent tournaments…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo torneos recientes…"
+          }
+        }
+      }
+    },
+    "communityLists.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community lists"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listas de la comunidad"
+          }
+        }
+      }
+    },
+    "communityPreview.notFound.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line isn’t in the catalog; the review lets you pick the card."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines aren’t in the catalog; the review lets you pick the cards."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld línea no está en el catálogo; en la revisión puedes elegir la carta."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld líneas no están en el catálogo; en la revisión puedes elegir las cartas."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "communityPreview.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        }
+      }
+    },
+    "communityPreview.use.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar lista"
+          }
+        }
+      }
+    },
     "deck.cardCount.label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2722,13 +2957,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start one from scratch or paste a list from Pokémon TCG Live."
+            "value" : "Start one from scratch, paste a list from Pokémon TCG Live or copy a top list from the community."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empieza uno desde cero o pega una lista de Pokémon TCG Live."
+            "value" : "Empieza uno desde cero, pega una lista de Pokémon TCG Live o copia una lista top de la comunidad."
           }
         }
       }

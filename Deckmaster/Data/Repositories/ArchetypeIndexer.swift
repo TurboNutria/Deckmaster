@@ -8,6 +8,9 @@ import SwiftData
 /// It reads the standings of the busiest recent tournaments in each format
 /// and counts players per archetype. An archetype that stops showing up keeps
 /// its row with a count of zero, so old matches still find their name.
+///
+/// The same standings carry every player's list, so the best placed ones are
+/// kept as community lists without any extra request.
 actor ArchetypeIndexer: ModelActor {
     nonisolated enum Constants {
         static let tournamentsListed = 50
@@ -39,18 +42,22 @@ actor ArchetypeIndexer: ModelActor {
     func indexArchetypes() async throws {
         let client = client
         var seen: [GameFormat: [String: Sighting]] = [:]
+        var drafts: [CommunityDeckListDraft] = []
         for format in GameFormat.allCases {
             let listed = try await client.tournaments(format: format, limit: Constants.tournamentsListed)
             let busiest = listed
                 .sorted { ($0.players ?? 0) > ($1.players ?? 0) }
                 .prefix(Constants.standingsRead[format] ?? 0)
-                .map(\.id)
             var sightings: [String: Sighting] = [:]
-            try await forEachConcurrently(busiest, limit: Constants.maxConcurrentRequests) { id in
-                try await client.standings(tournamentID: id)
-            } handle: { standings in
-                for case let deck? in standings.map(\.deck) where deck.id != Constants.unplacedDeckID {
+            try await forEachConcurrently(Array(busiest), limit: Constants.maxConcurrentRequests) { tournament in
+                (tournament, try await client.standings(tournamentID: tournament.id))
+            } handle: { tournament, standings in
+                for standing in standings {
+                    guard let deck = standing.deck, deck.id != Constants.unplacedDeckID else { continue }
                     sightings[deck.id, default: Sighting(name: deck.name, icons: deck.icons ?? [])].players += 1
+                    if let draft = Self.draft(of: standing, deck: deck, in: tournament, format: format) {
+                        drafts.append(draft)
+                    }
                 }
             }
             seen[format] = sightings
@@ -58,6 +65,35 @@ actor ArchetypeIndexer: ModelActor {
         // Nothing read at all means the API changed or failed quietly; keep the cache as it is.
         guard seen.values.contains(where: { !$0.isEmpty }) else { return }
         try store(seen)
+        try store(CommunityListSelection.pick(drafts))
+    }
+
+    /// Only finished tournaments have placings, and only submitted lists count.
+    private static func draft(
+        of standing: LimitlessStanding,
+        deck: LimitlessDeck,
+        in tournament: LimitlessTournament,
+        format: GameFormat
+    ) -> CommunityDeckListDraft? {
+        guard let placing = standing.placing, let decklist = standing.decklist,
+              let date = date(from: tournament.date)
+        else { return nil }
+        return CommunityDeckListDraft(
+            archetypeID: deck.id,
+            format: format,
+            tournamentID: tournament.id,
+            tournamentName: tournament.name,
+            tournamentDate: date,
+            playerCount: tournament.players,
+            placing: placing,
+            record: standing.record.map { WinLossRecord(wins: $0.wins, losses: $0.losses, ties: $0.ties) } ?? WinLossRecord(),
+            list: decklist.deckList
+        )
+    }
+
+    private static func date(from text: String) -> Date? {
+        (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+            ?? (try? Date(text, strategy: .iso8601))
     }
 
     private func store(_ seen: [GameFormat: [String: Sighting]]) throws {
@@ -86,6 +122,18 @@ actor ArchetypeIndexer: ModelActor {
                 case .expanded: archetype.expandedPlayerCount = sighting.players
                 }
             }
+        }
+        try modelContext.save()
+    }
+
+    /// Lists are a cache: a refresh that kept any replaces them all. One that
+    /// kept none (every tournament still running, say) leaves the old ones.
+    private func store(_ lists: [CommunityDeckListDraft]) throws {
+        guard !lists.isEmpty else { return }
+        let date = now()
+        try modelContext.delete(model: CachedDeckList.self)
+        for list in lists {
+            modelContext.insert(CachedDeckList(draft: list, updatedAt: date))
         }
         try modelContext.save()
     }

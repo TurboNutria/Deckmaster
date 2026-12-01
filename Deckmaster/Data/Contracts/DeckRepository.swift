@@ -5,7 +5,7 @@ import Foundation
 protocol DeckRepository {
     /// A new deck with its first version.
     @discardableResult
-    func createDeck(name: String, format: GameFormat, heroCardID: String?, cards: [DeckEntry]) throws -> UUID
+    func createDeck(name: String, format: GameFormat, heroCardID: String?, archetypeID: String?, cards: [DeckEntry]) throws -> UUID
     /// Saves an edited list into the current version or a new one, as `VersioningPolicy` decides.
     /// A hero or background card in `replacements` follows its replacement;
     /// one that left the list otherwise falls back to a suggestion or none.
@@ -34,7 +34,12 @@ extension DeckRepository {
     }
 
     @discardableResult
+    func createDeck(name: String, format: GameFormat, heroCardID: String?, cards: [DeckEntry]) throws -> UUID {
+        try createDeck(name: name, format: format, heroCardID: heroCardID, archetypeID: nil, cards: cards)
+    }
+
+    @discardableResult
     func createDeck(name: String, format: GameFormat, cards: [DeckEntry]) throws -> UUID {
-        try createDeck(name: name, format: format, heroCardID: nil, cards: cards)
+        try createDeck(name: name, format: format, heroCardID: nil, archetypeID: nil, cards: cards)
     }
 }

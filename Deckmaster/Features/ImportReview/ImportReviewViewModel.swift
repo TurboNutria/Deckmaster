@@ -13,14 +13,17 @@ final class ImportReviewViewModel {
 
     private let decoded: DecodedDeckList
     private let name: String?
+    private let archetypeID: String?
     private let createDeck: CreateDeckUseCase
     private let resolveDeckList: ResolveDeckListUseCase
 
-    /// `name` nil names the deck after its hero card.
+    /// `name` nil names the deck after its hero card. `archetypeID` comes
+    /// with community lists, which know theirs.
     init(
         decoded: DecodedDeckList,
         name: String?,
         format: GameFormat,
+        archetypeID: String? = nil,
         createDeck: CreateDeckUseCase,
         resolveDeckList: ResolveDeckListUseCase
     ) {
@@ -28,6 +31,7 @@ final class ImportReviewViewModel {
         self.unreadableLines = decoded.unreadableLines
         self.name = name
         self.format = format
+        self.archetypeID = archetypeID
         self.createDeck = createDeck
         self.resolveDeckList = resolveDeckList
     }
@@ -91,6 +95,7 @@ final class ImportReviewViewModel {
                 name: name,
                 fallbackName: String(localized: .newDeckDefaultNameLabel),
                 format: format,
+                archetypeID: archetypeID,
                 lines: lines.map(\.resolved)
             )
         } catch {

@@ -14,9 +14,10 @@ final class SwiftDataDeckRepository: DeckRepository {
         self.now = now
     }
 
-    func createDeck(name: String, format: GameFormat, heroCardID: String?, cards: [DeckEntry]) throws -> UUID {
+    func createDeck(name: String, format: GameFormat, heroCardID: String?, archetypeID: String?, cards: [DeckEntry]) throws -> UUID {
         let deck = Deck(name: name, format: format)
         deck.heroCardID = heroCardID
+        deck.archetypeID = archetypeID
         deck.createdAt = now()
         deck.updatedAt = deck.createdAt
         context.insert(deck)

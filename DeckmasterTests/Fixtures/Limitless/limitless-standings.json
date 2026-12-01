@@ -17,7 +17,33 @@
    "losses": 1,
    "ties": 0
   },
-  "drop": null
+  "drop": null,
+  "decklist": {
+   "pokemon": [
+    {
+     "count": 4,
+     "name": "Murkrow",
+     "set": "TWM",
+     "number": "128"
+    }
+   ],
+   "trainer": [
+    {
+     "count": 52,
+     "name": "Iono",
+     "set": "PAL",
+     "number": "185"
+    }
+   ],
+   "energy": [
+    {
+     "count": 4,
+     "name": "Psychic Energy",
+     "set": "SVE",
+     "number": "5"
+    }
+   ]
+  }
  },
  {
   "name": "player2",
@@ -76,7 +102,33 @@
    "losses": 2,
    "ties": 1
   },
-  "drop": null
+  "drop": null,
+  "decklist": {
+   "pokemon": [
+    {
+     "count": 4,
+     "name": "Dreepy",
+     "set": "TWM",
+     "number": "128"
+    }
+   ],
+   "trainer": [
+    {
+     "count": 52,
+     "name": "Iono",
+     "set": "PAL",
+     "number": "185"
+    }
+   ],
+   "energy": [
+    {
+     "count": 4,
+     "name": "Psychic Energy",
+     "set": "SVE",
+     "number": "5"
+    }
+   ]
+  }
  },
  {
   "name": "player5",
@@ -154,7 +206,33 @@
    "losses": 3,
    "ties": 0
   },
-  "drop": null
+  "drop": null,
+  "decklist": {
+   "pokemon": [
+    {
+     "count": 4,
+     "name": "Dreepy",
+     "set": "TWM",
+     "number": "128"
+    }
+   ],
+   "trainer": [
+    {
+     "count": 22,
+     "name": "Iono",
+     "set": "PAL",
+     "number": "185"
+    }
+   ],
+   "energy": [
+    {
+     "count": 4,
+     "name": "Psychic Energy",
+     "set": "SVE",
+     "number": "5"
+    }
+   ]
+  }
  },
  {
   "name": "player9",
@@ -173,7 +251,8 @@
    "losses": 2,
    "ties": 0
   },
-  "drop": null
+  "drop": null,
+  "decklist": "not a list"
  },
  {
   "name": "player10",
