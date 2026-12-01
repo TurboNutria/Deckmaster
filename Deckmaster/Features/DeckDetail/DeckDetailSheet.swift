@@ -6,6 +6,7 @@ enum DeckDetailSheet: Identifiable {
     case settings
     case logMatch
     case shareImage
+    case proxies
 
     var id: String {
         switch self {
@@ -15,6 +16,7 @@ enum DeckDetailSheet: Identifiable {
         case .settings: "settings"
         case .logMatch: "logMatch"
         case .shareImage: "shareImage"
+        case .proxies: "proxies"
         }
     }
 }

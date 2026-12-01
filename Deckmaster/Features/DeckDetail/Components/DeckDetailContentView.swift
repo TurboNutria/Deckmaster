@@ -17,6 +17,7 @@ struct DeckDetailContentView: View {
         static let copySymbol = "doc.on.doc"
         static let shareSymbol = "square.and.arrow.up"
         static let imageSymbol = "photo"
+        static let proxiesSymbol = "printer"
         static let versionsSymbol = "clock.arrow.circlepath"
         static let statsSymbol = "chart.xyaxis.line"
         static let logMatchSymbol = "plus.circle"
@@ -159,6 +160,7 @@ struct DeckDetailContentView: View {
                     Label(.deckDetailShareListButton, systemImage: Constants.shareSymbol)
                 }
                 Button(.deckImageTitle, systemImage: Constants.imageSymbol) { sheet = .shareImage }
+                Button(.proxiesTitle, systemImage: Constants.proxiesSymbol) { sheet = .proxies }
             }
             Section {
                 NavigationLink(value: Route.deckStats(deckID: deck.uuid)) {
@@ -211,6 +213,14 @@ struct DeckDetailContentView: View {
                     heroImageBaseURL: hero?.imageBaseURL,
                     sections: data.sections
                 ),
+                dependencies: dependencies
+            ))
+        case .proxies:
+            ProxySheetView(viewModel: ProxySheetViewModel(
+                deckName: deck.name,
+                cards: data.sections.flatMap(\.cells).map {
+                    ProxyCard(cardID: $0.id, name: $0.name, count: $0.count, owned: $0.owned, imageBaseURL: $0.imageBaseURL)
+                },
                 dependencies: dependencies
             ))
         case .settings:
