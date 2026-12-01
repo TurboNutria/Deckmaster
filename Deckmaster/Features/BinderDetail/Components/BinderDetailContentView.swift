@@ -23,6 +23,7 @@ struct BinderDetailContentView: View {
     @State private var sheet: BinderDetailSheet?
     @State private var isRenaming = false
     @State private var isConfirmingDelete = false
+    @State private var headerGeometry = HeaderGeometry()
     @Environment(NavigationModel.self) private var navigation
 
     init(binder: Binder, viewModel: BinderDetailViewModel) {
@@ -42,9 +43,20 @@ struct BinderDetailContentView: View {
 
     private var page: some View {
         let data = BinderDetailViewData(binder: binder, catalog: catalog, owned: owned)
+        let coverCardIDs = binder.displayedCoverCardIDs
+        let coverCards = coverCards(for: coverCardIDs)
+        let theme = CardHue.dominant(among: coverCards.map(\.hue)).map(CardTheme.init(hue:))
         return ScrollView {
             VStack(alignment: .leading, spacing: Constants.spacing) {
-                BinderDetailHeaderView(name: binder.name, coverCardIDs: binder.displayedCoverCardIDs, cardCount: data.items.count)
+                BinderDetailHeaderView(
+                    name: binder.name,
+                    coverCardIDs: coverCardIDs,
+                    cardCount: data.items.count,
+                    secondaryStyle: theme?.secondaryText ?? Color.secondary
+                )
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { [headerGeometry] in
+                    headerGeometry.bottom = $0
+                }
                 if let actionError = viewModel.actionError {
                     Text(actionError).foregroundStyle(.red)
                 }
@@ -71,7 +83,13 @@ struct BinderDetailContentView: View {
             .frame(maxWidth: Constants.maxContentWidth)
             .frame(maxWidth: .infinity)
         }
-        .background(.themeGroupedBackground)
+        .background {
+            if let theme {
+                BinderCoverBackdropView(imageBaseURLs: coverCards.compactMap(\.imageBaseURL), theme: theme, headerGeometry: headerGeometry)
+            } else {
+                Color.themeGroupedBackground.ignoresSafeArea()
+            }
+        }
         .navigationTitle(binder.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -100,6 +118,12 @@ struct BinderDetailContentView: View {
         } message: {
             Text(.binderDetailDeleteMessage)
         }
+    }
+
+    /// In cover order, leaving out cards the catalog doesn't have yet.
+    private func coverCards(for cardIDs: [String]) -> [CatalogCard] {
+        let byID = Dictionary(catalog.map { ($0.cardID, $0) }, uniquingKeysWith: { first, _ in first })
+        return cardIDs.compactMap { byID[$0] }
     }
 
     private func moreMenu(isEmpty: Bool) -> some View {

@@ -57,3 +57,16 @@ nonisolated enum CardHue: CaseIterable, Sendable {
         }
     }
 }
+
+extension CardHue {
+    /// The hue most of these cards share, so a group of cards can take one
+    /// colour. Colorless only counts when nothing else does, ties go to the
+    /// earliest card, and no cards gives nil.
+    nonisolated static func dominant(among hues: [CardHue]) -> CardHue? {
+        let coloured = hues.filter { $0 != .colorless }
+        guard !coloured.isEmpty else { return hues.first }
+        let counts = coloured.reduce(into: [CardHue: Int]()) { $0[$1, default: 0] += 1 }
+        let highest = counts.values.max() ?? .zero
+        return coloured.first { counts[$0] == highest }
+    }
+}

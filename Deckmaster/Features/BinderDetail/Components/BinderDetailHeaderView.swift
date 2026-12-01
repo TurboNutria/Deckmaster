@@ -8,11 +8,16 @@ struct BinderDetailHeaderView: View {
         static let coverWidth: CGFloat = 96
         static let spacing: CGFloat = 16
         static let textSpacing: CGFloat = 4
+        static let shadowOpacity = 0.25
+        static let shadowRadius: CGFloat = 12
+        static let shadowOffset: CGFloat = 6
     }
 
     let name: String
     let coverCardIDs: [String]
     let cardCount: Int
+    /// The card count, in the page's tint.
+    let secondaryStyle: Color
 
     @ScaledMetric(relativeTo: .body) private var coverWidth = Constants.coverWidth
 
@@ -20,12 +25,13 @@ struct BinderDetailHeaderView: View {
         HStack(alignment: .bottom, spacing: Constants.spacing) {
             BinderCoverView(cardIDs: coverCardIDs)
                 .frame(width: coverWidth)
+                .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffset)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Constants.textSpacing) {
                 Text(name)
                     .font(.title.bold())
                 Text(.bindersCardCountLabel(cardCount))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(secondaryStyle)
             }
             Spacer(minLength: .zero)
         }
