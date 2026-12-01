@@ -100,6 +100,7 @@ struct MatchDetailContentView: View {
     }
 
     private var eventText: String {
+        if let session = match.testingSession { return session.name }
         guard let tournament = match.tournament else { return String(localized: .matchDetailCasualValue) }
         guard let round = match.round else { return tournament.name }
         return String(localized: .matchDetailRoundValue(tournament.name, round))

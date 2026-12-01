@@ -9,8 +9,14 @@ extension Match {
             opponentArchetypeID: opponentArchetypeID,
             opponentArchetypeName: opponentArchetypeName,
             versionNumber: version?.number,
-            isCasual: tournament == nil
+            kind: kind
         )
+    }
+
+    var kind: MatchKind {
+        if tournament != nil { return .tournament }
+        if testingSession != nil { return .testing }
+        return .casual
     }
 }
 
@@ -20,7 +26,8 @@ extension Deck {
         (versions ?? []).flatMap { $0.matches ?? [] }
     }
 
+    /// Testing matches are kept apart, as in the stats.
     var record: WinLossRecord {
-        WinLossRecord(matches.map(\.result))
+        WinLossRecord(matches.filter { $0.testingSession == nil }.map(\.result))
     }
 }

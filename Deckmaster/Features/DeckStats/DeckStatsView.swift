@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A deck's stats from its matches: win rate and its trend, going first or
 /// second, matchups and tournaments. Filters by version and casual matches.
+/// Testing sessions come last, on their own: they never count above.
 struct DeckStatsView: View {
     private enum Constants {
         static let emptySymbol = "chart.xyaxis.line"
@@ -12,6 +13,7 @@ struct DeckStatsView: View {
 
     @Query private var decks: [Deck]
     @Query private var tournaments: [Tournament]
+    @Query private var testingSessions: [TestingSession]
     @State private var filter = DeckStatsFilter()
 
     init(deckID: UUID) {
@@ -19,11 +21,12 @@ struct DeckStatsView: View {
         deck.fetchLimit = 1
         _decks = Query(deck)
         _tournaments = Query(filter: #Predicate<Tournament> { $0.deckID == deckID }, sort: \Tournament.date, order: .reverse)
+        _testingSessions = Query(filter: #Predicate<TestingSession> { $0.deckID == deckID }, sort: \TestingSession.date, order: .reverse)
     }
 
     var body: some View {
         let deck = decks.first
-        let summaries = deck?.matches.map(\.summary) ?? []
+        let summaries = (deck?.matches.map(\.summary) ?? []).filter { $0.kind != .testing }
         let stats = DeckStatsCalculator.stats(for: summaries, filter: filter)
         GlassPage {
             if !summaries.isEmpty {
@@ -51,16 +54,19 @@ struct DeckStatsView: View {
                     }
                 }
             }
+            if !testingSessions.isEmpty {
+                TestingStatsSections(sessions: testingSessions)
+            }
         }
         .labeledContentStyle(RowLabeledContentStyle())
         .overlay {
-            if summaries.isEmpty {
+            if summaries.isEmpty && testingSessions.isEmpty {
                 ContentUnavailableView {
                     Label(.deckStatsEmptyLabel, systemImage: Constants.emptySymbol)
                 } description: {
                     Text(.deckStatsEmptyDescription)
                 }
-            } else if stats.record.total == .zero {
+            } else if !summaries.isEmpty && stats.record.total == .zero && testingSessions.isEmpty {
                 ContentUnavailableView(.deckStatsFilterEmptyLabel, systemImage: Constants.emptySymbol)
             }
         }

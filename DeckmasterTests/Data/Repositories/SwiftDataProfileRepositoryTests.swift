@@ -43,4 +43,13 @@ struct SwiftDataProfileRepositoryTests {
         #expect(profiles.first?.persistentModelID == oldest.persistentModelID)
         #expect(profiles.first?.name == "Aura")
     }
+
+    @Test func creatingIfMissingNeverOverwritesAnExistingProfile() throws {
+        try repository.createProfileIfMissing(name: "Aura", avatar: .card(id: "sv02-185"))
+        try repository.createProfileIfMissing(name: "Someone else", avatar: .none)
+
+        let profiles = try context.fetch(FetchDescriptor<TrainerProfile>())
+        #expect(profiles.map(\.name) == ["Aura"])
+        #expect(profiles.first?.avatar == .card(id: "sv02-185"))
+    }
 }

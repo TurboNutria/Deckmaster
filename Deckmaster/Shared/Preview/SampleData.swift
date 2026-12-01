@@ -42,6 +42,21 @@ enum SampleData {
 
         context.insert(TrainerProfile(name: "Aura"))
         try? context.save()
+        seedDeck(context)
+    }
+
+    /// A deck on its second version, after a casual match on the first, so
+    /// stats and testing have versions to compare.
+    private static func seedDeck(_ context: ModelContext) {
+        let decks = SwiftDataDeckRepository(context: context)
+        let play = SwiftDataPlayRepository(context: context)
+        let list = [
+            DeckEntry(cardID: "me06-001", name: "Zekrom", count: 4, category: .pokemon),
+            DeckEntry(cardID: "me05-010", name: "Iono", count: 4, category: .trainer),
+        ]
+        guard let deckID = try? decks.createDeck(name: "Zekrom", format: .standard, cards: list) else { return }
+        _ = try? play.logMatch(MatchDraft(date: .now.addingTimeInterval(-86_400), result: .win, deckID: deckID))
+        _ = try? decks.saveList(list + [DeckEntry(cardID: "me03-020", name: "Arven", count: 2, category: .trainer)], deckID: deckID)
     }
 }
 

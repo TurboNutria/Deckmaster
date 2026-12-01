@@ -20,39 +20,49 @@ final class OnboardingViewModel {
         }
     }
 
-    var name: String
-    private(set) var avatar: TrainerAvatar
+    var name = ""
+    private(set) var avatar: TrainerAvatar = .none
+    /// True once the form shows a profile that already exists, from this
+    /// device or from iCloud. Start then saves edits into it.
+    private(set) var isShowingSavedProfile = false
     private(set) var downloadState: DownloadState = .idle
     private(set) var isProcessingPhoto = false
     private(set) var saveError: LocalizedStringResource?
 
     private let downloadCatalog: DownloadCatalogUseCase
     private let saveProfile: SaveProfileUseCase
+    private let createProfile: CreateProfileIfMissingUseCase
+    private let firstCloudImport: FirstCloudImportUseCase
     private let prepareAvatarPhoto: PrepareAvatarPhotoUseCase
     private var downloadTask: Task<Void, Never>?
 
     init(
         downloadCatalog: DownloadCatalogUseCase,
         saveProfile: SaveProfileUseCase,
-        prepareAvatarPhoto: PrepareAvatarPhotoUseCase = PrepareAvatarPhotoUseCase(),
-        name: String = "",
-        avatar: TrainerAvatar = .none
+        createProfile: CreateProfileIfMissingUseCase,
+        firstCloudImport: FirstCloudImportUseCase,
+        prepareAvatarPhoto: PrepareAvatarPhotoUseCase = PrepareAvatarPhotoUseCase()
     ) {
         self.downloadCatalog = downloadCatalog
         self.saveProfile = saveProfile
+        self.createProfile = createProfile
+        self.firstCloudImport = firstCloudImport
         self.prepareAvatarPhoto = prepareAvatarPhoto
-        self.name = name
-        self.avatar = avatar
     }
 
     /// Onboarding downloads through the updater, so its run also counts as the last update.
-    convenience init(dependencies: AppDependencies, name: String, avatar: TrainerAvatar) {
+    convenience init(dependencies: AppDependencies) {
         self.init(
             downloadCatalog: DownloadCatalogUseCase(indexer: dependencies.catalogUpdater),
             saveProfile: SaveProfileUseCase(profiles: dependencies.profiles),
-            name: name,
-            avatar: avatar
+            createProfile: CreateProfileIfMissingUseCase(profiles: dependencies.profiles),
+            firstCloudImport: FirstCloudImportUseCase(monitor: dependencies.cloudImport)
         )
+    }
+
+    /// While true, a profile made on another device may still arrive.
+    var isCheckingICloud: Bool {
+        !isShowingSavedProfile && firstCloudImport.isPending
     }
 
     var trimmedName: String {
@@ -85,6 +95,15 @@ final class OnboardingViewModel {
         }
     }
 
+    /// Fills the form with a profile that exists already, unless the trainer
+    /// has started on their own.
+    func showSavedProfile(name: String, avatar: TrainerAvatar) {
+        guard !isShowingSavedProfile, trimmedName.isEmpty, self.avatar == .none else { return }
+        self.name = name
+        self.avatar = avatar
+        isShowingSavedProfile = true
+    }
+
     func setPhoto(_ data: Data?) async {
         guard let data else {
             avatar = .none
@@ -97,12 +116,17 @@ final class OnboardingViewModel {
         isProcessingPhoto = false
     }
 
-    /// Saves the profile. Returns whether onboarding is complete.
+    /// Saves the profile. Returns whether onboarding is complete. A profile
+    /// that arrived after the trainer started typing is kept, not overwritten.
     @discardableResult
     func finish() -> Bool {
         guard canStart else { return false }
         do {
-            try saveProfile.execute(name: trimmedName, avatar: avatar)
+            if isShowingSavedProfile {
+                try saveProfile.execute(name: trimmedName, avatar: avatar)
+            } else {
+                try createProfile.execute(name: trimmedName, avatar: avatar)
+            }
             saveError = nil
             return true
         } catch {

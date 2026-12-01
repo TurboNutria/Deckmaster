@@ -1,17 +1,20 @@
 import CoreLocation
 import Foundation
 
-/// What the Play root shows: tournaments in progress on top, then tournaments
-/// and casual matches by month, newest first, and the venues for the map.
-/// Tournament rounds show inside their tournament, never on their own.
+/// What the Play root shows: tournaments and testing sessions in progress on
+/// top, then everything else by month, newest first, and the venues for the
+/// map. Tournament rounds and testing matches show inside their event, never
+/// on their own.
 struct PlayViewData {
     enum Item: Identifiable {
         case tournament(Tournament)
+        case testingSession(TestingSession)
         case match(Match)
 
         var id: UUID {
             switch self {
             case .tournament(let tournament): tournament.uuid
+            case .testingSession(let session): session.uuid
             case .match(let match): match.uuid
             }
         }
@@ -19,6 +22,7 @@ struct PlayViewData {
         var date: Date {
             switch self {
             case .tournament(let tournament): tournament.date
+            case .testingSession(let session): session.date
             case .match(let match): match.date
             }
         }
@@ -37,19 +41,30 @@ struct PlayViewData {
     }
 
     let inProgress: [Tournament]
+    let testingInProgress: [TestingSession]
     let months: [Month]
     /// Hidden when it's empty: only tournaments with a place are on the map.
     let venues: [Venue]
     /// Nothing logged at all, whatever the filter.
     let isEmpty: Bool
 
-    init(tournaments: [Tournament], casualMatches: [Match], filter: PlayFilter, calendar: Calendar = .current) {
-        isEmpty = tournaments.isEmpty && casualMatches.isEmpty
+    init(
+        tournaments: [Tournament],
+        testingSessions: [TestingSession] = [],
+        casualMatches: [Match],
+        filter: PlayFilter,
+        calendar: Calendar = .current
+    ) {
+        isEmpty = tournaments.isEmpty && testingSessions.isEmpty && casualMatches.isEmpty
         let shownTournaments = filter.showsTournaments ? tournaments : []
+        let shownSessions = filter.showsTesting ? testingSessions : []
         inProgress = shownTournaments.filter { !$0.isFinished }.sorted { $0.date > $1.date }
+        testingInProgress = shownSessions.filter { !$0.isFinished }.sorted { $0.date > $1.date }
 
+        let casual = casualMatches.filter { $0.tournament == nil && $0.testingSession == nil }
         let items = shownTournaments.filter(\.isFinished).map(Item.tournament)
-            + (filter.showsCasual ? casualMatches.filter { $0.tournament == nil }.map(Item.match) : [])
+            + shownSessions.filter(\.isFinished).map(Item.testingSession)
+            + (filter.showsCasual ? casual.map(Item.match) : [])
         let byMonth = Dictionary(grouping: items) { item in
             calendar.dateInterval(of: .month, for: item.date)?.start ?? item.date
         }

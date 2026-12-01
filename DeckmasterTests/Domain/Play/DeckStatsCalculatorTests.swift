@@ -11,7 +11,7 @@ struct DeckStatsCalculatorTests {
         games: [GameRecord] = [],
         vs archetype: String? = nil,
         version: Int? = 1,
-        casual: Bool = true
+        kind: MatchKind = .casual
     ) -> MatchSummary {
         MatchSummary(
             date: start.addingTimeInterval(.days(Double(day))),
@@ -20,7 +20,7 @@ struct DeckStatsCalculatorTests {
             opponentArchetypeID: archetype.map { "id-\($0)" },
             opponentArchetypeName: archetype,
             versionNumber: version,
-            isCasual: casual
+            kind: kind
         )
     }
 
@@ -51,9 +51,17 @@ struct DeckStatsCalculatorTests {
     }
 
     @Test func casualMatchesCanBeLeftOut() {
-        let matches = [match(1, .win), match(2, .loss, casual: false), match(3, .loss, casual: false)]
+        let matches = [match(1, .win), match(2, .loss, kind: .tournament), match(3, .loss, kind: .tournament)]
         #expect(DeckStatsCalculator.stats(for: matches).record == WinLossRecord(wins: 1, losses: 2))
         #expect(DeckStatsCalculator.stats(for: matches, filter: DeckStatsFilter(includesCasual: false)).record == WinLossRecord(losses: 2))
+    }
+
+    @Test func testingMatchesNeverCount() {
+        let matches = [match(1, .win), match(2, .loss, kind: .testing), match(3, .loss, kind: .testing)]
+        let stats = DeckStatsCalculator.stats(for: matches)
+        #expect(stats.record == WinLossRecord(wins: 1))
+        #expect(stats.trend.count == 1)
+        #expect(stats.recentResults == [.win])
     }
 
     @Test func aVersionCountsOnlyItsOwnMatches() {

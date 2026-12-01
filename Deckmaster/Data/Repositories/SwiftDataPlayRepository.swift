@@ -73,6 +73,34 @@ final class SwiftDataPlayRepository: PlayRepository {
         try saveAndRefreshLastPlayed(of: deckIDs)
     }
 
+    // MARK: Testing sessions
+
+    func createTestingSession(_ draft: TestingSessionDraft) throws -> UUID {
+        let session = TestingSession(name: draft.name, date: draft.date)
+        session.createdAt = now()
+        context.insert(session)
+        try fill(session, with: draft)
+        try context.save()
+        return session.uuid
+    }
+
+    func updateTestingSession(_ draft: TestingSessionDraft, sessionID: UUID) throws {
+        try fill(try testingSession(sessionID), with: draft)
+        try context.save()
+    }
+
+    func finishTestingSession(sessionID: UUID) throws {
+        try testingSession(sessionID).isFinished = true
+        try context.save()
+    }
+
+    func deleteTestingSession(sessionID: UUID) throws {
+        let session = try testingSession(sessionID)
+        let deckIDs = (session.matches ?? []).map(\.deckID)
+        context.delete(session)
+        try saveAndRefreshLastPlayed(of: deckIDs)
+    }
+
     // MARK: Reads
 
     func roundNumbers(tournamentID: UUID) throws -> [Int?] {
@@ -86,6 +114,18 @@ final class SwiftDataPlayRepository: PlayRepository {
         )
         descriptor.fetchLimit = 1
         return try context.fetch(descriptor).first?.deckID
+    }
+
+    func testingSessionDefaults(sessionID: UUID) throws -> TestingSessionDefaults {
+        let session = try testingSession(sessionID)
+        let lastLogged = (session.matches ?? [])
+            .max { $0.createdAt < $1.createdAt }
+            .flatMap { match in match.version.map { VersionStamp(number: $0.number, date: match.createdAt) } }
+        let current = session.deckID
+            .flatMap { try? deck($0) }?
+            .currentVersion
+            .map { VersionStamp(number: $0.number, date: $0.createdAt) }
+        return TestingSessionDefaults(deckID: session.deckID, lastLogged: lastLogged, current: current)
     }
 
     // MARK: Helpers
@@ -102,6 +142,7 @@ final class SwiftDataPlayRepository: PlayRepository {
             let tournament = try tournament(tournamentID)
             match.tournament = tournament
             match.round = draft.round
+            match.testingSession = nil
             match.version = tournament.version
             match.deckID = tournament.deckID
             match.deckName = tournament.deckName
@@ -109,12 +150,36 @@ final class SwiftDataPlayRepository: PlayRepository {
         }
         match.tournament = nil
         match.round = nil
+        if let sessionID = draft.testingSessionID {
+            let session = try testingSession(sessionID)
+            match.testingSession = session
+            try play(match, deckID: session.deckID, versionNumber: draft.versionNumber)
+            return
+        }
+        match.testingSession = nil
+        try play(match, deckID: draft.deckID, versionNumber: draft.versionNumber)
+    }
+
+    private func play(_ match: Match, deckID: UUID?, versionNumber: Int?) throws {
         // A deleted deck can't be looked up again; its copies stay as they were.
-        if draft.deckID != nil, draft.deckID == match.deckID, match.version == nil { return }
-        let version = try version(deckID: draft.deckID, number: draft.versionNumber)
+        if deckID != nil, deckID == match.deckID, match.version == nil { return }
+        let version = try version(deckID: deckID, number: versionNumber)
         match.version = version
         match.deckID = version?.deck?.uuid
         match.deckName = version?.deck?.name ?? ""
+    }
+
+    private func fill(_ session: TestingSession, with draft: TestingSessionDraft) throws {
+        session.name = draft.name
+        session.date = draft.date
+        session.isFinished = draft.isFinished
+        session.notes = draft.notes
+        // Its matches' versions belong to the deck it has.
+        guard (session.matches ?? []).isEmpty, draft.deckID != session.deckID else { return }
+        guard let deckID = draft.deckID else { throw PlayRepositoryError.deckRequired }
+        let deck = try deck(deckID)
+        session.deckID = deck.uuid
+        session.deckName = deck.name
     }
 
     private func fill(_ tournament: Tournament, with draft: TournamentDraft) throws {
@@ -177,6 +242,13 @@ final class SwiftDataPlayRepository: PlayRepository {
         descriptor.fetchLimit = 1
         guard let tournament = try context.fetch(descriptor).first else { throw PlayRepositoryError.tournamentNotFound }
         return tournament
+    }
+
+    private func testingSession(_ uuid: UUID) throws -> TestingSession {
+        var descriptor = FetchDescriptor<TestingSession>(predicate: #Predicate { $0.uuid == uuid })
+        descriptor.fetchLimit = 1
+        guard let session = try context.fetch(descriptor).first else { throw PlayRepositoryError.testingSessionNotFound }
+        return session
     }
 
     private func deck(_ uuid: UUID) throws -> Deck {

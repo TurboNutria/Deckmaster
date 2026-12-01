@@ -24,6 +24,8 @@ struct RouteDestinationView: View {
                 MatchDetailView(viewModel: MatchDetailViewModel(matchID: id, dependencies: dependencies))
             case .tournament(let id):
                 TournamentDetailView(viewModel: TournamentDetailViewModel(tournamentID: id, dependencies: dependencies))
+            case .testingSession(let id):
+                TestingSessionDetailView(viewModel: TestingSessionDetailViewModel(sessionID: id, dependencies: dependencies))
             }
         }
         .containerBackground(.themeBackground, for: .navigation)

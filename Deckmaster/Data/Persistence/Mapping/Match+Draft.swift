@@ -11,6 +11,7 @@ extension Match {
             deckID: deckID,
             versionNumber: version?.number,
             tournamentID: tournament?.uuid,
+            testingSessionID: testingSession?.uuid,
             round: round
         )
     }

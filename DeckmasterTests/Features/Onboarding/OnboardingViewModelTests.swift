@@ -79,7 +79,63 @@ struct OnboardingViewModelTests {
         #expect(try context.fetchCount(FetchDescriptor<TrainerProfile>()) == 0)
     }
 
-    private func makeViewModel(_ indexer: FakeCatalogIndexer) -> OnboardingViewModel {
-        OnboardingViewModel(downloadCatalog: DownloadCatalogUseCase(indexer: indexer), saveProfile: SaveProfileUseCase(profiles: profiles))
+    @Test func aSavedProfileFillsTheFormAndStartSavesEditsIntoIt() async throws {
+        insertProfile("Aura", createdAt: .distantPast)
+        let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)))
+        await viewModel.download()
+
+        viewModel.showSavedProfile(name: "Aura", avatar: .card(id: "sv02-185"))
+        #expect(viewModel.name == "Aura")
+        #expect(viewModel.avatar == .card(id: "sv02-185"))
+        #expect(viewModel.isShowingSavedProfile)
+
+        viewModel.name = "Aura S."
+        #expect(viewModel.finish())
+        #expect(try context.fetch(FetchDescriptor<TrainerProfile>()).map(\.name) == ["Aura S."])
+    }
+
+    @Test func aProfileThatArrivesAfterTypingIsKept() async throws {
+        let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)))
+        await viewModel.download()
+        viewModel.name = "Typed on the Mac"
+
+        insertProfile("From the phone", createdAt: .distantPast)
+        viewModel.showSavedProfile(name: "From the phone", avatar: .none)
+        #expect(viewModel.name == "Typed on the Mac", "The form is not replaced under the trainer")
+
+        #expect(viewModel.finish())
+        #expect(try context.fetch(FetchDescriptor<TrainerProfile>()).map(\.name) == ["From the phone"])
+    }
+
+    @Test func checkingICloudLastsUntilTheImportEndsOrAProfileShows() {
+        let monitor = FakeCloudImportMonitor(isFirstImportPending: true)
+        let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)), monitor: monitor)
+        #expect(viewModel.isCheckingICloud)
+
+        monitor.isFirstImportPending = false
+        #expect(!viewModel.isCheckingICloud)
+
+        monitor.isFirstImportPending = true
+        viewModel.showSavedProfile(name: "Aura", avatar: .none)
+        #expect(!viewModel.isCheckingICloud)
+    }
+
+    private func insertProfile(_ name: String, createdAt: Date) {
+        let profile = TrainerProfile(name: name)
+        profile.createdAt = createdAt
+        context.insert(profile)
+        try? context.save()
+    }
+
+    private func makeViewModel(
+        _ indexer: FakeCatalogIndexer,
+        monitor: FakeCloudImportMonitor = FakeCloudImportMonitor()
+    ) -> OnboardingViewModel {
+        OnboardingViewModel(
+            downloadCatalog: DownloadCatalogUseCase(indexer: indexer),
+            saveProfile: SaveProfileUseCase(profiles: profiles),
+            createProfile: CreateProfileIfMissingUseCase(profiles: profiles),
+            firstCloudImport: FirstCloudImportUseCase(monitor: monitor)
+        )
     }
 }

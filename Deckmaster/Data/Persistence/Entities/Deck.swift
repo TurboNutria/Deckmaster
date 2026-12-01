@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-extension SchemaV3 {
+extension SchemaV4 {
     /// A deck the trainer builds and plays. Its lists live in versions.
     @Model nonisolated final class Deck {
         #Index<Deck>([\.uuid], [\.isArchived], [\.lastPlayedAt])

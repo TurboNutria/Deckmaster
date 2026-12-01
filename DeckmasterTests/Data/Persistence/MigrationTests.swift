@@ -51,6 +51,34 @@ struct MigrationTests {
         #expect(try context.fetchCount(FetchDescriptor<CachedArchetype>()) == 1)
     }
 
+    @Test func aVersionThreeStoreKeepsItsMatchesAndGainsTestingSessions() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        try writeVersionThreeStores()
+
+        let context = ModelContext(try StoreFactory.makeContainer(at: .directory(folder)))
+        let deck = try #require(try context.fetch(FetchDescriptor<Deck>()).first)
+        #expect(deck.name == "Zekrom")
+        let version = try #require(deck.currentVersion)
+        #expect(version.sortedCards.map(\.cardID) == ["sv06-128"])
+        #expect(version.matchCount == 2)
+        let tournament = try #require(try context.fetch(FetchDescriptor<Tournament>()).first)
+        #expect(tournament.name == "Cup")
+        #expect(tournament.record == WinLossRecord(losses: 1))
+        #expect(deck.matches.map(\.kind).filter { $0 == .casual }.count == 1)
+
+        let session = TestingSession(name: "Testing", date: .now)
+        context.insert(session)
+        let match = Match(date: .now, result: .win)
+        context.insert(match)
+        match.version = version
+        match.testingSession = session
+        try context.save()
+        #expect(session.record == WinLossRecord(wins: 1))
+        #expect(deck.record == WinLossRecord(wins: 1, losses: 1), "Testing stays out of the deck's record")
+    }
+
     /// The container M1 shipped with, closed before returning.
     private func writeVersionOneStores() throws {
         let context = ModelContext(try container(for: SchemaV1.self, catalog: SchemaV1.catalogModels, userData: SchemaV1.userDataModels))
@@ -82,6 +110,32 @@ struct MigrationTests {
         }
         try context.save()
         return deck.uuid
+    }
+
+    /// The container M3 shipped with: a casual win and a tournament round lost.
+    private func writeVersionThreeStores() throws {
+        let context = ModelContext(try container(for: SchemaV3.self, catalog: SchemaV3.catalogModels, userData: SchemaV3.userDataModels))
+        let deck = SchemaV3.Deck(name: "Zekrom")
+        context.insert(deck)
+        let version = SchemaV3.DeckVersion(number: 1)
+        context.insert(version)
+        version.deck = deck
+        let card = SchemaV3.DeckCard(cardID: "sv06-128", name: "Zekrom", count: 4, position: 0)
+        context.insert(card)
+        card.version = version
+
+        let casual = SchemaV3.Match(date: .now, result: .win)
+        context.insert(casual)
+        casual.version = version
+        let tournament = SchemaV3.Tournament(name: "Cup")
+        context.insert(tournament)
+        tournament.version = version
+        let round = SchemaV3.Match(date: .now, result: .loss)
+        context.insert(round)
+        round.version = version
+        round.tournament = tournament
+        round.round = 1
+        try context.save()
     }
 
     private func container(

@@ -5,6 +5,7 @@ struct RootSplitView: View {
     @Environment(NavigationModel.self) private var navigation
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.scenePhase) private var scenePhase
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
     @Query(Self.anyIndexedSet) private var indexedSets: [CatalogSet]
@@ -28,11 +29,7 @@ struct RootSplitView: View {
             }
         }
         .sheet(isPresented: $isShowingOnboarding) {
-            OnboardingView(viewModel: OnboardingViewModel(
-                dependencies: dependencies,
-                name: profiles.first?.name ?? "",
-                avatar: profiles.first?.avatar ?? .none
-            ))
+            OnboardingView(viewModel: OnboardingViewModel(dependencies: dependencies))
         }
         .onChange(of: needsOnboarding, initial: true) { _, needed in
             // Only opens it: the sheet closes itself when the trainer taps Start,
@@ -42,6 +39,10 @@ struct RootSplitView: View {
         .task {
             guard !needsOnboarding else { return }
             await viewModel.refreshIfStale()
+        }
+        .task { await viewModel.watchSyncedChanges() }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { viewModel.mergeDuplicates() }
         }
         .onChange(of: horizontalSizeClass, initial: true) { _, sizeClass in
             // Regular width always shows a detail column, so it starts on Collection.

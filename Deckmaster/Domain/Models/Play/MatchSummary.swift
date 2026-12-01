@@ -13,8 +13,7 @@ nonisolated struct MatchSummary: Hashable, Sendable, Identifiable {
     let opponentArchetypeName: String?
     /// Nil once the deck was deleted.
     let versionNumber: Int?
-    /// Not a tournament round.
-    let isCasual: Bool
+    let kind: MatchKind
 
     init(
         id: UUID = UUID(),
@@ -24,7 +23,7 @@ nonisolated struct MatchSummary: Hashable, Sendable, Identifiable {
         opponentArchetypeID: String? = nil,
         opponentArchetypeName: String? = nil,
         versionNumber: Int? = nil,
-        isCasual: Bool = true
+        kind: MatchKind = .casual
     ) {
         self.id = id
         self.date = date
@@ -33,6 +32,6 @@ nonisolated struct MatchSummary: Hashable, Sendable, Identifiable {
         self.opponentArchetypeID = opponentArchetypeID
         self.opponentArchetypeName = opponentArchetypeName
         self.versionNumber = versionNumber
-        self.isCasual = isCasual
+        self.kind = kind
     }
 }

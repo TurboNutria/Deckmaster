@@ -39,7 +39,11 @@ final class SwiftDataCollectionRepository: CollectionRepository {
     func mergeDuplicates() throws {
         let all = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.addedAt)]))
         let groups = Dictionary(grouping: all) { [$0.cardID, $0.variantRaw] }
-        for rows in groups.values where rows.count > 1 {
+        let duplicated = groups.values.filter { $0.count > 1 }
+        // Saving only when something merged keeps this from writing, and
+        // waking the change watcher again, every time it runs.
+        guard !duplicated.isEmpty else { return }
+        for rows in duplicated {
             merge(rows)
         }
         try context.save()
