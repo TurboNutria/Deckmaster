@@ -41,236 +41,6 @@
         }
       }
     },
-    "Deck" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mazo"
-          }
-        }
-      }
-    },
-    "Deck Record" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récord del mazo"
-          }
-        }
-      }
-    },
-    "Get Deck Record" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consultar récord del mazo"
-          }
-        }
-      }
-    },
-    "Get the record of ${deck}" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consultar el récord de ${deck}"
-          }
-        }
-      }
-    },
-    "Log Match" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar partida"
-          }
-        }
-      }
-    },
-    "Log a ${result} with ${deck}" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar ${result} con ${deck}"
-          }
-        }
-      }
-    },
-    "Logs a win, loss or tie with one of your decks." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra una victoria, derrota o empate con uno de tus mazos."
-          }
-        }
-      }
-    },
-    "Loss" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derrota"
-          }
-        }
-      }
-    },
-    "Loss logged with %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derrota registrada con %@."
-          }
-        }
-      }
-    },
-    "Name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre"
-          }
-        }
-      }
-    },
-    "Open Deck" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir mazo"
-          }
-        }
-      }
-    },
-    "Opens a deck in Deckmaster." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre un mazo en Deckmaster."
-          }
-        }
-      }
-    },
-    "Opponent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rival"
-          }
-        }
-      }
-    },
-    "Record" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récord"
-          }
-        }
-      }
-    },
-    "Result" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resultado"
-          }
-        }
-      }
-    },
-    "Round %lld of %@. The deck is now %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ronda %1$lld de %2$@. El mazo va %3$@."
-          }
-        }
-      }
-    },
-    "Tells the wins, losses and ties of a deck." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dice las victorias, derrotas y empates de un mazo."
-          }
-        }
-      }
-    },
-    "The deck is now %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El mazo va %@."
-          }
-        }
-      }
-    },
-    "There's no deck to log it with. Pick one, or log a match in the app first." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay ningún mazo con el que registrarla. Elige uno, o registra antes una partida en la app."
-          }
-        }
-      }
-    },
-    "Tie" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empate"
-          }
-        }
-      }
-    },
-    "Tie logged with %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empate registrado con %@."
-          }
-        }
-      }
-    },
-    "Win" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Victoria"
-          }
-        }
-      }
-    },
-    "Win logged with %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Victoria registrada con %@."
-          }
-        }
-      }
-    },
     "archetypePicker.create.button" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1877,7 +1647,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Binder"
+            "value" : "New binder"
           }
         },
         "es" : {
@@ -2030,7 +1800,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Binder…"
+            "value" : "New binder…"
           }
         },
         "es" : {
@@ -2473,6 +2243,24 @@
         }
       }
     },
+    "collection.setProgress.number" : {
+      "comment" : "Owned cards of a set over its printed count, written like a card's collector number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
     "common.cancel.button" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2905,6 +2693,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar lista"
+          }
+        }
+      }
+    },
+    "Deck" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mazo"
+          }
+        }
+      }
+    },
+    "Deck Record" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récord del mazo"
           }
         }
       }
@@ -3804,6 +3612,176 @@
         }
       }
     },
+    "decks.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start one from scratch, paste a list from Pokémon TCG Live or copy a top list from the community."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza uno desde cero, pega una lista de Pokémon TCG Live o copia una lista top de la comunidad."
+          }
+        }
+      }
+    },
+    "decks.empty.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decks yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes mazos"
+          }
+        }
+      }
+    },
+    "decks.favorite.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to favorites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a favoritos"
+          }
+        }
+      }
+    },
+    "decks.favorite.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorito"
+          }
+        }
+      }
+    },
+    "decks.filterAll.option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos"
+          }
+        }
+      }
+    },
+    "decks.filterArchived.option" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivados"
+          }
+        }
+      }
+    },
+    "decks.filterEmpty.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decks here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay mazos aquí"
+          }
+        }
+      }
+    },
+    "decks.newDeck.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New deck"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo mazo"
+          }
+        }
+      }
+    },
+    "decks.root.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mazos"
+          }
+        }
+      }
+    },
+    "decks.unfavorite.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from favorites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de favoritos"
+          }
+        }
+      }
+    },
     "deckSettings.archetype.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4099,13 +4077,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Advice needs 5 or more matches against an archetype."
+            "value" : "Advice needs 5 or more matches against an archetype"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los consejos necesitan 5 partidas o más contra un arquetipo."
+            "value" : "Los consejos necesitan 5 partidas o más contra un arquetipo"
           }
         }
       }
@@ -4694,13 +4672,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing to suggest right now."
+            "value" : "Nothing to suggest right now"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada que sugerir por ahora."
+            "value" : "Nada que sugerir por ahora"
           }
         }
       }
@@ -4953,176 +4931,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versiones"
-          }
-        }
-      }
-    },
-    "decks.empty.description" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start one from scratch, paste a list from Pokémon TCG Live or copy a top list from the community."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza uno desde cero, pega una lista de Pokémon TCG Live o copia una lista top de la comunidad."
-          }
-        }
-      }
-    },
-    "decks.empty.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No decks yet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no tienes mazos"
-          }
-        }
-      }
-    },
-    "decks.favorite.button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add to favorites"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir a favoritos"
-          }
-        }
-      }
-    },
-    "decks.favorite.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favorite"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Favorito"
-          }
-        }
-      }
-    },
-    "decks.filterAll.option" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos"
-          }
-        }
-      }
-    },
-    "decks.filterArchived.option" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archived"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivados"
-          }
-        }
-      }
-    },
-    "decks.filterEmpty.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No decks here"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay mazos aquí"
-          }
-        }
-      }
-    },
-    "decks.newDeck.button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New deck"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo mazo"
-          }
-        }
-      }
-    },
-    "decks.root.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decks"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mazos"
-          }
-        }
-      }
-    },
-    "decks.unfavorite.button" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from favorites"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar de favoritos"
           }
         }
       }
@@ -5399,6 +5207,26 @@
         }
       }
     },
+    "Get Deck Record" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar récord del mazo"
+          }
+        }
+      }
+    },
+    "Get the record of ${deck}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar el récord de ${deck}"
+          }
+        }
+      }
+    },
     "importReview.chooseCard.footer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5599,6 +5427,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Línea %lld · no se pudo leer"
+          }
+        }
+      }
+    },
+    "Log a ${result} with ${deck}" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar ${result} con ${deck}"
+          }
+        }
+      }
+    },
+    "Log Match" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar partida"
           }
         }
       }
@@ -5994,6 +5842,36 @@
         }
       }
     },
+    "Logs a win, loss or tie with one of your decks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una victoria, derrota o empate con uno de tus mazos."
+          }
+        }
+      }
+    },
+    "Loss" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derrota"
+          }
+        }
+      }
+    },
+    "Loss logged with %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derrota registrada con %@."
+          }
+        }
+      }
+    },
     "matchDetail.casual.value" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6130,23 +6008,6 @@
         }
       }
     },
-    "matchDetail.notFound.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This match was deleted"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta partida se eliminó"
-          }
-        }
-      }
-    },
     "matchDetail.notes.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6160,6 +6021,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notas"
+          }
+        }
+      }
+    },
+    "matchDetail.notFound.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This match was deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta partida se eliminó"
           }
         }
       }
@@ -6330,6 +6208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "V"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
           }
         }
       }
@@ -6655,6 +6543,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre de entrenador"
+          }
+        }
+      }
+    },
+    "Open Deck" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir mazo"
+          }
+        }
+      }
+    },
+    "Opens a deck in Deckmaster." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un mazo en Deckmaster."
+          }
+        }
+      }
+    },
+    "Opponent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rival"
           }
         }
       }
@@ -7489,6 +7407,26 @@
         }
       }
     },
+    "Record" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récord"
+          }
+        }
+      }
+    },
+    "Result" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado"
+          }
+        }
+      }
+    },
     "root.chooseSection.label" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7502,6 +7440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una sección"
+          }
+        }
+      }
+    },
+    "Round %lld of %@. The deck is now %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda %1$lld de %2$@. El mazo va %3$@."
           }
         }
       }
@@ -8488,7 +8436,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Binder"
+            "value" : "New binder"
           }
         },
         "es" : {
@@ -8563,6 +8511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "Tells the wins, losses and ties of a deck." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dice las victorias, derrotas y empates de un mazo."
           }
         }
       }
@@ -8903,6 +8861,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mazo eliminado"
+          }
+        }
+      }
+    },
+    "The deck is now %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mazo va %@."
+          }
+        }
+      }
+    },
+    "There's no deck to log it with. Pick one, or log a match in the app first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún mazo con el que registrarla. Elige uno, o registra antes una partida en la app."
+          }
+        }
+      }
+    },
+    "Tie" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empate"
+          }
+        }
+      }
+    },
+    "Tie logged with %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empate registrado con %@."
           }
         }
       }
@@ -9498,6 +9496,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca el lugar"
+          }
+        }
+      }
+    },
+    "Win" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Victoria"
+          }
+        }
+      }
+    },
+    "Win logged with %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Victoria registrada con %@."
           }
         }
       }

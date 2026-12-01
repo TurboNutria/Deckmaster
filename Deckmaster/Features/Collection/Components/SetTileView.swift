@@ -1,10 +1,12 @@
 import SwiftUI
 
+/// A set on the collection page. The top line reads like the bottom of a card:
+/// the set's symbol and code, then how many of its cards you own, as "1/103".
+/// The set's logo fills the field under the bar.
 struct SetTileView: View {
     private enum Constants {
-        static let spacing: CGFloat = 6
+        static let spacing: CGFloat = 8
         static let codeSpacing: CGFloat = 4
-        static let nameLineLimit = 2
         static let padding: CGFloat = 12
         static let cornerRadius: CGFloat = 12
     }
@@ -16,24 +18,20 @@ struct SetTileView: View {
         let owned = progress?.ownedCards ?? .zero
         let fraction = progress?.fraction ?? .zero
         VStack(alignment: .leading, spacing: Constants.spacing) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: set.ptcglCode ?? "")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: Constants.codeSpacing)
-                Text(fraction, format: .wholePercent)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
+            HStack(spacing: Constants.codeSpacing) {
+                SetSymbolView(symbolURL: set.symbolURL)
+                if let code = set.ptcglCode {
+                    Text(verbatim: code)
+                }
+                Spacer(minLength: Constants.spacing)
+                Text(.collectionSetProgressNumber(owned, set.officialCardCount))
+                    .accessibilityLabel(Text(.collectionSetProgressLabel(owned, set.officialCardCount)))
             }
-            Text(set.name)
-                .font(.headline)
-                .lineLimit(Constants.nameLineLimit, reservesSpace: true)
+            .font(.caption.monospaced())
+            .foregroundStyle(.secondary)
             ProgressBarView(fraction: fraction)
-            Text(.collectionSetProgressLabel(owned, set.officialCardCount))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            SetLogoView(setID: set.setID, name: set.name, logoURL: set.logoURL)
+                .accessibilitySortPriority(1)
         }
         .padding(Constants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)

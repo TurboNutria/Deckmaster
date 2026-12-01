@@ -12,4 +12,10 @@ extension FormatStyle where Self == Date.FormatStyle {
     static var releaseMonth: Self {
         .dateTime.month(.abbreviated).year()
     }
+
+    /// "Wed, Nov 11, 2026": the day something was played, short enough to
+    /// share a line in a header.
+    static var playDay: Self {
+        .dateTime.weekday(.abbreviated).month(.abbreviated).day().year()
+    }
 }

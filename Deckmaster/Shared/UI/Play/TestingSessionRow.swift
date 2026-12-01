@@ -6,7 +6,6 @@ struct TestingSessionRow: View {
         static let iconSide: CGFloat = 32
         static let cornerRadius: CGFloat = 8
         static let symbol = "testtube.2"
-        static let backgroundOpacity = 0.15
     }
 
     let session: TestingSession
@@ -18,11 +17,11 @@ struct TestingSessionRow: View {
     var body: some View {
         HStack {
             RoundedRectangle(cornerRadius: Constants.cornerRadius)
-                .fill(.tint.opacity(Constants.backgroundOpacity))
+                .fill(.fill.tertiary)
                 .frame(width: iconSide, height: iconSide)
                 .overlay {
                     Image(systemName: Constants.symbol)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(.secondary)
                 }
                 .accessibilityHidden(true)
             VStack(alignment: .leading) {
@@ -34,7 +33,7 @@ struct TestingSessionRow: View {
             }
             Spacer()
             Text(session.record.recordText)
-                .monospacedDigit()
+                .monospaced()
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)

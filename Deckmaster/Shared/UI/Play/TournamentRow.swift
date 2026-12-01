@@ -7,7 +7,6 @@ struct TournamentRow: View {
         static let iconSide: CGFloat = 32
         static let cornerRadius: CGFloat = 8
         static let symbol = "trophy.fill"
-        static let backgroundOpacity = 0.15
     }
 
     let tournament: Tournament
@@ -17,11 +16,11 @@ struct TournamentRow: View {
     var body: some View {
         HStack {
             RoundedRectangle(cornerRadius: Constants.cornerRadius)
-                .fill(.tint.opacity(Constants.backgroundOpacity))
+                .fill(.fill.tertiary)
                 .frame(width: iconSide, height: iconSide)
                 .overlay {
                     Image(systemName: Constants.symbol)
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(.secondary)
                 }
                 .accessibilityHidden(true)
             VStack(alignment: .leading) {
@@ -32,6 +31,7 @@ struct TournamentRow: View {
             }
             Spacer()
             Text(trailingText)
+                .monospaced(showsRecord)
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
@@ -39,7 +39,11 @@ struct TournamentRow: View {
     }
 
     private var trailingText: String {
-        if tournament.isFinished, let placing = tournament.placingText { return placing }
-        return tournament.record.recordText
+        showsRecord ? tournament.record.recordText : tournament.placingText ?? ""
+    }
+
+    /// Records are set in mono, as everywhere; a placing reads as words.
+    private var showsRecord: Bool {
+        !tournament.isFinished || tournament.placingText == nil
     }
 }

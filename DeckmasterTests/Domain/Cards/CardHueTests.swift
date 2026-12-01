@@ -30,6 +30,17 @@ struct CardHueTests {
         #expect(CardHue.dominant(among: [.fire, .water]) == .fire, "Ties go to the first card")
     }
 
+    @Test func anEnergySetListsEachTypeOnceInCardOrder() {
+        let names = ["Grass Energy", "Fire Energy", "Basic Grass Energy", "Basic Metal Energy", "Fire Energy"]
+        #expect(CardHue.basicEnergyTypes(inCardsNamed: names) == [.grass, .fire, .metal])
+    }
+
+    @Test func aSetWithAnythingButBasicEnergyHasNoEnergyTypes() {
+        #expect(CardHue.basicEnergyTypes(inCardsNamed: ["Grass Energy", "Iono"]) == nil)
+        #expect(CardHue.basicEnergyTypes(inCardsNamed: ["Grass Energy", "Double Turbo Energy"]) == nil)
+        #expect(CardHue.basicEnergyTypes(inCardsNamed: []) == nil)
+    }
+
     @Test func colorlessOnlyCountsWhenNothingElseDoes() {
         #expect(CardHue.dominant(among: [.colorless, .colorless, .grass]) == .grass)
         #expect(CardHue.dominant(among: [.colorless]) == .colorless)

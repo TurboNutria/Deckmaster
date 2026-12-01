@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The result badge, "Win vs Dragapult" and "2–1 · Sunday, Nov 24".
+/// The result badge, "Win vs Dragapult" and "2–1 · Sun, Nov 24, 2026".
 struct MatchDetailHeaderView: View {
     private enum Constants {
         static let badgeSide: CGFloat = 64
@@ -16,7 +16,7 @@ struct MatchDetailHeaderView: View {
             MatchResultBadge(result: match.result)
                 .frame(width: badgeSide, height: badgeSide)
             Text(headline)
-                .font(.title2.bold())
+                .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
             Text(subtitle)
                 .font(.subheadline)
@@ -39,7 +39,7 @@ struct MatchDetailHeaderView: View {
         if !match.games.isEmpty {
             parts.append(WinLossRecord(match.games.map(\.result)).scoreText)
         }
-        parts.append(match.date.formatted(date: .complete, time: .omitted))
+        parts.append(match.date.formatted(.playDay))
         return parts.joined(separator: TextSeparator.middleDot)
     }
 }

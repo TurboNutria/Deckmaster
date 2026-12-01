@@ -42,8 +42,7 @@ struct DeckRecordSection: View {
         return VStack(alignment: .leading, spacing: Constants.spacing) {
             layout {
                 Text(stats.record.recordText)
-                    .font(.title.bold())
-                    .monospacedDigit()
+                    .font(.title.weight(.semibold).monospaced())
                 if !stacked { Spacer() }
                 HStack {
                     Text(.deckDetailStatsButton)

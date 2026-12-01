@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A deck version's testing record, and its win rate once there are enough
-/// matches to mean something.
+/// A deck version's win rate, once there are enough matches to mean
+/// something, then its record in mono, as matchups read.
 struct TestingVersionRow: View {
     let version: TestingVersionRecord
 
@@ -12,11 +12,12 @@ struct TestingVersionRow: View {
             Spacer()
             if version.showsWinRate, let winRate = version.record.winRate {
                 Text(winRate, format: .wholePercent)
-                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
             Text(version.record.recordText)
+                .monospaced()
+                .foregroundStyle(.secondary)
         }
-        .monospacedDigit()
         .accessibilityElement(children: .combine)
     }
 }

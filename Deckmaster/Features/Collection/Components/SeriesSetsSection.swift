@@ -4,7 +4,7 @@ import SwiftUI
 struct SeriesSetsSection: View {
     private enum Constants {
         static let tileWidth: CGFloat = 160
-        static let spacing: CGFloat = 10
+        static let spacing: CGFloat = 12
         static let gridSpacing: CGFloat = 12
     }
 
@@ -17,7 +17,7 @@ struct SeriesSetsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.spacing) {
             Text(name)
-                .font(.title2.bold())
+                .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Constants.gridSpacing)], spacing: Constants.gridSpacing) {
                 ForEach(sortedSets) { set in
