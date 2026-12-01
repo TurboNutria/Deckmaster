@@ -2733,6 +2733,210 @@
         }
       }
     },
+    "deckSuggestions.add.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %lld"
+          }
+        }
+      }
+    },
+    "deckSuggestions.cut.item" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "deckSuggestions.cuts.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuts %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita %@."
+          }
+        }
+      }
+    },
+    "deckSuggestions.fewLists.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There aren’t enough recent community lists of this archetype to suggest staples."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay suficientes listas recientes de la comunidad de este arquetipo para sugerir cartas clave."
+          }
+        }
+      }
+    },
+    "deckSuggestions.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerencias"
+          }
+        }
+      }
+    },
+    "deckSuggestions.missingPreEvolution.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evolves from %@, which the deck doesn’t play."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evoluciona de %@, que no está en el mazo."
+          }
+        }
+      }
+    },
+    "deckSuggestions.mulligan.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %1$lld Basic Pokémon, about %2$@ of opening hands have none."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$lld Pokémon Básicos, en torno al %2$@ de las manos iniciales no tienen ninguno."
+          }
+        }
+      }
+    },
+    "deckSuggestions.mulligan.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few Basic Pokémon"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pocos Pokémon Básicos"
+          }
+        }
+      }
+    },
+    "deckSuggestions.noArchetype.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a Limitless archetype in the deck’s settings to compare it with community lists."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon un arquetipo de Limitless en los ajustes del mazo para compararlo con las listas de la comunidad."
+          }
+        }
+      }
+    },
+    "deckSuggestions.none.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to suggest right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que sugerir por ahora."
+          }
+        }
+      }
+    },
+    "deckSuggestions.staple.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld community lists play %3$lld; this deck plays %4$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld listas de la comunidad juegan %3$lld; este mazo juega %4$lld."
+          }
+        }
+      }
+    },
+    "deckSuggestions.swap.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
+          }
+        }
+      }
+    },
     "deckVersions.added.header" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3168,6 +3372,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar lista"
+          }
+        }
+      }
+    },
+    "error.cardNotFound.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That card isn’t in the catalog."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa carta no está en el catálogo."
           }
         }
       }

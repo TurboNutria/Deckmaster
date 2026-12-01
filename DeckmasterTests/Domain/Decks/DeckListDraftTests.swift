@@ -42,4 +42,13 @@ struct DeckListDraftTests {
         #expect(draft.entries.map(\.cardID) == ["sv06-128", "sve-5"])
         #expect(draft.count(of: "sv06-128") == 8)
     }
+
+    @Test func cuttingANameTakesFromItsLastPrintingsFirst() {
+        var draft = DeckListDraft([.trainer("Iono", 2, id: "sv02-185"), .pokemon("Dreepy", 4, id: "sv06-128"), .trainer("Iono", 2, id: "sv04-254")])
+
+        draft.cut(3, named: "IONO")
+
+        #expect(draft.entries.map(\.cardID) == ["sv02-185", "sv06-128"])
+        #expect(draft.count(of: "sv02-185") == 1)
+    }
 }

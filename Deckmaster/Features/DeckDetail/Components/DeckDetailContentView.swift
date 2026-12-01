@@ -32,6 +32,8 @@ struct DeckDetailContentView: View {
     @Query private var catalog: [CatalogCard]
     @Query private var sets: [CatalogSet]
     @Query private var owned: [OwnedCard]
+    /// The archetype's community lists in the deck's format, for staples.
+    @Query private var communityLists: [CachedDeckList]
     @State private var headerGeometry = HeaderGeometry()
     @State private var sheet: DeckDetailSheet?
     @State private var isConfirmingDelete = false
@@ -44,6 +46,9 @@ struct DeckDetailContentView: View {
         self.viewModel = viewModel
         let cardIDs = cards.map(\.cardID) + [deck.heroCardID, deck.backdropCardID].compactMap(\.self)
         _catalog = Query(filter: #Predicate<CatalogCard> { cardIDs.contains($0.cardID) })
+        let archetypeID = deck.archetypeID ?? ""
+        let formatRaw = deck.formatRaw
+        _communityLists = Query(filter: #Predicate<CachedDeckList> { $0.archetypeID == archetypeID && $0.formatRaw == formatRaw })
     }
 
     var body: some View {
@@ -74,6 +79,18 @@ struct DeckDetailContentView: View {
                         }
                         GlassSection(title: Text(.deckDetailCollectionHeader), titleStyle: theme.secondaryText) {
                             DeckCollectionRow(cardCount: data.cardCount, missingCount: data.missingCount)
+                        }
+                        DeckSuggestionsSection(
+                            data: DeckSuggestionsViewData(
+                                entries: data.entries,
+                                catalog: catalog,
+                                communityLists: communityLists,
+                                hasLimitlessArchetype: deck.archetypeID.map { !$0.hasPrefix(CustomArchetype.idPrefix) } ?? false
+                            ),
+                            titleStyle: theme.secondaryText,
+                            applyingIDs: viewModel.applyingSuggestionIDs
+                        ) { suggestion in
+                            Task { await viewModel.apply(suggestion, to: listEntries, format: deck.format) }
                         }
                         ForEach(data.sections) { section in
                             DeckCardGridSection(section: section, titleStyle: theme.secondaryText) { action, cell in

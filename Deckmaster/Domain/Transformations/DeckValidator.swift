@@ -1,6 +1,6 @@
 /// Checks a deck against the construction rules of the Pokémon TCG.
 nonisolated enum DeckValidator {
-    private enum Constants {
+    enum Constants {
         static let deckSize = 60
         static let maxCopiesPerName = 4
         static let maxAceSpecs = 1
