@@ -28,6 +28,10 @@ struct SidebarDestinationView: View {
                 ContentUnavailableView(.rootChooseSectionLabel, systemImage: Constants.chooseSectionSymbol)
             }
         }
+        // A detail page keeps its view model in @State, so moving from one
+        // binder, deck or tournament to another must build a new page;
+        // otherwise its actions keep going to the first one.
+        .id(item)
         .containerBackground(.themeBackground, for: .navigation)
     }
 }
