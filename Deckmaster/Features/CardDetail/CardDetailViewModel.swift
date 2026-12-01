@@ -15,17 +15,23 @@ final class CardDetailViewModel {
     private let loadCardDetails: LoadCardDetailsUseCase
     private let setCardQuantity: SetCardQuantityUseCase
     private let setCardFeatured: SetCardFeaturedUseCase
+    private let createBinder: CreateBinderUseCase
+    private let addCardsToBinder: AddCardsToBinderUseCase
 
     init(
         cardID: String,
         loadCardDetails: LoadCardDetailsUseCase,
         setCardQuantity: SetCardQuantityUseCase,
-        setCardFeatured: SetCardFeaturedUseCase
+        setCardFeatured: SetCardFeaturedUseCase,
+        createBinder: CreateBinderUseCase,
+        addCardsToBinder: AddCardsToBinderUseCase
     ) {
         self.cardID = cardID
         self.loadCardDetails = loadCardDetails
         self.setCardQuantity = setCardQuantity
         self.setCardFeatured = setCardFeatured
+        self.createBinder = createBinder
+        self.addCardsToBinder = addCardsToBinder
     }
 
     convenience init(cardID: String, dependencies: AppDependencies) {
@@ -33,7 +39,9 @@ final class CardDetailViewModel {
             cardID: cardID,
             loadCardDetails: LoadCardDetailsUseCase(cardDetails: dependencies.cardDetails),
             setCardQuantity: SetCardQuantityUseCase(collection: dependencies.collection),
-            setCardFeatured: SetCardFeaturedUseCase(collection: dependencies.collection)
+            setCardFeatured: SetCardFeaturedUseCase(collection: dependencies.collection),
+            createBinder: CreateBinderUseCase(binders: dependencies.binders),
+            addCardsToBinder: AddCardsToBinderUseCase(binders: dependencies.binders)
         )
     }
 
@@ -58,6 +66,17 @@ final class CardDetailViewModel {
 
     func setFeatured(_ isFeatured: Bool) {
         perform { try setCardFeatured.execute(isFeatured, cardID: cardID) }
+    }
+
+    func addToBinder(_ binderID: UUID, card: CollectibleCard) {
+        perform { try addCardsToBinder.execute([card], binderID: binderID) }
+    }
+
+    func addToNewBinder(named name: String, card: CollectibleCard) {
+        perform {
+            let binderID = try createBinder.execute(name: name)
+            try addCardsToBinder.execute([card], binderID: binderID)
+        }
     }
 
     private func perform(_ write: () throws -> Void) {

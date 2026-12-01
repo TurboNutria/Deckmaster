@@ -43,6 +43,21 @@ enum SampleData {
         context.insert(TrainerProfile(name: "Aura"))
         try? context.save()
         seedDeck(context)
+        seedBinders(context)
+    }
+
+    /// One binder with a full cover and one with two cards, for the cover layouts.
+    private static func seedBinders(_ context: ModelContext) {
+        let binders = SwiftDataBinderRepository(context: context)
+        let card = { (number: Int) in
+            CollectibleCard(cardID: "me06-\(String(format: "%03d", number))", setID: "me06", name: "Card \(number)", functionalKey: nil)
+        }
+        if let favourites = try? binders.createBinder(name: "Favourites") {
+            try? binders.add((1...9).map(card), toBinder: favourites)
+        }
+        if let pair = try? binders.createBinder(name: "Pair") {
+            try? binders.add([card(10), card(11)], toBinder: pair)
+        }
     }
 
     /// A deck on its second version, after a casual match on the first, so

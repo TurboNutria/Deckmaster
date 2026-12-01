@@ -66,6 +66,10 @@
             argument = "-DeckmasterSampleData YES"
             isEnabled = "NO">
          </CommandLineArgument>
+         <CommandLineArgument
+            argument = "-DeckmasterInitializeCloudKitSchema YES"
+            isEnabled = "NO">
+         </CommandLineArgument>
       </CommandLineArguments>
    </LaunchAction>
    <ProfileAction

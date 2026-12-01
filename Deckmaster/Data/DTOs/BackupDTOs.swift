@@ -17,6 +17,8 @@ nonisolated struct BackupFile: Codable, Sendable, Equatable {
     var tournaments: [BackupTournament]
     var testingSessions: [BackupTestingSession]
     var matches: [BackupMatch]
+    /// Added after format 1 shipped: nil in older files.
+    var binders: [BackupBinder]?
 }
 
 nonisolated struct BackupProfile: Codable, Sendable, Equatable {
@@ -35,6 +37,24 @@ nonisolated struct BackupOwnedCard: Codable, Sendable, Equatable {
     var setID: String
     var name: String
     var functionalKey: String?
+    var addedAt: Date
+}
+
+nonisolated struct BackupBinder: Codable, Sendable, Equatable {
+    var uuid: UUID
+    var name: String
+    var coverCardIDs: [String]
+    var sortOrder: Int
+    var createdAt: Date
+    var updatedAt: Date
+    var cards: [BackupBinderCard]
+}
+
+nonisolated struct BackupBinderCard: Codable, Sendable, Equatable {
+    var cardID: String
+    var name: String
+    var setID: String
+    var position: Int
     var addedAt: Date
 }
 

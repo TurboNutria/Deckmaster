@@ -10,6 +10,7 @@ extension BackupImportSummary {
         if tournaments > 0 { parts.append(String(localized: .backupSummaryTournaments(tournaments))) }
         if testingSessions > 0 { parts.append(String(localized: .backupSummaryTestingSessions(testingSessions))) }
         if customArchetypes > 0 { parts.append(String(localized: .backupSummaryArchetypes(customArchetypes))) }
+        if binders > 0 { parts.append(String(localized: .backupSummaryBinders(binders))) }
         if ownedCardsAdded > 0 { parts.append(String(localized: .backupSummaryCardsAdded(ownedCardsAdded))) }
         if ownedCardsRaised > 0 { parts.append(String(localized: .backupSummaryCardsRaised(ownedCardsRaised))) }
         return parts.formatted(.list(type: .and))

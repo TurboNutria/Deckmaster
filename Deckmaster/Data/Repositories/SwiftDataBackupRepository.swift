@@ -3,7 +3,8 @@ import SwiftData
 
 /// Backups of the UserData store. Records are matched by their synced ids:
 /// decks, matches, tournaments and testing sessions by `uuid`, archetypes
-/// by id, owned cards by card and variant, and versions by deck and number.
+/// by id, owned cards by card and variant, binders by `uuid`, and versions
+/// by deck and number.
 final class SwiftDataBackupRepository: BackupRepository {
     private let context: ModelContext
 
@@ -52,6 +53,15 @@ final class SwiftDataBackupRepository: BackupRepository {
                     notes: match.notes, createdAt: match.createdAt, deckID: match.deckID, deckName: match.deckName,
                     version: reference(to: match.version), tournamentID: match.tournament?.uuid, round: match.round,
                     testingSessionID: match.testingSession?.uuid
+                )
+            },
+            binders: try context.fetch(FetchDescriptor<Binder>(sortBy: [SortDescriptor(\.sortOrder)])).map { binder in
+                BackupBinder(
+                    uuid: binder.uuid, name: binder.name, coverCardIDs: binder.coverCardIDs, sortOrder: binder.sortOrder,
+                    createdAt: binder.createdAt, updatedAt: binder.updatedAt,
+                    cards: binder.orderedCards.map {
+                        BackupBinderCard(cardID: $0.cardID, name: $0.name, setID: $0.setID, position: $0.position, addedAt: $0.addedAt)
+                    }
                 )
             }
         )
@@ -135,6 +145,12 @@ final class SwiftDataBackupRepository: BackupRepository {
             }
         }
 
+        let binderIDs = Set(try context.fetch(FetchDescriptor<Binder>()).map(\.uuid))
+        for binder in file.binders ?? [] where !binderIDs.contains(binder.uuid) {
+            summary.binders += 1
+            if applying { insert(binder) }
+        }
+
         let decks = try context.fetch(FetchDescriptor<Deck>())
         let deckIDs = Set(decks.map(\.uuid))
         var versions: [BackupVersionReference: DeckVersion] = [:]
@@ -208,6 +224,21 @@ final class SwiftDataBackupRepository: BackupRepository {
         new.functionalKey = card.functionalKey
         new.addedAt = card.addedAt
         return new
+    }
+
+    private func insert(_ binder: BackupBinder) {
+        let new = Binder(name: binder.name, sortOrder: binder.sortOrder)
+        new.uuid = binder.uuid
+        new.coverCardIDs = binder.coverCardIDs
+        new.createdAt = binder.createdAt
+        new.updatedAt = binder.updatedAt
+        context.insert(new)
+        for card in binder.cards {
+            let slot = BinderCard(cardID: card.cardID, name: card.name, setID: card.setID, position: card.position)
+            slot.addedAt = card.addedAt
+            context.insert(slot)
+            slot.binder = new
+        }
     }
 
     /// Returns the deck's versions by number, for matches and tournaments to link to.

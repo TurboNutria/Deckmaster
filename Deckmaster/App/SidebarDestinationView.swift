@@ -14,8 +14,8 @@ struct SidebarDestinationView: View {
             switch item {
             case .allSets:
                 CollectionView()
-            case .set(let id):
-                SetDetailView(setID: id)
+            case .binder(let id):
+                BinderDetailView(viewModel: BinderDetailViewModel(binderID: id, dependencies: dependencies))
             case .allDecks:
                 DecksView()
             case .deck(let id):

@@ -61,6 +61,8 @@ struct CardDetailContentView: View {
 
                     CardDecksSection(card: card, theme: theme)
 
+                    CardBindersSection(card: card, isOwned: total > 0, theme: theme, viewModel: viewModel)
+
                     if !printings.isEmpty {
                         GlassSection(title: Text(.cardDetailOtherPrintingsHeader), titleStyle: theme.secondaryText) {
                             OtherPrintingsRow(cards: printings, setsByID: setsByID, labelStyle: theme.secondaryText)

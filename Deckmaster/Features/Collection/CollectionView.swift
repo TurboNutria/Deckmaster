@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// "All sets": featured cards, then every era with its sets. Searching
+/// "All sets": featured cards, the binders, then every era with its sets. Searching
 /// replaces the content with results from the whole catalog.
 struct CollectionView: View {
     private enum Constants {
@@ -25,6 +25,7 @@ struct CollectionView: View {
                         if !featuredCardIDs.isEmpty {
                             FeaturedCardsSection(cardIDs: featuredCardIDs)
                         }
+                        BindersSection()
                         ForEach(series) { era in
                             if let sets = era.sets, !sets.isEmpty {
                                 SeriesSetsSection(name: era.name, sets: sets, progress: progress)

@@ -12,6 +12,8 @@ struct RouteDestinationView: View {
                 SetDetailView(setID: id)
             case .card(let id):
                 CardDetailView(viewModel: CardDetailViewModel(cardID: id, dependencies: dependencies))
+            case .binder(let id):
+                BinderDetailView(viewModel: BinderDetailViewModel(binderID: id, dependencies: dependencies))
             case .deck(let id):
                 DeckDetailView(viewModel: DeckDetailViewModel(deckID: id, dependencies: dependencies))
             case .deckVersions(let deckID):
