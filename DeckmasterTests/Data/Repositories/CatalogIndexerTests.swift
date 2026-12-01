@@ -78,6 +78,38 @@ struct CatalogIndexerTests {
         #expect(client.requests.value.filter { $0.hasPrefix("set-") }.isEmpty)
     }
 
+    @Test func artAddedLaterArrivesWithoutRefetchingTheSet() async throws {
+        try await indexer.indexCatalog()
+        let context = ModelContext(container)
+        let paldeaEvolved = try #require(try context.fetch(FetchDescriptor<CatalogSet>(predicate: #Predicate { $0.setID == "sv02" })).first)
+        paldeaEvolved.logoURL = nil
+        paldeaEvolved.symbolURL = nil
+        try context.save()
+        client.requests.value = []
+
+        try await indexer.indexCatalog()
+
+        let reloaded = try #require(try ModelContext(container).fetch(FetchDescriptor<CatalogSet>(predicate: #Predicate { $0.setID == "sv02" })).first)
+        #expect(reloaded.logoURL == URL(string: "https://assets.tcgdex.net/en/sv/sv02/logo"))
+        #expect(reloaded.symbolURL == URL(string: "https://assets.tcgdex.net/univ/sv/sv02/symbol"))
+        #expect(client.requests.value.filter { $0.hasPrefix("set-") }.isEmpty)
+    }
+
+    @Test func aBriefWithoutArtKeepsTheStoredArt() {
+        let set = CatalogSet(setID: "sv02", name: "Paldea Evolved")
+        let logo = URL(string: "https://assets.tcgdex.net/en/sv/sv02/logo")
+        set.logoURL = logo
+        let brief = TCGdexSetBrief(
+            id: "sv02", name: "Paldea Evolved", logo: nil, symbol: nil,
+            cardCount: TCGdexCardCount(official: 193, total: 279)
+        )
+
+        set.updateArt(from: brief)
+
+        #expect(set.logoURL == logo)
+        #expect(set.symbolURL == nil)
+    }
+
     @Test func reindexingKeepsDownloadedDetails() async throws {
         try await indexer.indexCatalog()
         let context = ModelContext(container)
