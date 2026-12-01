@@ -1,21 +1,26 @@
 import Observation
 
 /// The root's own work beyond navigation: the launch checks for new sets
-/// and for the week's archetypes, and tidying what iCloud brings.
+/// and for the week's archetypes, tidying what iCloud brings, and keeping
+/// Spotlight and Siri up to date with the decks.
 @Observable
 final class RootViewModel {
     private let refreshCatalog: RefreshCatalogUseCase
     private let refreshArchetypes: RefreshArchetypesUseCase
     private let mergeSyncedDuplicates: MergeSyncedDuplicatesUseCase
+    private let indexDecks: IndexDecksUseCase?
 
+    /// Without `indexDecks`, nothing reaches Spotlight (tests and previews).
     init(
         refreshCatalog: RefreshCatalogUseCase,
         refreshArchetypes: RefreshArchetypesUseCase,
-        mergeSyncedDuplicates: MergeSyncedDuplicatesUseCase
+        mergeSyncedDuplicates: MergeSyncedDuplicatesUseCase,
+        indexDecks: IndexDecksUseCase? = nil
     ) {
         self.refreshCatalog = refreshCatalog
         self.refreshArchetypes = refreshArchetypes
         self.mergeSyncedDuplicates = mergeSyncedDuplicates
+        self.indexDecks = indexDecks
     }
 
     convenience init(dependencies: AppDependencies) {
@@ -26,8 +31,14 @@ final class RootViewModel {
                 collection: dependencies.collection,
                 profiles: dependencies.profiles,
                 syncedChanges: dependencies.syncedChanges
-            )
+            ),
+            indexDecks: IndexDecksUseCase(shortcuts: dependencies.shortcuts, indexer: dependencies.deckIndexer)
         )
+    }
+
+    /// Run whenever the decks change.
+    func reindexDecks() async {
+        await indexDecks?.execute()
     }
 
     /// Both run together: neither needs the other.

@@ -9,6 +9,7 @@ struct RootSplitView: View {
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
     @Query(Self.anyIndexedSet) private var indexedSets: [CatalogSet]
+    @Query private var decks: [Deck]
     @State private var viewModel: RootViewModel
     @State private var isShowingOnboarding = false
 
@@ -41,6 +42,7 @@ struct RootSplitView: View {
             await viewModel.refreshIfStale()
         }
         .task { await viewModel.watchSyncedChanges() }
+        .task(id: deckIndexKey) { await viewModel.reindexDecks() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { viewModel.mergeDuplicates() }
         }
@@ -57,6 +59,12 @@ struct RootSplitView: View {
     /// profile and an index to be usable.
     private var needsOnboarding: Bool {
         profiles.isEmpty || indexedSets.isEmpty
+    }
+
+    /// What Spotlight and Siri show of the decks: a rename, an archive, a new
+    /// match or a new deck changes it.
+    private var deckIndexKey: [String] {
+        decks.map { "\($0.uuid) \($0.name) \($0.isArchived) \($0.lastPlayedAt?.timeIntervalSince1970 ?? 0)" }
     }
 
     /// One indexed set is enough to know the index exists.

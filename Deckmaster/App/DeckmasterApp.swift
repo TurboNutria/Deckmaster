@@ -1,3 +1,4 @@
+import AppIntents
 import OSLog
 import SwiftData
 import SwiftUI
@@ -14,18 +15,27 @@ struct DeckmasterApp: App {
     }
 
     @State private var dependencies: AppDependencies
-    @State private var navigation = NavigationModel()
+    @State private var navigation: NavigationModel
 
     init() {
+        let dependencies = Self.makeDependencies()
+        let navigation = NavigationModel()
+        _dependencies = State(initialValue: dependencies)
+        _navigation = State(initialValue: navigation)
+        // Siri and Shortcuts can launch the app without showing it, so intents
+        // find these before any view appears.
+        AppDependencyManager.shared.add(dependency: dependencies)
+        AppDependencyManager.shared.add(dependency: navigation)
+    }
+
+    private static func makeDependencies() -> AppDependencies {
         // Hosted unit tests launch the app too; keep them off the real stores.
         if ProcessInfo.processInfo.environment[Constants.testConfigurationKey] != nil {
-            _dependencies = State(initialValue: .inMemory)
-            return
+            return .inMemory
         }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: Constants.sampleDataKey) {
-            _dependencies = State(initialValue: SampleData.makeDependencies())
-            return
+            return SampleData.makeDependencies()
         }
         // Before the real container opens, so the two never mirror at once.
         if UserDefaults.standard.bool(forKey: Constants.initializeCloudKitSchemaKey) {
@@ -37,7 +47,7 @@ struct DeckmasterApp: App {
         }
         #endif
         do {
-            _dependencies = State(initialValue: try .live())
+            return try .live()
         } catch {
             fatalError("Could not open the stores: \(error)")
         }

@@ -23,6 +23,8 @@ final class AppDependencies {
     let syncedChanges: any SyncedChangesObserving
     let cloudImport: any CloudImportMonitoring
     let advisor: any DeckAdvising
+    let shortcuts: any ShortcutsReading
+    let deckIndexer: any DeckIndexing
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
@@ -38,6 +40,7 @@ final class AppDependencies {
         syncedChanges: any SyncedChangesObserving = StoreRemoteChanges(),
         cloudImport: any CloudImportMonitoring = CloudKitImportMonitor(containerIdentifier: nil),
         advisor: any DeckAdvising = FoundationModelsAdvisor(),
+        deckIndexer: any DeckIndexing = SpotlightDeckIndexer(),
         defaults: UserDefaults = .standard
     ) {
         self.modelContainer = modelContainer
@@ -62,6 +65,8 @@ final class AppDependencies {
         self.syncedChanges = syncedChanges
         self.cloudImport = cloudImport
         self.advisor = advisor
+        self.shortcuts = SwiftDataShortcutsReader(context: modelContainer.mainContext)
+        self.deckIndexer = deckIndexer
     }
 
     static func live() throws -> AppDependencies {
