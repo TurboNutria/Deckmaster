@@ -18,6 +18,12 @@ func userMessage(for error: any Error) -> LocalizedStringResource {
     if error is CatalogIndexError {
         return .errorCatalogIncompleteMessage
     }
+    if let error = error as? BackupError {
+        switch error {
+        case .unreadable: return .errorBackupUnreadableMessage
+        case .newerFormat: return .errorBackupNewerMessage
+        }
+    }
     if error as? DeckFixError == .cardNotFound {
         return .errorCardNotFoundMessage
     }

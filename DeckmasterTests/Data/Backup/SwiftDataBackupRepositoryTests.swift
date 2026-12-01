@@ -1,0 +1,130 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Deckmaster
+
+struct SwiftDataBackupRepositoryTests {
+    private let day = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func everythingComesBackInAnEmptyStore() throws {
+        let source = try Store()
+        let deckID = try source.fill(day: day)
+
+        let file = try BackupCodec.decode(BackupCodec.encode(try source.backups.export(at: day)))
+        let target = try Store()
+        let summary = try target.backups.importBackup(file)
+
+        #expect(summary == BackupImportSummary(
+            addsProfile: true, decks: 1, matches: 3, tournaments: 1, testingSessions: 1,
+            customArchetypes: 1, ownedCardsAdded: 2, ownedCardsRaised: 0
+        ))
+        let context = target.context
+        let profile = try #require(try context.fetch(FetchDescriptor<TrainerProfile>()).first)
+        #expect(profile.name == "Aura")
+        #expect(profile.avatarPhoto == Data([1, 2, 3]))
+        #expect(try context.fetch(FetchDescriptor<OwnedCard>()).map(\.quantity).sorted() == [1, 3])
+        #expect(try context.fetch(FetchDescriptor<CustomArchetype>()).map(\.archetypeID) == ["custom-zekrom"])
+
+        let deck = try #require(try context.fetch(FetchDescriptor<Deck>()).first)
+        #expect(deck.uuid == deckID)
+        #expect(deck.archetypeID == "custom-zekrom")
+        #expect((deck.versions ?? []).map(\.number).sorted() == [1, 2])
+        #expect(deck.currentVersion?.sortedCards.map(\.cardID) == ["sv06-128", "sv02-185"])
+        #expect(deck.record == WinLossRecord(wins: 1, losses: 1), "Matches link back to their versions")
+
+        let tournament = try #require(try context.fetch(FetchDescriptor<Tournament>()).first)
+        #expect(tournament.name == "Cup")
+        #expect(tournament.version?.number == 2)
+        #expect(tournament.record == WinLossRecord(losses: 1))
+        let session = try #require(try context.fetch(FetchDescriptor<TestingSession>()).first)
+        #expect(session.record == WinLossRecord(ties: 1))
+    }
+
+    @Test func importAddsAndNeverReplaces() throws {
+        let source = try Store()
+        let deckID = try source.fill(day: day)
+        let file = try source.backups.export(at: day)
+
+        let target = try Store()
+        let context = target.context
+        context.insert(TrainerProfile(name: "Someone else"))
+        context.insert(OwnedCard(cardID: "sv06-128", variant: .normal, quantity: 1))
+        context.insert(OwnedCard(cardID: "sv02-185", variant: .reverse, quantity: 5))
+        let renamed = Deck(name: "Renamed here", format: .standard)
+        renamed.uuid = deckID
+        context.insert(renamed)
+        try context.save()
+
+        let summary = try target.backups.importBackup(file)
+
+        #expect(!summary.addsProfile)
+        #expect(summary.decks == 0)
+        #expect(summary.ownedCardsRaised == 1, "3 Dreepy beat 1; 5 Iono stay")
+        #expect(try context.fetch(FetchDescriptor<TrainerProfile>()).map(\.name) == ["Someone else"])
+        #expect(try context.fetch(FetchDescriptor<Deck>()).map(\.name) == ["Renamed here"])
+        let quantities = try context.fetch(FetchDescriptor<OwnedCard>()).reduce(into: [String: Int]()) { $0[$1.cardID] = $1.quantity }
+        #expect(quantities == ["sv06-128": 3, "sv02-185": 5])
+    }
+
+    @Test func theSummaryChangesNothingAndASecondImportAddsNothing() throws {
+        let source = try Store()
+        try source.fill(day: day)
+        let file = try source.backups.export(at: day)
+        let target = try Store()
+
+        let preview = try target.backups.summary(of: file)
+        #expect(try target.context.fetchCount(FetchDescriptor<Match>()) == 0)
+
+        let imported = try target.backups.importBackup(file)
+        #expect(imported == preview)
+        #expect(try target.backups.summary(of: file).isEmpty)
+    }
+
+    @Test func otherFilesAreTurnedAway() throws {
+        #expect(throws: BackupError.unreadable) { try BackupCodec.decode(Data("not json".utf8)) }
+        #expect(throws: BackupError.unreadable) { try BackupCodec.decode(Data(#"{"format":"other","formatVersion":1}"#.utf8)) }
+        #expect(throws: BackupError.newerFormat) {
+            try BackupCodec.decode(Data(#"{"format":"deckmaster-backup","formatVersion":99}"#.utf8))
+        }
+    }
+
+    /// An in-memory store with its repositories.
+    private struct Store {
+        let context: ModelContext
+        let backups: SwiftDataBackupRepository
+
+        init() throws {
+            context = ModelContext(try StoreFactory.makeContainer(at: .inMemory))
+            backups = SwiftDataBackupRepository(context: context)
+        }
+
+        /// A profile, a collection, a custom archetype, a deck on v2, a casual
+        /// win on v1, a tournament round lost on v2 and a testing tie.
+        @discardableResult
+        func fill(day: Date) throws -> UUID {
+            let profile = TrainerProfile(name: "Aura")
+            profile.avatarPhoto = Data([1, 2, 3])
+            context.insert(profile)
+            context.insert(OwnedCard(cardID: "sv06-128", variant: .normal, quantity: 3))
+            context.insert(OwnedCard(cardID: "sv02-185", variant: .reverse, quantity: 1))
+            let archetype = CustomArchetype(name: "Zekrom Box")
+            archetype.archetypeID = "custom-zekrom"
+            context.insert(archetype)
+            try context.save()
+
+            let decks = SwiftDataDeckRepository(context: context)
+            let play = SwiftDataPlayRepository(context: context)
+            let deckID = try decks.createDeck(name: "Dragapult", format: .standard, cards: [.pokemon("Dreepy", 4, id: "sv06-128")])
+            var settings = DeckSettings(name: "Dragapult", format: .standard)
+            settings.archetypeID = "custom-zekrom"
+            try decks.updateSettings(settings, deckID: deckID)
+            try play.logMatch(MatchDraft(date: day, result: .win, deckID: deckID))
+            try decks.saveList([.pokemon("Dreepy", 4, id: "sv06-128"), .trainer("Iono", 4, id: "sv02-185")], deckID: deckID)
+            let cup = try play.createTournament(TournamentDraft(name: "Cup", date: day, category: .leagueCup, deckID: deckID))
+            try play.logMatch(MatchDraft(date: day, result: .loss, tournamentID: cup, round: 1))
+            let session = try play.createTestingSession(TestingSessionDraft(name: "Testing", date: day, deckID: deckID))
+            try play.logMatch(MatchDraft(date: day, result: .tie, testingSessionID: session))
+            return deckID
+        }
+    }
+}
