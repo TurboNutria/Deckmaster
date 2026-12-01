@@ -1306,6 +1306,23 @@
         }
       }
     },
+    "cardDetail.banned.value" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banned"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prohibida"
+          }
+        }
+      }
+    },
     "cardDetail.enlargeImage.button" : {
       "extractionState" : "manual",
       "localizations" : {

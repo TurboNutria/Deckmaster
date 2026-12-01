@@ -59,6 +59,8 @@ struct CardDetailContentView: View {
                         }
                     }
 
+                    CardDecksSection(card: card, theme: theme)
+
                     if !printings.isEmpty {
                         GlassSection(title: Text(.cardDetailOtherPrintingsHeader), titleStyle: theme.secondaryText) {
                             OtherPrintingsRow(cards: printings, setsByID: setsByID, labelStyle: theme.secondaryText)

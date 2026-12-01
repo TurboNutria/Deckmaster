@@ -25,6 +25,17 @@
         }
       }
     },
+    "Deckmaster Backup" : {
+      "comment" : "The name of the .deckmaster backup file type, shown in Files.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de Deckmaster"
+          }
+        }
+      }
+    },
     "NSCameraUsageDescription" : {
       "comment" : "Shown when the app asks for camera access to scan cards.",
       "extractionState" : "extracted_with_value",
