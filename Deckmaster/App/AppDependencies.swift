@@ -25,6 +25,7 @@ final class AppDependencies {
     let advisor: any DeckAdvising
     let shortcuts: any ShortcutsReading
     let deckIndexer: any DeckIndexing
+    let backups: any BackupRepository
 
     static let scratchSuiteName = "dev.byaura.Deckmaster.scratch"
 
@@ -67,6 +68,7 @@ final class AppDependencies {
         self.advisor = advisor
         self.shortcuts = SwiftDataShortcutsReader(context: modelContainer.mainContext)
         self.deckIndexer = deckIndexer
+        self.backups = SwiftDataBackupRepository(context: modelContainer.mainContext)
     }
 
     static func live() throws -> AppDependencies {

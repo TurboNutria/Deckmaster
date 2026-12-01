@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     private enum Constants {
         static let archetypesSymbol = "square.stack.3d.up"
+        static let backupSymbol = "externaldrive"
     }
 
     @State private var viewModel: SettingsViewModel
@@ -54,6 +55,13 @@ struct SettingsView: View {
                         Text(.settingsCatalogHeader)
                     } footer: {
                         Text(.settingsCatalogFooter)
+                    }
+                    Section(.settingsDataHeader) {
+                        NavigationLink {
+                            BackupSettingsView(viewModel: BackupSettingsViewModel(dependencies: dependencies))
+                        } label: {
+                            Label(.backupTitle, systemImage: Constants.backupSymbol)
+                        }
                     }
                     SettingsAboutSection()
                 }
