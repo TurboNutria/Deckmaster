@@ -16,6 +16,7 @@ struct DeckDetailContentView: View {
         static let moreSymbol = "ellipsis"
         static let copySymbol = "doc.on.doc"
         static let shareSymbol = "square.and.arrow.up"
+        static let imageSymbol = "photo"
         static let versionsSymbol = "clock.arrow.circlepath"
         static let statsSymbol = "chart.xyaxis.line"
         static let logMatchSymbol = "plus.circle"
@@ -34,6 +35,9 @@ struct DeckDetailContentView: View {
     @Query private var owned: [OwnedCard]
     /// The archetype's community lists in the deck's format, for staples.
     @Query private var communityLists: [CachedDeckList]
+    /// The deck's archetype, whichever kind it is, for the shared image.
+    @Query private var cachedArchetypes: [CachedArchetype]
+    @Query private var customArchetypes: [CustomArchetype]
     @State private var headerGeometry = HeaderGeometry()
     @State private var sheet: DeckDetailSheet?
     @State private var isConfirmingDelete = false
@@ -49,6 +53,8 @@ struct DeckDetailContentView: View {
         let archetypeID = deck.archetypeID ?? ""
         let formatRaw = deck.formatRaw
         _communityLists = Query(filter: #Predicate<CachedDeckList> { $0.archetypeID == archetypeID && $0.formatRaw == formatRaw })
+        _cachedArchetypes = Query(filter: #Predicate<CachedArchetype> { $0.archetypeID == archetypeID })
+        _customArchetypes = Query(filter: #Predicate<CustomArchetype> { $0.archetypeID == archetypeID })
     }
 
     var body: some View {
@@ -136,7 +142,7 @@ struct DeckDetailContentView: View {
             Text(.deckDetailDeleteMessage)
         }
         .sheet(item: $sheet) { sheet in
-            sheetContent(sheet, entries: data.entries)
+            sheetContent(sheet, data: data)
         }
         .task(id: cards.map(\.cardID)) {
             await viewModel.loadDetails(for: cards.map(\.cardID))
@@ -152,6 +158,7 @@ struct DeckDetailContentView: View {
                 ShareLink(item: exportText, subject: Text(deck.name)) {
                     Label(.deckDetailShareListButton, systemImage: Constants.shareSymbol)
                 }
+                Button(.deckImageTitle, systemImage: Constants.imageSymbol) { sheet = .shareImage }
             }
             Section {
                 NavigationLink(value: Route.deckStats(deckID: deck.uuid)) {
@@ -174,7 +181,7 @@ struct DeckDetailContentView: View {
     }
 
     @ViewBuilder
-    private func sheetContent(_ sheet: DeckDetailSheet, entries: [DeckEntry]) -> some View {
+    private func sheetContent(_ sheet: DeckDetailSheet, data: DeckDetailViewData) -> some View {
         switch sheet {
         case .changePrinting(let cardID):
             PrintingPickerView(cardID: cardID, viewModel: PrintingPickerViewModel(dependencies: dependencies)) { picked in
@@ -186,12 +193,26 @@ struct DeckDetailContentView: View {
             }
         case .editList:
             EditDeckListView(viewModel: viewModel.makeEditList(
-                entries: entries,
+                entries: data.entries,
                 format: deck.format,
                 hasMatches: (deck.currentVersion?.matchCount ?? .zero) > .zero
             ))
         case .logMatch:
             LogMatchView(viewModel: .new(dependencies: dependencies, deckID: deck.uuid))
+        case .shareImage:
+            let hero = card(deck.heroCardID)
+            DeckImageView(viewModel: DeckImageViewModel(
+                content: DeckImageContent(
+                    name: deck.name,
+                    format: deck.format,
+                    archetypeName: customArchetypes.first?.name ?? cachedArchetypes.first?.name,
+                    record: deck.record,
+                    hue: hero?.hue ?? .colorless,
+                    heroImageBaseURL: hero?.imageBaseURL,
+                    sections: data.sections
+                ),
+                dependencies: dependencies
+            ))
         case .settings:
             DeckSettingsView(viewModel: viewModel.makeSettings(
                 DeckSettings(
