@@ -14,7 +14,7 @@ struct BinderPickerCardCell: View {
     let isInBinder: Bool
 
     var body: some View {
-        CardImageView(imageBaseURL: item.imageBaseURL)
+        CardImageView(imageBaseURL: item.imageBaseURL, cardName: item.name)
             .overlay(alignment: .bottom) {
                 if item.imageBaseURL == nil {
                     Text(item.name)

@@ -13,9 +13,10 @@ struct CardThumbnailView: View {
 
     let imageBaseURL: URL?
     let quantity: Int
+    var cardName: String?
 
     var body: some View {
-        CardImageView(imageBaseURL: imageBaseURL)
+        CardImageView(imageBaseURL: imageBaseURL, cardName: cardName)
             .saturation(quantity > 0 ? Constants.ownedSaturation : Constants.missingSaturation)
             .opacity(quantity > 0 ? Constants.ownedOpacity : Constants.missingOpacity)
             .overlay(alignment: .topTrailing) {

@@ -15,7 +15,7 @@ struct FeaturedCardCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.spacing) {
-            CardImageView(imageBaseURL: card.imageBaseURL)
+            CardImageView(imageBaseURL: card.imageBaseURL, cardName: card.name)
             VStack(alignment: .leading, spacing: Constants.textSpacing) {
                 Text(card.name)
                     .font(.footnote.weight(.semibold))

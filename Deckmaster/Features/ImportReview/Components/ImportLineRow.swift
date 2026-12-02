@@ -18,7 +18,7 @@ struct ImportLineRow: View {
     var body: some View {
         let resolved = line.resolved
         HStack(spacing: Constants.spacing) {
-            CardImageView(imageBaseURL: resolved.imageBaseURL)
+            CardImageView(imageBaseURL: resolved.imageBaseURL, cardName: resolved.entry?.name ?? resolved.line.name)
                 .frame(width: thumbnailWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Constants.textSpacing) {

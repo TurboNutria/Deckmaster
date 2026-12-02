@@ -26,7 +26,7 @@ struct DeckHeroCell: View {
 
     var body: some View {
         HStack(spacing: Constants.spacing) {
-            CardImageView(imageBaseURL: card(deck.heroCardID)?.imageBaseURL)
+            CardImageView(imageBaseURL: card(deck.heroCardID)?.imageBaseURL, cardName: card(deck.heroCardID)?.name)
                 .frame(width: cardWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Constants.textSpacing) {

@@ -49,7 +49,7 @@ struct DeckCardChoiceView: View {
                         Button {
                             choose(cardID)
                         } label: {
-                            CardImageView(imageBaseURL: byID[cardID]?.imageBaseURL)
+                            CardImageView(imageBaseURL: byID[cardID]?.imageBaseURL, cardName: byID[cardID]?.name)
                                 .overlay(alignment: .topLeading) {
                                     if isSelected {
                                         Image(systemName: Constants.selectedSymbol)

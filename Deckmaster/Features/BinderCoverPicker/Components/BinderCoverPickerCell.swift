@@ -16,7 +16,7 @@ struct BinderCoverPickerCell: View {
     @ScaledMetric(relativeTo: .caption) private var badgeSide = Constants.badgeSide
 
     var body: some View {
-        CardImageView(imageBaseURL: item.imageBaseURL)
+        CardImageView(imageBaseURL: item.imageBaseURL, cardName: item.name)
             .overlay(alignment: .bottom) {
                 // TCGdex has no art for some cards, such as recent basic Energy.
                 if item.imageBaseURL == nil {

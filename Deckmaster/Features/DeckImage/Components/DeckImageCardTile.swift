@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One card in the image with "×4"; its name on a plain tile when the art
-/// isn't available.
+/// isn't available, or its type's token for a basic Energy.
 struct DeckImageCardTile: View {
     private enum Constants {
         static let cornerRadius: CGFloat = 3
@@ -16,6 +16,8 @@ struct DeckImageCardTile: View {
         /// Keeps the name clear of the count badge.
         static let nameBottomPadding: CGFloat = 16
         static let badgeOpacity = 0.7
+        /// Of the tile's width.
+        static let energyTokenScale: CGFloat = 0.5
     }
 
     let card: DeckImageContent.Card
@@ -31,13 +33,21 @@ struct DeckImageCardTile: View {
                 RoundedRectangle(cornerRadius: Constants.cornerRadius)
                     .fill(.fill.secondary)
                     .overlay {
-                        Text(card.name)
-                            .font(.system(size: Constants.nameFontSize, weight: .semibold))
-                            .multilineTextAlignment(.center)
-                            .lineLimit(Constants.nameLines)
-                            .minimumScaleFactor(Constants.nameScale)
-                            .padding(Constants.namePadding)
-                            .padding(.bottom, Constants.nameBottomPadding)
+                        if let energyType {
+                            GeometryReader { proxy in
+                                EnergyTokenView(type: energyType)
+                                    .frame(width: proxy.size.width * Constants.energyTokenScale)
+                                    .frame(width: proxy.size.width, height: proxy.size.height)
+                            }
+                        } else {
+                            Text(card.name)
+                                .font(.system(size: Constants.nameFontSize, weight: .semibold))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(Constants.nameLines)
+                                .minimumScaleFactor(Constants.nameScale)
+                                .padding(Constants.namePadding)
+                                .padding(.bottom, Constants.nameBottomPadding)
+                        }
                     }
             }
         }
@@ -53,5 +63,10 @@ struct DeckImageCardTile: View {
                 .foregroundStyle(.white)
                 .padding(Constants.badgePadding)
         }
+    }
+
+    /// TCGdex has no art for recent basic Energy, so it gets its type's token.
+    private var energyType: CardHue? {
+        CardHue.basicEnergyTypes(inCardsNamed: [card.name])?.first
     }
 }

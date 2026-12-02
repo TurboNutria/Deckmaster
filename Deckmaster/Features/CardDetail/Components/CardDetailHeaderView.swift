@@ -19,17 +19,24 @@ struct CardDetailHeaderView: View {
 
     var body: some View {
         VStack(spacing: Constants.spacing) {
-            Button {
-                isShowingImage = true
-            } label: {
-                CardImageView(imageBaseURL: card.imageBaseURL, quality: .high)
+            Group {
+                if card.imageBaseURL != nil {
+                    Button {
+                        isShowingImage = true
+                    } label: {
+                        image
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(.cardDetailEnlargeImageButton))
+                } else {
+                    // Not a disabled button: that would dim a basic Energy's token.
+                    image
+                        .accessibilityHidden(true)
+                }
             }
-            .buttonStyle(.plain)
             .matchedTransitionSource(id: card.cardID, in: imageTransition)
             .frame(maxWidth: imageWidth)
             .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffset)
-            .disabled(card.imageBaseURL == nil)
-            .accessibilityLabel(Text(.cardDetailEnlargeImageButton))
             Text(card.name)
                 .font(.title2.bold())
                 .multilineTextAlignment(.center)
@@ -44,6 +51,10 @@ struct CardDetailHeaderView: View {
             CardImageViewer(cardName: card.name, imageBaseURL: card.imageBaseURL)
                 .navigationTransition(.zoom(sourceID: card.cardID, in: imageTransition))
         }
+    }
+
+    private var image: some View {
+        CardImageView(imageBaseURL: card.imageBaseURL, quality: .high, cardName: card.name)
     }
 
     private var subtitle: String {

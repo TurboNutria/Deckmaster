@@ -30,7 +30,7 @@ struct ScanMatchView: View {
             let set = sets.first { $0.setID == card.setID }
             VStack(alignment: .leading, spacing: Constants.spacing) {
                 HStack(spacing: Constants.spacing) {
-                    CardImageView(imageBaseURL: card.imageBaseURL)
+                    CardImageView(imageBaseURL: card.imageBaseURL, cardName: card.name)
                         .frame(width: thumbnailWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Constants.titleSpacing) {
