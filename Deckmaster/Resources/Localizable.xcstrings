@@ -8385,13 +8385,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All sets"
+            "value" : "My Collection"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todas las expansiones"
+            "value" : "Mi Colección"
           }
         }
       }
