@@ -8,25 +8,13 @@ struct DeckCardCell: View {
         static let badgeHorizontalPadding: CGFloat = 5
         static let badgeVerticalPadding: CGFloat = 2
         static let namePadding: CGFloat = 8
-        /// Of the card's width.
-        static let energyTokenScale: CGFloat = 0.5
         static let notLegalSymbol = "exclamationmark.triangle.fill"
     }
 
     let cell: DeckDetailViewData.Cell
 
     var body: some View {
-        CardImageView(imageBaseURL: cell.imageBaseURL)
-            .overlay {
-                // TCGdex has no art for recent basic Energy, so it gets its type's token.
-                if cell.imageBaseURL == nil, let type = CardHue.basicEnergyTypes(inCardsNamed: [cell.name])?.first {
-                    GeometryReader { proxy in
-                        EnergyTokenView(type: type)
-                            .frame(width: proxy.size.width * Constants.energyTokenScale)
-                            .frame(width: proxy.size.width, height: proxy.size.height)
-                    }
-                }
-            }
+        CardImageView(imageBaseURL: cell.imageBaseURL, cardName: cell.name)
             .overlay(alignment: .bottom) {
                 // TCGdex has no art for some cards, such as recent basic Energy.
                 if cell.imageBaseURL == nil {

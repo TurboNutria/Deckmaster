@@ -12,7 +12,7 @@ struct BinderCardCell: View {
     let item: BinderDetailViewData.Item
 
     var body: some View {
-        CardThumbnailView(imageBaseURL: item.imageBaseURL, quantity: item.quantity)
+        CardThumbnailView(imageBaseURL: item.imageBaseURL, quantity: item.quantity, cardName: item.name)
             .overlay(alignment: .bottom) {
                 // TCGdex has no art for some cards, such as recent basic Energy.
                 if item.imageBaseURL == nil {

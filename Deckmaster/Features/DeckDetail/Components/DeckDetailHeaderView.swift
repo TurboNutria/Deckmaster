@@ -19,7 +19,7 @@ struct DeckDetailHeaderView: View {
     var body: some View {
         VStack(spacing: Constants.spacing) {
             if let hero {
-                CardImageView(imageBaseURL: hero.imageBaseURL, quality: .high)
+                CardImageView(imageBaseURL: hero.imageBaseURL, quality: .high, cardName: hero.name)
                     .frame(maxWidth: imageWidth)
                     .shadow(color: .black.opacity(Constants.shadowOpacity), radius: Constants.shadowRadius, y: Constants.shadowOffset)
                     .accessibilityHidden(true)
