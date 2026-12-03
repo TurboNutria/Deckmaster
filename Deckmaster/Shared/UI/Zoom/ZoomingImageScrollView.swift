@@ -1,3 +1,4 @@
+#if os(iOS)
 import UIKit
 
 /// Fits an image inside the safe area, then lets it be pinched, panned and
@@ -113,3 +114,4 @@ final class ZoomingImageScrollView: UIScrollView, UIScrollViewDelegate {
         zoom(to: target, animated: true)
     }
 }
+#endif

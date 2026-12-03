@@ -24,7 +24,7 @@ struct MatchDetailContentView: View {
             }
         }
         .navigationTitle(.matchDetailTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.matchDetailEditButton) { isEditing = true }

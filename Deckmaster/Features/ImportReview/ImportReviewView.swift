@@ -27,7 +27,7 @@ struct ImportReviewView: View {
         .themedGroupedList()
         .overlay { overlay }
         .navigationTitle(.importReviewTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(.importReviewCreateButton) {

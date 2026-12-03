@@ -57,7 +57,7 @@ struct LogMatchView: View {
             }
             .themedGroupedList()
             .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

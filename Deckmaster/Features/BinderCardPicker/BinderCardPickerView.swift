@@ -22,8 +22,8 @@ struct BinderCardPickerView: View {
             )
             .background(.themeGroupedBackground)
             .navigationTitle(.binderPickerTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.binderPickerSearchPrompt))
+            .inlineNavigationTitle()
+            .searchableAlwaysVisible(text: $searchText, prompt: Text(.binderPickerSearchPrompt))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton, role: .cancel) { dismiss() }

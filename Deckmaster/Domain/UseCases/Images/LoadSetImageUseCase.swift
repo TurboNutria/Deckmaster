@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 
 /// A set's logo or symbol, through the same cache as card art.
 struct LoadSetImageUseCase {
@@ -10,11 +9,11 @@ struct LoadSetImageUseCase {
     }
 
     /// Only what is already decoded in memory, so it can be shown without waiting.
-    func cached(baseURL: URL) -> UIImage? {
+    func cached(baseURL: URL) -> PlatformImage? {
         images.cachedImage(for: TCGdexAssets.setImage(baseURL))
     }
 
-    func execute(baseURL: URL) async throws -> UIImage {
+    func execute(baseURL: URL) async throws -> PlatformImage {
         try await images.image(for: TCGdexAssets.setImage(baseURL))
     }
 }

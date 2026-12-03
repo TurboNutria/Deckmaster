@@ -17,7 +17,7 @@ struct PasteDeckListView: View {
         TextEditor(text: $viewModel.pastedText)
             .font(.body.monospaced())
             .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
+            .noAutocapitalization()
             .scrollContentBackground(.hidden)
             .overlay(alignment: .topLeading) {
                 if viewModel.pastedText.isEmpty {
@@ -49,7 +49,7 @@ struct PasteDeckListView: View {
                 .padding()
             }
             .navigationTitle(.pasteListTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.pasteListReviewButton) { review = viewModel.makeReview() }

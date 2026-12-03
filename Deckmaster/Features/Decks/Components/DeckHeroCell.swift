@@ -58,7 +58,9 @@ struct DeckHeroCell: View {
         }
         .clipShape(.rect(cornerRadius: Constants.cornerRadius))
         .contentShape(.rect(cornerRadius: Constants.cornerRadius))
+        #if os(iOS)
         .contentShape(.contextMenuPreview, .rect(cornerRadius: Constants.cornerRadius))
+        #endif
         .accessibilityElement(children: .combine)
     }
 

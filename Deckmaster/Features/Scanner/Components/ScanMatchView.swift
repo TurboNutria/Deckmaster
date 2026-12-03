@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import SwiftData
 import SwiftUI
 
@@ -62,3 +64,4 @@ struct ScanMatchView: View {
         return [set?.name, code, ownedText].compactMap(\.self).joined(separator: TextSeparator.middleDot)
     }
 }
+#endif

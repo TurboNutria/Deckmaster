@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import SwiftUI
-import UIKit
 
 /// The shared image of a deck. Rendering doesn't wait for images to load,
 /// so every card's art is loaded first; a card whose art can't be had shows
@@ -10,7 +9,7 @@ import UIKit
 final class DeckImageViewModel {
     let content: DeckImageContent
     private(set) var state: LoadState = .idle
-    private(set) var images: [URL: UIImage] = [:]
+    private(set) var images: [URL: PlatformImage] = [:]
     /// Off by default: the list is what's being shared.
     var includesRecord = false
 
@@ -30,8 +29,8 @@ final class DeckImageViewModel {
         state = .loading
         let loadCardImage = loadCardImage
         let heroURL = content.heroImageBaseURL
-        var loaded: [URL: UIImage] = [:]
-        await withTaskGroup(of: (URL, UIImage?).self) { group in
+        var loaded: [URL: PlatformImage] = [:]
+        await withTaskGroup(of: (URL, PlatformImage?).self) { group in
             for url in content.imageBaseURLs {
                 group.addTask {
                     (url, try? await loadCardImage.execute(baseURL: url, quality: url == heroURL ? .high : .low))
@@ -46,7 +45,7 @@ final class DeckImageViewModel {
     }
 
     /// The canvas as a PNG, at the size it's shared.
-    func renderedImage(theme: AppTheme, colorScheme: ColorScheme) -> UIImage? {
+    func renderedImage(theme: AppTheme, colorScheme: ColorScheme) -> PlatformImage? {
         guard state == .loaded else { return nil }
         return DeckImageRenderer.render(
             content: content,

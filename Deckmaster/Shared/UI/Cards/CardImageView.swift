@@ -15,12 +15,12 @@ struct CardImageView: View {
     var cardName: String?
 
     @Environment(\.dependencies) private var dependencies
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFit()
             } else {

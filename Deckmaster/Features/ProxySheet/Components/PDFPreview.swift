@@ -2,10 +2,10 @@ import PDFKit
 import SwiftUI
 
 /// The proxy pages as PDFKit shows them, scrolled page by page.
-struct PDFPreview: UIViewRepresentable {
+struct PDFPreview {
     let data: Data
 
-    func makeUIView(context: Context) -> PDFView {
+    private func makePDFView() -> PDFView {
         let view = PDFView()
         view.autoScales = true
         view.displayMode = .singlePageContinuous
@@ -14,8 +14,20 @@ struct PDFPreview: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: PDFView, context: Context) {
+    private func update(_ view: PDFView) {
         guard view.document?.dataRepresentation() != data else { return }
         view.document = PDFDocument(data: data)
     }
 }
+
+#if os(iOS)
+extension PDFPreview: UIViewRepresentable {
+    func makeUIView(context: Context) -> PDFView { makePDFView() }
+    func updateUIView(_ view: PDFView, context: Context) { update(view) }
+}
+#else
+extension PDFPreview: NSViewRepresentable {
+    func makeNSView(context: Context) -> PDFView { makePDFView() }
+    func updateNSView(_ view: PDFView, context: Context) { update(view) }
+}
+#endif

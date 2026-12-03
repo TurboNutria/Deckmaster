@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import SwiftUI
 
 struct ScanTrayView: View {
@@ -41,3 +43,4 @@ struct ScanTrayView: View {
         }
     }
 }
+#endif

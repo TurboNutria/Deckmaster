@@ -81,7 +81,7 @@ struct CardDetailContentView: View {
             CardArtBackdropView(imageBaseURL: card.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
         }
         .navigationTitle(card.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 FeatureButton(isFeatured: owned.contains { $0.isFeatured }, isEnabled: total > 0) {

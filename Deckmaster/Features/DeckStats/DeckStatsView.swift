@@ -76,7 +76,7 @@ struct DeckStatsView: View {
             }
         }
         .navigationTitle(.deckStatsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private func filterSection(versions: [Int]) -> some View {

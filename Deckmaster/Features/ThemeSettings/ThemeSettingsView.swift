@@ -18,7 +18,7 @@ struct ThemeSettingsView: View {
         }
         .themedGroupedList()
         .navigationTitle(.themeSettingsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }
 

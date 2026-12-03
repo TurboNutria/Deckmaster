@@ -46,9 +46,9 @@ struct VenueSearchView: View {
                 }
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.venueSearchFieldPrompt))
+        .searchableAlwaysVisible(text: $query, prompt: Text(.venueSearchFieldPrompt))
         .navigationTitle(.tournamentEditorVenueLabel)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .task(id: query) {
             try? await Task.sleep(for: Constants.typingPause)
             guard !Task.isCancelled else { return }

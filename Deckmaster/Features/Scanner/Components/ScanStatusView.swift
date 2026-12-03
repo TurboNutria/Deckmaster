@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import SwiftUI
 
 /// A hint over the camera while no card is recognised.
@@ -27,3 +29,4 @@ struct ScanStatusView: View {
         }
     }
 }
+#endif

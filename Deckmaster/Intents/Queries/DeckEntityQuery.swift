@@ -37,9 +37,9 @@ struct DeckEntityQuery: EntityStringQuery {
     }
 }
 
-/// System-driven reindexing. Before iOS 27 the app's own indexing keeps
+/// System-driven reindexing. Before iOS 27 and macOS 27 the app's own indexing keeps
 /// Spotlight current.
-@available(iOS 27, *)
+@available(iOS 27, macOS 27, *)
 extension DeckEntityQuery: IndexedEntityQuery {
     // Off the main actor: the index description can't cross to it. Only the reads hop.
     nonisolated func reindexEntities(for identifiers: [UUID], indexDescription: CSSearchableIndexDescription) async throws {

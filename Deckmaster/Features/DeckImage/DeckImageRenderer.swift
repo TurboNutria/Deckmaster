@@ -11,17 +11,17 @@ enum DeckImageRenderer {
     /// In the chosen theme and appearance, so the image looks like the app it came from.
     static func render(
         content: DeckImageContent,
-        images: [URL: UIImage],
+        images: [URL: PlatformImage],
         includesRecord: Bool,
         theme: AppTheme,
         colorScheme: ColorScheme
-    ) -> UIImage? {
+    ) -> PlatformImage? {
         let canvas = DeckImageCanvas(content: content, images: images, includesRecord: includesRecord)
             .frame(width: Constants.width)
             .appTheme(theme)
             .environment(\.colorScheme, colorScheme)
         let renderer = ImageRenderer(content: canvas)
         renderer.scale = Constants.scale
-        return renderer.uiImage
+        return renderer.platformImage
     }
 }

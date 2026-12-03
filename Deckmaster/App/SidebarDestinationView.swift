@@ -32,6 +32,6 @@ struct SidebarDestinationView: View {
         // binder, deck or tournament to another must build a new page;
         // otherwise its actions keep going to the first one.
         .id(item)
-        .containerBackground(.themeBackground, for: .navigation)
+        .navigationBackground(.themeBackground)
     }
 }

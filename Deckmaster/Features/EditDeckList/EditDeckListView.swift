@@ -59,7 +59,7 @@ struct EditDeckListView: View {
             }
             .themedGroupedList()
             .navigationTitle(.editDeckListTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) {

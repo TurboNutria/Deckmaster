@@ -37,7 +37,7 @@ struct BackupSettingsView: View {
         }
         .themedGroupedList()
         .navigationTitle(.backupTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .fileExporter(
             isPresented: isExporting,
             document: viewModel.exportDocument,

@@ -19,7 +19,7 @@ struct DeckImageCanvas: View {
     }
 
     let content: DeckImageContent
-    let images: [URL: UIImage]
+    let images: [URL: PlatformImage]
     let includesRecord: Bool
 
     var body: some View {
@@ -63,7 +63,7 @@ struct DeckImageCanvas: View {
         return (DeckImageRenderer.Constants.width - Constants.padding * 2 - Constants.gridSpacing * (columns - 1)) / columns
     }
 
-    private func image(for url: URL?) -> UIImage? {
+    private func image(for url: URL?) -> PlatformImage? {
         url.flatMap { images[$0] }
     }
 

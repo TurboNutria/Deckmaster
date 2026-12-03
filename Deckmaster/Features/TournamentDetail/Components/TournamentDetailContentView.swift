@@ -62,7 +62,7 @@ struct TournamentDetailContentView: View {
         }
         .labeledContentStyle(RowLabeledContentStyle())
         .navigationTitle(tournament.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.matchDetailEditButton) { sheet = .edit }

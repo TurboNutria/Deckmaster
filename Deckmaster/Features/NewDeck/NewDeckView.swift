@@ -57,7 +57,7 @@ struct NewDeckView: View {
             }
             .themedGroupedList()
             .navigationTitle(.newDeckTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

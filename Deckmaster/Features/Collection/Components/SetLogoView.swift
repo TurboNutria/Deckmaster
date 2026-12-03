@@ -16,7 +16,7 @@ struct SetLogoView: View {
 
     @Environment(\.dependencies) private var dependencies
     @ScaledMetric(relativeTo: .headline) private var height = Constants.height
-    @State private var logo: UIImage?
+    @State private var logo: PlatformImage?
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -29,7 +29,7 @@ struct SetLogoView: View {
                     .opacity(logo == nil ? 1 : .zero)
             }
             if let logo {
-                Image(uiImage: logo)
+                Image(platformImage: logo)
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

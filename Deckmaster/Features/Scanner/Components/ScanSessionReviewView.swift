@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import SwiftUI
 
 /// Everything added since the scanner opened, with undo per line.
@@ -36,3 +38,4 @@ struct ScanSessionReviewView: View {
         }
     }
 }
+#endif

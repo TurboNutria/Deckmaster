@@ -91,7 +91,7 @@ struct BinderDetailContentView: View {
             }
         }
         .navigationTitle(binder.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.binderDetailAddCardsButton, systemImage: Constants.addSymbol) { sheet = .addCards }

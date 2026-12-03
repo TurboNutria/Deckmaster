@@ -47,9 +47,9 @@ struct CardDetailHeaderView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .fullScreenCover(isPresented: $isShowingImage) {
+        .fullScreenCoverOrSheet(isPresented: $isShowingImage) {
             CardImageViewer(cardName: card.name, imageBaseURL: card.imageBaseURL)
-                .navigationTransition(.zoom(sourceID: card.cardID, in: imageTransition))
+                .zoomTransition(sourceID: card.cardID, in: imageTransition)
         }
     }
 

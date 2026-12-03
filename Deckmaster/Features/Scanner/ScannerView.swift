@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import SwiftUI
 
 /// Full screen camera. Cards are added from the tray, or automatically in continuous mode.
@@ -56,3 +58,4 @@ struct ScannerView: View {
         .onDisappear { viewModel.stop() }
     }
 }
+#endif

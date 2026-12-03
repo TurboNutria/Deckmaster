@@ -24,7 +24,7 @@ struct FinishTournamentView: View {
             }
             .themedGroupedList()
             .navigationTitle(.finishTournamentTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

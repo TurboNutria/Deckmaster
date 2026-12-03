@@ -1,6 +1,6 @@
+import CoreGraphics
 import CoreImage
 import CoreImage.CIFilterBuiltins
-import UIKit
 
 /// The card's art blurred once into a soft wash, so scrolling only has to
 /// stretch a bitmap instead of blurring a view on every frame.
@@ -8,39 +8,52 @@ nonisolated enum CardBackdrop {
     nonisolated enum Constants {
         /// In pixels of the low-quality image, about 245 wide.
         static let blurRadius: Float = 10
+        static let bitsPerComponent = 8
     }
 
     @concurrent
-    static func make(from image: UIImage) async -> UIImage? {
-        guard let input = CIImage(image: image) else { return nil }
+    static func make(from image: PlatformImage) async -> PlatformImage? {
+        guard let bitmap = image.bitmap else { return nil }
+        return blurred(bitmap).map(PlatformImage.init(bitmap:))
+    }
+
+    private static func blurred(_ bitmap: CGImage) -> CGImage? {
+        let input = CIImage(cgImage: bitmap)
         let blur = CIFilter.gaussianBlur()
         // Clamping first keeps the edges from fading to transparent.
         blur.inputImage = input.clampedToExtent()
         blur.radius = Constants.blurRadius
-        guard let output = blur.outputImage?.cropped(to: input.extent),
-              let cgImage = CIContext().createCGImage(output, from: input.extent) else { return nil }
-        return UIImage(cgImage: cgImage)
+        guard let output = blur.outputImage?.cropped(to: input.extent) else { return nil }
+        return CIContext().createCGImage(output, from: input.extent)
     }
 
     /// A binder's cover cards laid out as the cover shows them, then blurred.
     /// Images not loaded are left out.
     @concurrent
-    static func makeCover(from images: [UIImage]) async -> UIImage? {
-        guard let first = images.first else { return nil }
-        guard images.count > 1 else { return await make(from: first) }
-        let cells = coverCells(count: images.count, cardSize: first.size)
+    static func makeCover(from images: [PlatformImage]) async -> PlatformImage? {
+        let bitmaps = images.compactMap(\.bitmap)
+        guard let first = bitmaps.first else { return nil }
+        guard bitmaps.count > 1 else { return blurred(first).map(PlatformImage.init(bitmap:)) }
+        let cells = coverCells(count: bitmaps.count, cardSize: CGSize(width: first.width, height: first.height))
         let canvas = cells.reduce(CGRect.null) { $0.union($1) }
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = first.scale
-        let composed = UIGraphicsImageRenderer(size: canvas.size, format: format).image { context in
-            for (image, cell) in zip(images, cells) {
-                context.cgContext.saveGState()
-                context.cgContext.clip(to: cell)
-                image.draw(in: aspectFilling(image.size, in: cell))
-                context.cgContext.restoreGState()
-            }
+        guard let context = CGContext(
+            data: nil,
+            width: Int(canvas.width),
+            height: Int(canvas.height),
+            bitsPerComponent: Constants.bitsPerComponent,
+            bytesPerRow: .zero,
+            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        for (bitmap, cell) in zip(bitmaps, cells) {
+            // The cells run top-down; Core Graphics draws bottom-up.
+            let flipped = CGRect(x: cell.minX, y: canvas.height - cell.maxY, width: cell.width, height: cell.height)
+            context.saveGState()
+            context.clip(to: flipped)
+            context.draw(bitmap, in: aspectFilling(CGSize(width: bitmap.width, height: bitmap.height), in: flipped))
+            context.restoreGState()
         }
-        return await make(from: composed)
+        return context.makeImage().flatMap(blurred).map(PlatformImage.init(bitmap:))
     }
 
     /// Where each card goes, edge to edge: two sit side by side, and three

@@ -95,9 +95,9 @@ struct ArchetypePickerView: View {
             .themedRowBackground()
         }
         .themedGroupedList()
-        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.archetypePickerSearchPrompt))
+        .searchableAlwaysVisible(text: $searchText, prompt: Text(.archetypePickerSearchPrompt))
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private var sections: ArchetypePickerSections {

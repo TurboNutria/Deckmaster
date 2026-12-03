@@ -30,6 +30,6 @@ struct RouteDestinationView: View {
                 TestingSessionDetailView(viewModel: TestingSessionDetailViewModel(sessionID: id, dependencies: dependencies))
             }
         }
-        .containerBackground(.themeBackground, for: .navigation)
+        .navigationBackground(.themeBackground)
     }
 }

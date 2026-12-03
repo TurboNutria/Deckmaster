@@ -73,7 +73,7 @@ struct ArchetypesSettingsView: View {
         }
         .themedGroupedList()
         .navigationTitle(.archetypesTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.archetypesNewButton, systemImage: Constants.newSymbol) {
