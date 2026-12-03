@@ -6,7 +6,9 @@ struct SidebarProfileFooter: View {
     private enum Constants {
         static let avatarSide: CGFloat = 28
         static let spacing: CGFloat = 8
-        static let padding: CGFloat = 12
+        /// Lines the avatar up with the rows' icons above it.
+        static let horizontalPadding: CGFloat = 20
+        static let verticalPadding: CGFloat = 12
     }
 
     let name: String
@@ -29,7 +31,8 @@ struct SidebarProfileFooter: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .padding(Constants.padding)
+        .padding(.horizontal, Constants.horizontalPadding)
+        .padding(.vertical, Constants.verticalPadding)
         .accessibilityHint(Text(.sidebarSettingsButton))
     }
 }

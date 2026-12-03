@@ -47,13 +47,21 @@ struct ArchetypesSettingsView: View {
                                 renameButton(choice)
                             }
                     }
+                    #if os(macOS)
+                    // The Settings window's toolbar holds its tabs, so the button sits here.
+                    newButton
+                    #endif
                 } header: {
                     Text(.archetypesYoursHeader)
                 } footer: {
                     if let actionError = viewModel.actionError {
                         Text(actionError).foregroundStyle(.red)
                     } else {
+                        #if os(macOS)
+                        Text(.archetypesYoursMacFooter)
+                        #else
                         Text(.archetypesYoursFooter)
+                        #endif
                     }
                 }
                 Section {
@@ -74,14 +82,11 @@ struct ArchetypesSettingsView: View {
         .themedGroupedList()
         .navigationTitle(.archetypesTitle)
         .inlineNavigationTitle()
+        #if os(iOS)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(.archetypesNewButton, systemImage: Constants.newSymbol) {
-                    newName = ""
-                    isNaming = true
-                }
-            }
+            ToolbarItem(placement: .primaryAction) { newButton }
         }
+        #endif
         .alert(.archetypesNewButton, isPresented: $isNaming) {
             TextField(.archetypesNamePlaceholder, text: $newName)
             Button(.commonCancelButton, role: .cancel) {}
@@ -124,6 +129,13 @@ struct ArchetypesSettingsView: View {
             Button(.archetypesDeleteButton, role: .destructive) { viewModel.delete(archetype.id) }
         } message: { _ in
             Text(.archetypesDeleteConfirmMessage)
+        }
+    }
+
+    private var newButton: some View {
+        Button(.archetypesNewButton, systemImage: Constants.newSymbol) {
+            newName = ""
+            isNaming = true
         }
     }
 

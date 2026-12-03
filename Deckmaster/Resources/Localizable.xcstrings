@@ -500,6 +500,23 @@
         }
       }
     },
+    "archetypes.yoursMac.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click one to rename it, merge it into another or delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic derecho en uno para renombrarlo, fusionarlo con otro o eliminarlo."
+          }
+        }
+      }
+    },
     "avatarPicker.changePhoto.button" : {
       "extractionState" : "manual",
       "localizations" : {

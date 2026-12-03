@@ -6,6 +6,13 @@ struct SidebarView: View {
     private enum Constants {
         static let avatarSide: CGFloat = 32
         static let settingsSymbol = "gearshape"
+        #if os(macOS)
+        /// Keeps rows, headers and the selection off the sidebar's edges.
+        static let horizontalMargin: CGFloat = 12
+        static let minWidth: CGFloat = 240
+        static let idealWidth: CGFloat = 280
+        static let maxWidth: CGFloat = 360
+        #endif
     }
 
     @Binding var selection: SidebarItem?
@@ -31,6 +38,10 @@ struct SidebarView: View {
             .listRowBackground(Color.clear)
         }
         .listStyle(.plain)
+        #if os(macOS)
+        .padding(.horizontal, Constants.horizontalMargin)
+        .navigationSplitViewColumnWidth(min: Constants.minWidth, ideal: Constants.idealWidth, max: Constants.maxWidth)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.themeSidebar)
         .navigationTitle(trainerName)
