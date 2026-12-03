@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CatalogRefreshRow: View {
     private enum Constants {
-        static let spacing: CGFloat = 6
+        static let spacing: CGFloat = 4
         static let symbol = "arrow.clockwise"
     }
 
@@ -12,10 +12,14 @@ struct CatalogRefreshRow: View {
 
     var body: some View {
         Button(action: onUpdate) {
-            VStack(alignment: .leading, spacing: Constants.spacing) {
-                Label(.settingsUpdateCatalogButton, systemImage: Constants.symbol)
-                CatalogRefreshStatusView(state: state, lastUpdated: lastUpdated)
-                    .font(.footnote)
+            Label {
+                VStack(alignment: .leading, spacing: Constants.spacing) {
+                    Text(.settingsUpdateCatalogButton)
+                    CatalogRefreshStatusView(state: state, lastUpdated: lastUpdated)
+                        .font(.footnote)
+                }
+            } icon: {
+                Image(systemName: Constants.symbol)
             }
         }
         .disabled(isUpdating)

@@ -2,20 +2,19 @@ import SwiftUI
 
 struct SettingsAboutSection: View {
     private enum Constants {
-        static let tcgdexURL = URL(string: "https://tcgdex.dev")!
-        static let linkSymbol = "arrow.up.right.square"
         static let shortVersionKey = "CFBundleShortVersionString"
         static let buildKey = "CFBundleVersion"
         static let unknownVersion = "–"
     }
 
     var body: some View {
-        Section(.settingsAboutHeader) {
+        Section {
             LabeledContent(.settingsVersionLabel) { Text(.settingsVersionValue(shortVersion, build)) }
-            Link(destination: Constants.tcgdexURL) {
-                Label(.settingsTcgdexLink, systemImage: Constants.linkSymbol)
-            }
-            SettingsCreditsView()
+            TcgdexLinkRow()
+        } header: {
+            Text(.settingsAboutHeader)
+        } footer: {
+            Text(.settingsDisclaimerLabel)
         }
     }
 

@@ -642,13 +642,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckmaster backup %@"
+            "value" : "Prize Card backup %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia de Deckmaster %@"
+            "value" : "Copia de Prize Card %@"
           }
         }
       }
@@ -5060,13 +5060,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A newer version of Deckmaster made this backup. Update the app to import it."
+            "value" : "A newer version of Prize Card made this backup. Update the app to import it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta copia es de una versión más nueva de Deckmaster. Actualiza la app para importarla."
+            "value" : "Esta copia es de una versión más nueva de Prize Card. Actualiza la app para importarla."
           }
         }
       }
@@ -5077,13 +5077,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This file isn’t a Deckmaster backup, or it’s damaged."
+            "value" : "This file isn’t a Prize Card backup, or it’s damaged."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo no es una copia de Deckmaster, o está dañado."
+            "value" : "Este archivo no es una copia de Prize Card, o está dañado."
           }
         }
       }
@@ -6574,12 +6574,12 @@
         }
       }
     },
-    "Opens a deck in Deckmaster." : {
+    "Opens a deck in Prize Card." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre un mazo en Deckmaster."
+            "value" : "Abre un mazo en Prize Card."
           }
         }
       }
@@ -7977,7 +7977,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Icon"
+            "value" : "App icon"
           }
         },
         "es" : {
@@ -8181,13 +8181,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Card data and images from TCGdex."
+            "value" : "Card data and images"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos e imágenes de cartas de TCGdex."
+            "value" : "Datos e imágenes de cartas"
           }
         }
       }
@@ -8215,13 +8215,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckmaster is not affiliated with The Pokémon Company, Nintendo, Creatures or Game Freak."
+            "value" : "Prize Card is not affiliated with The Pokémon Company, Nintendo, Creatures or Game Freak."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckmaster no está afiliado a The Pokémon Company, Nintendo, Creatures ni Game Freak."
+            "value" : "Prize Card no está afiliado a The Pokémon Company, Nintendo, Creatures ni Game Freak."
           }
         }
       }

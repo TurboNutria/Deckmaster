@@ -36,7 +36,7 @@ final class BackupSettingsViewModel {
         )
     }
 
-    /// "Deckmaster backup 2026-12-01", without the extension the dialog adds.
+    /// "Prize Card backup 2026-12-01", without the extension the dialog adds.
     var exportFileName: String {
         String(localized: .backupFileName(Date.now.formatted(.iso8601.year().month().day())))
     }

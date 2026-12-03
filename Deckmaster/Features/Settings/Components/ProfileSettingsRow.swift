@@ -3,7 +3,7 @@ import SwiftUI
 struct ProfileSettingsRow: View {
     private enum Constants {
         static let avatarSide: CGFloat = 52
-        static let spacing: CGFloat = 14
+        static let spacing: CGFloat = 12
         static let titleSpacing: CGFloat = 2
         static let verticalPadding: CGFloat = 4
     }

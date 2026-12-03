@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ImageCacheRow: View {
     private enum Constants {
-        static let spacing: CGFloat = 2
+        static let spacing: CGFloat = 4
         static let symbol = "photo.stack"
         static let emptySize = 0
     }
