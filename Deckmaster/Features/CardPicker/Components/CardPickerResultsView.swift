@@ -50,10 +50,10 @@ struct CardPickerResultsView: View {
                     } label: {
                         SearchCardRow(card: card, set: setsByID[card.setID], quantity: quantities[card.cardID, default: 0])
                     }
-                    .tint(.primary)
+                    .tint(ThemeColor.themeText)
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .overlay {

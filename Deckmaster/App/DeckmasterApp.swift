@@ -16,6 +16,7 @@ struct DeckmasterApp: App {
 
     @State private var dependencies: AppDependencies
     @State private var navigation: NavigationModel
+    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .classic
 
     init() {
         let dependencies = Self.makeDependencies()
@@ -58,6 +59,7 @@ struct DeckmasterApp: App {
             RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
+                .appTheme(theme)
         }
         .modelContainer(dependencies.modelContainer)
     }

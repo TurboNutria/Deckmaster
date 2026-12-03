@@ -31,7 +31,7 @@ struct DeckVersionChangesView: View {
                     section(.deckVersionsChangedHeader, changes.filter { $0.kind == .changed })
                     section(.deckVersionsRemovedHeader, changes.filter { $0.kind == .removed })
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .overlay {

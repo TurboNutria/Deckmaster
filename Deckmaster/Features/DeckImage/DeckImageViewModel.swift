@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 import UIKit
 
 /// The shared image of a deck. Rendering doesn't wait for images to load,
@@ -45,8 +46,14 @@ final class DeckImageViewModel {
     }
 
     /// The canvas as a PNG, at the size it's shared.
-    func renderedImage() -> UIImage? {
+    func renderedImage(theme: AppTheme, colorScheme: ColorScheme) -> UIImage? {
         guard state == .loaded else { return nil }
-        return DeckImageRenderer.render(content: content, images: images, includesRecord: includesRecord)
+        return DeckImageRenderer.render(
+            content: content,
+            images: images,
+            includesRecord: includesRecord,
+            theme: theme,
+            colorScheme: colorScheme
+        )
     }
 }

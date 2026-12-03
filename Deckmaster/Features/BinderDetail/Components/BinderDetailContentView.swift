@@ -67,7 +67,7 @@ struct BinderDetailContentView: View {
                         Text(.binderDetailEmptyDescription)
                     } actions: {
                         Button(.binderDetailAddCardsButton) { sheet = .addCards }
-                            .buttonStyle(.borderedProminent)
+                            .themedProminentButtonStyle()
                     }
                 } else {
                     BinderCardGrid(
@@ -87,7 +87,7 @@ struct BinderDetailContentView: View {
             if let theme {
                 BinderCoverBackdropView(imageBaseURLs: coverCards.compactMap(\.imageBaseURL), theme: theme, headerGeometry: headerGeometry)
             } else {
-                Color.themeGroupedBackground.ignoresSafeArea()
+                Rectangle().fill(.themeGroupedBackground).ignoresSafeArea()
             }
         }
         .navigationTitle(binder.name)
@@ -100,6 +100,9 @@ struct BinderDetailContentView: View {
                 moreMenu(isEmpty: data.items.isEmpty)
             }
         }
+        // The cover cards' colours theme the page on the classic base;
+        // what it presents follows the chosen theme.
+        .appTheme(.classic)
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .addCards:

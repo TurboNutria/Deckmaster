@@ -25,7 +25,7 @@ struct TournamentSidebarRow: View {
                 Spacer()
                 Group {
                     if !tournament.isFinished {
-                        Text(.tournamentInProgressLabel).foregroundStyle(.tint)
+                        Text(.tournamentInProgressLabel).foregroundStyle(.themeHighlight)
                     } else if let placing = tournament.placingText {
                         Text(placing).foregroundStyle(.secondary)
                     }

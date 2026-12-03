@@ -92,7 +92,7 @@ struct ArchetypePickerView: View {
                     }
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.archetypePickerSearchPrompt))

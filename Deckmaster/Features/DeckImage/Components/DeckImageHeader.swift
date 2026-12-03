@@ -12,7 +12,6 @@ struct DeckImageHeader: View {
     let content: DeckImageContent
     let heroImage: UIImage?
     let includesRecord: Bool
-    let theme: CardTheme
 
     var body: some View {
         HStack(alignment: .center, spacing: Constants.spacing) {
@@ -28,7 +27,7 @@ struct DeckImageHeader: View {
                     .font(.title.bold())
                 Text(verbatim: details)
                     .font(.subheadline)
-                    .foregroundStyle(theme.secondaryText)
+                    .foregroundStyle(.secondary)
                 if includesRecord {
                     Text(content.record.recordText)
                         .font(.title3.bold())

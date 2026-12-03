@@ -52,7 +52,7 @@ struct DecksView: View {
                     Text(.decksEmptyDescription)
                 } actions: {
                     Button(.decksNewDeckButton) { isShowingNewDeck = true }
-                        .buttonStyle(.borderedProminent)
+                        .themedProminentButtonStyle()
                 }
             } else if shown.isEmpty {
                 ContentUnavailableView(.decksFilterEmptyLabel, systemImage: Constants.emptySymbol)
@@ -96,8 +96,10 @@ struct DecksView: View {
     }
 }
 
+#if DEBUG
 #Preview(traits: .sampleData) {
     NavigationStack {
         DecksView()
     }
 }
+#endif

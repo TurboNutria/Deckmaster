@@ -8,11 +8,18 @@ enum DeckImageRenderer {
         static let scale: CGFloat = 3
     }
 
-    static func render(content: DeckImageContent, images: [URL: UIImage], includesRecord: Bool) -> UIImage? {
+    /// In the chosen theme and appearance, so the image looks like the app it came from.
+    static func render(
+        content: DeckImageContent,
+        images: [URL: UIImage],
+        includesRecord: Bool,
+        theme: AppTheme,
+        colorScheme: ColorScheme
+    ) -> UIImage? {
         let canvas = DeckImageCanvas(content: content, images: images, includesRecord: includesRecord)
             .frame(width: Constants.width)
-            // The same look whatever the device is set to.
-            .environment(\.colorScheme, .dark)
+            .appTheme(theme)
+            .environment(\.colorScheme, colorScheme)
         let renderer = ImageRenderer(content: canvas)
         renderer.scale = Constants.scale
         return renderer.uiImage

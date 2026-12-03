@@ -48,7 +48,6 @@ struct DeckShareView: View {
                     format: deck.format,
                     archetypeName: customArchetypes.first?.name ?? cachedArchetypes.first?.name,
                     record: deck.record,
-                    hue: hero?.hue ?? .colorless,
                     heroImageBaseURL: hero?.imageBaseURL,
                     sections: data.sections
                 ),

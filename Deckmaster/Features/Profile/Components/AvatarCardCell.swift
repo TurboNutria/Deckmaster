@@ -18,7 +18,7 @@ struct AvatarCardCell: View {
                 .frame(width: Constants.side, height: Constants.side)
                 .overlay {
                     if isSelected {
-                        Circle().strokeBorder(.tint, lineWidth: Constants.selectionLineWidth)
+                        Circle().strokeBorder(.themeHighlight, lineWidth: Constants.selectionLineWidth)
                     }
                 }
             Text(card.name)

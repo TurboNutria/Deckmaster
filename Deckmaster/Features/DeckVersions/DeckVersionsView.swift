@@ -33,7 +33,7 @@ struct DeckVersionsView: View {
                 } footer: {
                     Text(.deckVersionsFooter)
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.deckVersionsTitle)

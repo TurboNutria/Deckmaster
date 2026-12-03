@@ -17,7 +17,7 @@ struct CommunityArchetypeListsView: View {
                     }
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .navigationTitle(Text(verbatim: group.name))

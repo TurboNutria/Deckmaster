@@ -15,12 +15,12 @@ struct DeckBackdropView: View {
 
     var body: some View {
         ZStack {
-            Color.themeSurface
+            Rectangle().fill(.themeSurface)
             if let backdrop {
                 Image(uiImage: backdrop)
                     .resizable()
                     .scaledToFill()
-                    .overlay(Color.themeSurface.opacity(Constants.scrimOpacity))
+                    .overlay(ThemeColor.themeSurface.opacity(Constants.scrimOpacity))
                     .transition(.opacity)
             }
         }

@@ -80,7 +80,7 @@ struct DeckSettingsView: View {
                         Text(saveError).foregroundStyle(.red)
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.deckSettingsTitle)

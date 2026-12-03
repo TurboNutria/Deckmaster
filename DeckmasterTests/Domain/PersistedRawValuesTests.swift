@@ -26,6 +26,13 @@ struct PersistedRawValuesTests {
         ])
     }
 
+    /// Saved in user defaults rather than the database, with the same risk.
+    @Test func appTheme() {
+        #expect(AppTheme.allCases.map(\.rawValue) == [
+            "classic", "pastelPink", "pastelBlue", "pokedex", "red", "green", "blue",
+        ])
+    }
+
     @Test func gameRecordCoding() throws {
         let games = [GameRecord(.win, wentFirst: true), GameRecord(.tie)]
         let json = try JSONEncoder().encode(games)

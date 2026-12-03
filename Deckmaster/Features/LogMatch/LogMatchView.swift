@@ -53,7 +53,7 @@ struct LogMatchView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(title)

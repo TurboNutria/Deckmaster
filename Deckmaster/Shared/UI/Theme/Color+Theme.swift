@@ -1,29 +1,51 @@
 import SwiftUI
 import UIKit
 
-/// App surfaces. Light mode keeps the system colors; dark mode swaps pure
-/// black for a blue-grey slate.
-extension ShapeStyle where Self == Color {
-    /// Behind the sidebar list.
-    static var themeSidebar: Color { .themed(light: .systemBackground, dark: Palette.sidebar) }
-    /// Behind plain screens such as grids.
-    static var themeBackground: Color { .themed(light: .systemBackground, dark: Palette.background) }
-    /// Behind grouped lists, forms and tiled pages.
-    static var themeGroupedBackground: Color { .themed(light: .systemGroupedBackground, dark: Palette.background) }
-    /// Rows of grouped lists, and tiles.
-    static var themeSurface: Color { .themed(light: .secondarySystemGroupedBackground, dark: Palette.surface) }
-}
-
-enum Palette {
-    static let sidebar = UIColor(hex: 0x232930)
-    static let background = UIColor(hex: 0x1D2129)
-    static let surface = UIColor(hex: 0x2C313A)
-}
-
-private extension Color {
-    static func themed(light: UIColor, dark: UIColor) -> Color {
-        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+/// A colour of the current theme. It resolves where it's drawn, from the
+/// environment's theme and colour scheme, so picking another theme repaints
+/// every screen in place.
+nonisolated struct ThemeColor: ShapeStyle {
+    nonisolated enum Role {
+        case sidebar, background, groupedBackground, surface, accent, onAccent, highlight, text
     }
+
+    let role: Role
+
+    func resolve(in environment: EnvironmentValues) -> Color {
+        Color(uiColor: pair(in: environment.appTheme.palette).color(for: environment.colorScheme))
+    }
+
+    private func pair(in palette: ThemePalette) -> ThemePalette.Pair {
+        switch role {
+        case .sidebar: palette.sidebar
+        case .background: palette.background
+        case .groupedBackground: palette.groupedBackground
+        case .surface: palette.surface
+        case .accent: palette.accent
+        case .onAccent: palette.onAccent
+        case .highlight: palette.highlight
+        case .text: palette.text
+        }
+    }
+}
+
+extension ShapeStyle where Self == ThemeColor {
+    /// Behind the sidebar list.
+    static var themeSidebar: ThemeColor { ThemeColor(role: .sidebar) }
+    /// Behind plain screens such as grids.
+    static var themeBackground: ThemeColor { ThemeColor(role: .background) }
+    /// Behind grouped lists, forms and tiled pages.
+    static var themeGroupedBackground: ThemeColor { ThemeColor(role: .groupedBackground) }
+    /// Rows of grouped lists, and tiles.
+    static var themeSurface: ThemeColor { ThemeColor(role: .surface) }
+    /// The main colour. Already the tint everywhere: use `.tint` unless a view needs it by name.
+    static var themeAccent: ThemeColor { ThemeColor(role: .accent) }
+    /// Text and symbols on a fill of the main colour.
+    static var themeOnAccent: ThemeColor { ThemeColor(role: .onAccent) }
+    /// What's chosen or under way: checkmarks, selected chips, "In progress".
+    static var themeHighlight: ThemeColor { ThemeColor(role: .highlight) }
+    /// Text. Already the foreground everywhere: use it where a view resets it, such as inside a button.
+    static var themeText: ThemeColor { ThemeColor(role: .text) }
 }
 
 nonisolated extension UIColor {

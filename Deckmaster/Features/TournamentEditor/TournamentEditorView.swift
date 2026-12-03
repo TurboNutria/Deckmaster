@@ -49,7 +49,7 @@ struct TournamentEditorView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(viewModel.isNew ? .tournamentEditorNewTitle : .tournamentEditorEditTitle)

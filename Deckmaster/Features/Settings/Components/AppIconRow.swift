@@ -26,12 +26,12 @@ struct AppIconRow: View {
                 if isSelected {
                     Image(systemName: Constants.selectedSymbol)
                         .fontWeight(.semibold)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.themeHighlight)
                 }
             }
             .contentShape(.rect)
         }
-        .tint(.primary)
+        .tint(ThemeColor.themeText)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

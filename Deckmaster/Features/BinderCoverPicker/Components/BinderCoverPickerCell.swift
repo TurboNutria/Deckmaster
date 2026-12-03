@@ -33,7 +33,7 @@ struct BinderCoverPickerCell: View {
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                         .frame(width: badgeSide, height: badgeSide)
-                        .background(Color.accentColor, in: .circle)
+                        .background(.themeHighlight, in: .circle)
                         .padding(Constants.badgePadding)
                 }
             }

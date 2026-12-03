@@ -39,7 +39,7 @@ struct TestingSessionEditorView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(viewModel.isNew ? .testingEditorNewTitle : .testingEditorEditTitle)

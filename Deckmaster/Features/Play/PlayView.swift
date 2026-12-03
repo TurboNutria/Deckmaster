@@ -68,10 +68,14 @@ struct PlayView: View {
                 } description: {
                     Text(.playEmptyDescription)
                 } actions: {
-                    Button(.logMatchTitle) { sheet = .logMatch(tournamentID: nil) }
-                        .buttonStyle(.borderedProminent)
-                    Button(.playAddTournamentButton) { sheet = .newTournament }
-                        .buttonStyle(.bordered)
+                    GlassEffectContainer {
+                        VStack {
+                            Button(.logMatchTitle) { sheet = .logMatch(tournamentID: nil) }
+                                .themedProminentButtonStyle()
+                            Button(.playAddTournamentButton) { sheet = .newTournament }
+                                .buttonStyle(.glass)
+                        }
+                    }
                 }
             } else if data.months.isEmpty && data.inProgress.isEmpty && data.testingInProgress.isEmpty {
                 ContentUnavailableView(.playFilterEmptyLabel, systemImage: Constants.emptySymbol)

@@ -53,7 +53,7 @@ struct NewDeckView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.newDeckTitle)
@@ -67,7 +67,9 @@ struct NewDeckView: View {
     }
 }
 
+#if DEBUG
 #Preview(traits: .sampleData) {
     @Previewable @Environment(\.dependencies) var dependencies
     NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies)) { _ in }
 }
+#endif
