@@ -9,7 +9,6 @@ struct DecksView: View {
         static let cellMinWidth: CGFloat = 300
         static let newDeckSymbol = "plus"
         static let emptySymbol = "rectangle.stack"
-        static let newDeckShortcut: KeyEquivalent = "n"
     }
 
     @Query(sort: [SortDescriptor(\Deck.lastPlayedAt, order: .reverse), SortDescriptor(\Deck.updatedAt, order: .reverse)])
@@ -62,7 +61,6 @@ struct DecksView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.decksNewDeckButton, systemImage: Constants.newDeckSymbol) { isShowingNewDeck = true }
-                    .keyboardShortcut(Constants.newDeckShortcut)
             }
         }
         .sheet(isPresented: $isShowingNewDeck) {

@@ -12,6 +12,8 @@ struct CollectionView: View {
     @Query(sort: \CatalogSeries.releaseDate, order: .reverse) private var series: [CatalogSeries]
     @Query private var owned: [OwnedCard]
     @Environment(\.dependencies) private var dependencies
+    @Environment(NavigationModel.self) private var navigation
+    @FocusState private var isSearchFocused: Bool
     @State private var searchText = ""
     @State private var isScanning = false
     @State private var searchFilter = OwnershipFilter.all
@@ -53,6 +55,8 @@ struct CollectionView: View {
         }
         #endif
         .searchable(text: $searchText, prompt: Text(.collectionSearchPrompt))
+        .searchFocused($isSearchFocused)
+        .onChange(of: navigation.searchRequests) { isSearchFocused = true }
         .searchScopes($searchFilter, activation: .onSearchPresentation) {
             ForEach(OwnershipFilter.allCases) { option in
                 Text(option.title).tag(option)

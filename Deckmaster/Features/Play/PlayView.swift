@@ -11,7 +11,6 @@ struct PlayView: View {
         static let tournamentSymbol = "trophy"
         static let testingSymbol = "testtube.2"
         static let emptySymbol = "trophy"
-        static let logMatchShortcut: KeyEquivalent = "l"
         static let controlsSpacing: CGFloat = 12
     }
 
@@ -86,7 +85,6 @@ struct PlayView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu(.playAddButton, systemImage: Constants.addSymbol) {
                     Button(.logMatchTitle, systemImage: Constants.logMatchSymbol) { sheet = .logMatch(tournamentID: nil) }
-                        .keyboardShortcut(Constants.logMatchShortcut)
                     Button(.tournamentEditorNewTitle, systemImage: Constants.tournamentSymbol) { sheet = .newTournament }
                     Button(.playStartTestingButton, systemImage: Constants.testingSymbol) { sheet = .newTestingSession }
                 }
