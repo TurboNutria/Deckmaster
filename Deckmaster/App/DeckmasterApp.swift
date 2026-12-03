@@ -14,12 +14,16 @@ struct DeckmasterApp: App {
         static let initializeCloudKitSchemaKey = "DeckmasterInitializeCloudKitSchema"
         #if os(macOS)
         static let defaultWindowSize = CGSize(width: 1200, height: 800)
+        static let menuBarSymbol = "rectangle.portrait.on.rectangle.portrait.angled"
         #endif
     }
 
     @State private var dependencies: AppDependencies
     @State private var navigation: NavigationModel
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .classic
+    #if os(macOS)
+    @AppStorage(QuickLogPreferences.isShownKey) private var showsQuickLog = true
+    #endif
 
     init() {
         let dependencies = Self.makeDependencies()
@@ -58,7 +62,7 @@ struct DeckmasterApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: MainWindow.id) {
             RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
@@ -77,6 +81,17 @@ struct DeckmasterApp: App {
                 .environment(\.dependencies, dependencies)
                 .appTheme(theme)
         }
+        .modelContainer(dependencies.modelContainer)
+
+        MenuBarExtra(isInserted: $showsQuickLog) {
+            QuickLogView(viewModel: QuickLogViewModel(dependencies: dependencies))
+                .environment(navigation)
+                .environment(\.dependencies, dependencies)
+                .appTheme(theme)
+        } label: {
+            Label(.quickLogTitle, systemImage: Constants.menuBarSymbol)
+        }
+        .menuBarExtraStyle(.window)
         .modelContainer(dependencies.modelContainer)
         #endif
     }

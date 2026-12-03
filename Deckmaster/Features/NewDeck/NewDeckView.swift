@@ -13,7 +13,14 @@ struct NewDeckView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    init(viewModel: NewDeckViewModel, onCreated: @escaping (UUID) -> Void) {
+    @State private var review: ImportReviewViewModel?
+
+    /// With a pasted list, it opens on that list's import review.
+    init(viewModel: NewDeckViewModel, pastedList: String? = nil, onCreated: @escaping (UUID) -> Void) {
+        if let pastedList {
+            viewModel.pastedText = pastedList
+            _review = State(initialValue: viewModel.makeReview())
+        }
         _viewModel = State(initialValue: viewModel)
         self.onCreated = onCreated
     }
@@ -63,7 +70,16 @@ struct NewDeckView: View {
                     Button(.commonCancelButton) { dismiss() }
                 }
             }
+            .navigationDestination(isPresented: isReviewing) {
+                if let review {
+                    ImportReviewView(viewModel: review, onCreated: onCreated)
+                }
+            }
         }
+    }
+
+    private var isReviewing: Binding<Bool> {
+        Binding { review != nil } set: { if !$0 { review = nil } }
     }
 }
 

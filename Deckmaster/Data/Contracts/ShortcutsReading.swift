@@ -13,4 +13,6 @@ protocol ShortcutsReading {
     func archetypes(matching query: String?, limit: Int) throws -> [ArchetypeChoice]
     /// The latest unfinished tournament played with the deck.
     func tournamentInProgress(deckID: UUID) throws -> TournamentReference?
+    /// The latest unfinished testing session with the deck.
+    func testingSessionInProgress(deckID: UUID) throws -> TestingSessionReference?
 }

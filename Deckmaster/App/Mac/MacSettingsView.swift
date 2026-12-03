@@ -13,7 +13,6 @@ struct MacSettingsView: View {
     }
 
     @State private var viewModel: SettingsViewModel
-    @Environment(\.dependencies) private var dependencies
 
     init(viewModel: SettingsViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -27,9 +26,7 @@ struct MacSettingsView: View {
                 Label(.settingsGeneralTab, systemImage: Constants.generalSymbol)
             }
             Tab {
-                NavigationStack {
-                    ArchetypesSettingsView(viewModel: ArchetypesSettingsViewModel(dependencies: dependencies))
-                }
+                MacPlaySettingsTab()
             } label: {
                 Label(.settingsPlayHeader, systemImage: Constants.playSymbol)
             }

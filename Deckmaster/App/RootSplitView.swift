@@ -40,6 +40,11 @@ struct RootSplitView: View {
         .sheet(item: $navigation.sheet) { sheet in
             AppSheetView(sheet: sheet)
         }
+        .alert(.clipboardNoListTitle, isPresented: $navigation.isShowingNoClipboardList) {
+            Button(.commonDoneButton) {}
+        } message: {
+            Text(.clipboardNoListMessage)
+        }
         .sheet(isPresented: $isShowingOnboarding) {
             OnboardingView(viewModel: OnboardingViewModel(dependencies: dependencies))
         }

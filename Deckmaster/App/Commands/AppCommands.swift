@@ -5,6 +5,7 @@ import SwiftUI
 struct AppCommands: Commands {
     private enum Constants {
         static let newDeckShortcut: KeyEquivalent = "n"
+        static let pasteListShortcut: KeyEquivalent = "v"
         static let logMatchShortcut: KeyEquivalent = "l"
         static let printShortcut: KeyEquivalent = "p"
         static let searchShortcut: KeyEquivalent = "f"
@@ -18,6 +19,8 @@ struct AppCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button(.commandsNewDeckButton) { navigation.sheet = .newDeck }
                 .keyboardShortcut(Constants.newDeckShortcut)
+            Button(.commandsNewDeckFromClipboardButton) { navigation.newDeck(fromClipboard: Pasteboard.string) }
+                .keyboardShortcut(Constants.pasteListShortcut, modifiers: [.command, .shift])
             Button(.commandsLogMatchButton) { logMatch() }
                 .keyboardShortcut(Constants.logMatchShortcut)
             Button(.commandsAddTournamentButton) { navigation.sheet = .newTournament }

@@ -10,10 +10,9 @@ struct AppSheetView: View {
     var body: some View {
         switch sheet {
         case .newDeck:
-            NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies)) { id in
-                navigation.sheet = nil
-                navigation.show(.allDecks, then: [.deck(id: id)])
-            }
+            NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies)) { showDeck($0) }
+        case .newDeckFromList(let list):
+            NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies), pastedList: list) { showDeck($0) }
         case .logMatch:
             LogMatchView(viewModel: .new(dependencies: dependencies, tournamentID: nil))
         case .newTournament:
@@ -30,5 +29,10 @@ struct AppSheetView: View {
                     }
             }
         }
+    }
+
+    private func showDeck(_ id: UUID) {
+        navigation.sheet = nil
+        navigation.show(.allDecks, then: [.deck(id: id)])
     }
 }
