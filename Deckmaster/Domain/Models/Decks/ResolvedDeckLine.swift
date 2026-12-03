@@ -17,4 +17,7 @@ nonisolated struct ResolvedDeckLine: Hashable, Sendable {
     /// The chosen printing's code and number, to show what was picked.
     var printing: PrintingReference?
     var imageBaseURL: URL?
+    /// Legal reprints whose text decides whether a rotated Trainer or Energy
+    /// still plays in the format, so their details can be downloaded.
+    var reprintsNeedingDetails: [String] = []
 }

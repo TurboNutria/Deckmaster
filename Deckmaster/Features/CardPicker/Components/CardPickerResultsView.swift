@@ -44,7 +44,9 @@ struct CardPickerResultsView: View {
             Group {
                 ForEach(exact + byName) { card in
                     Button {
-                        onPick(card.picked(set: setsByID[card.setID]))
+                        // Name matches hold the card's other printings, unless the
+                        // search hit the result limit first.
+                        onPick(card.picked(set: setsByID[card.setID], reprints: LegalReprints(catalog: nameMatches, sets: sets)))
                     } label: {
                         SearchCardRow(card: card, set: setsByID[card.setID], quantity: quantities[card.cardID, default: 0])
                     }

@@ -8,6 +8,8 @@ struct DeckShareView: View {
     let kind: DeckShareKind
 
     @Query private var catalog: [CatalogCard]
+    /// Other printings of the deck's Trainers and Energy, for reprints that keep them legal.
+    @Query private var sameName: [CatalogCard]
     @Query private var sets: [CatalogSet]
     @Query private var owned: [OwnedCard]
     /// The deck's archetype, whichever kind it is, for the image.
@@ -20,6 +22,8 @@ struct DeckShareView: View {
         self.kind = kind
         let cardIDs = (deck.currentVersion?.cards ?? []).map(\.cardID) + [deck.heroCardID].compactMap(\.self)
         _catalog = Query(filter: #Predicate<CatalogCard> { cardIDs.contains($0.cardID) })
+        let names = Array(Set((deck.currentVersion?.cards ?? []).filter { $0.section != .pokemon }.map { NameNormalizer.normalize($0.name) }))
+        _sameName = Query(filter: #Predicate<CatalogCard> { names.contains($0.normalizedName) })
         let archetypeID = deck.archetypeID ?? ""
         _cachedArchetypes = Query(filter: #Predicate<CachedArchetype> { $0.archetypeID == archetypeID })
         _customArchetypes = Query(filter: #Predicate<CustomArchetype> { $0.archetypeID == archetypeID })
@@ -29,6 +33,7 @@ struct DeckShareView: View {
         let data = DeckDetailViewData(
             cards: deck.currentVersion?.sortedCards ?? [],
             catalog: catalog,
+            sameName: sameName,
             sets: sets,
             owned: owned,
             format: deck.format,

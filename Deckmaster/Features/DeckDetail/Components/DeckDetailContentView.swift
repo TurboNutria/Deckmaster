@@ -28,6 +28,8 @@ struct DeckDetailContentView: View {
     let viewModel: DeckDetailViewModel
 
     @Query private var catalog: [CatalogCard]
+    /// Other printings of the deck's Trainers and Energy, for reprints that keep them legal.
+    @Query private var sameName: [CatalogCard]
     @Query private var sets: [CatalogSet]
     @Query private var owned: [OwnedCard]
     /// The archetype's community lists in the deck's format, for staples.
@@ -44,13 +46,15 @@ struct DeckDetailContentView: View {
         self.viewModel = viewModel
         let cardIDs = cards.map(\.cardID) + [deck.heroCardID, deck.backdropCardID].compactMap(\.self)
         _catalog = Query(filter: #Predicate<CatalogCard> { cardIDs.contains($0.cardID) })
+        let names = Array(Set(cards.filter { $0.section != .pokemon }.map { NameNormalizer.normalize($0.name) }))
+        _sameName = Query(filter: #Predicate<CatalogCard> { names.contains($0.normalizedName) })
         let archetypeID = deck.archetypeID ?? ""
         let formatRaw = deck.formatRaw
         _communityLists = Query(filter: #Predicate<CachedDeckList> { $0.archetypeID == archetypeID && $0.formatRaw == formatRaw })
     }
 
     var body: some View {
-        let data = DeckDetailViewData(cards: cards, catalog: catalog, sets: sets, owned: owned, format: deck.format, now: .now)
+        let data = DeckDetailViewData(cards: cards, catalog: catalog, sameName: sameName, sets: sets, owned: owned, format: deck.format, now: .now)
         let hero = card(deck.heroCardID)
         let theme = CardTheme(hue: hero?.hue ?? .colorless)
         ScrollView {
@@ -138,6 +142,9 @@ struct DeckDetailContentView: View {
         }
         .task(id: cards.map(\.cardID)) {
             await viewModel.loadDetails(for: cards.map(\.cardID))
+        }
+        .task(id: data.reprintsNeedingDetails) {
+            await viewModel.loadDetails(for: data.reprintsNeedingDetails)
         }
     }
 

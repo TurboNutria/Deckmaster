@@ -7,6 +7,8 @@ struct CardPlayabilityRows: View {
 
     let card: CatalogCard
     let set: CatalogSet?
+    /// Keeps a rotated Trainer or Energy legal when a reprint is.
+    let reprints: LegalReprints
     let state: LoadState
     let theme: CardTheme
     let onRetry: () -> Void
@@ -26,28 +28,21 @@ struct CardPlayabilityRows: View {
                     .frame(maxWidth: .infinity)
             }
         } else {
-            LabeledContent(.cardDetailStandardLabel) { Text(standardText) }
-            LabeledContent(.cardDetailExpandedLabel) { Text(expandedText) }
+            LabeledContent(.cardDetailStandardLabel) { Text(text(in: .standard)) }
+            LabeledContent(.cardDetailExpandedLabel) { Text(text(in: .expanded)) }
             if let mark = card.regulationMark {
                 LabeledContent(.cardDetailRegulationMarkLabel) { Text(verbatim: mark) }
             }
         }
     }
 
-    private var expandedText: LocalizedStringResource {
-        if card.isBanned(in: .expanded) { return .cardDetailBannedValue }
-        return card.isExpandedLegal == true ? .cardDetailLegalValue : .cardDetailNotLegalValue
-    }
-
-    private var standardText: LocalizedStringResource {
-        let legality = CardLegality.resolve(
-            isLegal: card.isStandardLegal,
-            regulationMark: card.regulationMark,
-            setReleaseDate: set?.releaseDate,
-            now: .now
-        )
+    private func text(in format: GameFormat) -> LocalizedStringResource {
+        if card.isBanned(in: format) { return .cardDetailBannedValue }
+        let legality = card.legality(in: format, setReleaseDate: set?.releaseDate, now: .now, reprints: reprints)
         switch legality {
-        case .legal: return .cardDetailLegalValue
+        case .legal:
+            let isLegalOnItsOwn = card.legality(in: format, setReleaseDate: set?.releaseDate, now: .now, reprints: .none) == .legal
+            return isLegalOnItsOwn ? .cardDetailLegalValue : .cardDetailLegalThroughReprintValue
         case .notLegal: return .cardDetailNotLegalValue
         case .notConfirmed: return .cardDetailNotConfirmedValue
         }

@@ -1794,6 +1794,23 @@
         }
       }
     },
+    "cardDetail.legalThroughReprint.value" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal through a reprint"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal por reimpresión"
+          }
+        }
+      }
+    },
     "cardDetail.newBinder.button" : {
       "extractionState" : "manual",
       "localizations" : {
