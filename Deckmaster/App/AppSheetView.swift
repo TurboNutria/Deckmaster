@@ -22,12 +22,14 @@ struct AppSheetView: View {
         case .backup:
             NavigationStack {
                 BackupSettingsView(viewModel: BackupSettingsViewModel(dependencies: dependencies))
+                    .navigationTitle(.backupTitle)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button(.commonDoneButton) { navigation.sheet = nil }
                         }
                     }
             }
+            .sheetFrame()
         }
     }
 

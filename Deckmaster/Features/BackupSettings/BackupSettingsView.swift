@@ -1,23 +1,29 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Export everything that syncs, or import a backup. Pushed from Settings.
-struct BackupSettingsView: View {
+/// Export everything that syncs, or import a backup. Pushed from Settings on
+/// iOS; the Mac's Settings window shows it as its Data tab, under `leading`.
+struct BackupSettingsView<Leading: View>: View {
+    /// Computed, since a generic view can't hold stored statics.
     private enum Constants {
-        static let exportSymbol = "square.and.arrow.up"
-        static let importSymbol = "square.and.arrow.down"
+        static var exportSymbol: String { "square.and.arrow.up" }
+        static var importSymbol: String { "square.and.arrow.down" }
     }
 
     @State private var viewModel: BackupSettingsViewModel
     @State private var isPickingFile = false
 
-    init(viewModel: BackupSettingsViewModel) {
+    private let leading: Leading
+
+    init(viewModel: BackupSettingsViewModel, @ViewBuilder leading: () -> Leading) {
         _viewModel = State(initialValue: viewModel)
+        self.leading = leading()
     }
 
     var body: some View {
         Form {
             Group {
+                leading
                 Section {
                     Button(.backupExportButton, systemImage: Constants.exportSymbol) { viewModel.prepareExport() }
                 } footer: {
@@ -36,8 +42,10 @@ struct BackupSettingsView: View {
             .themedRowBackground()
         }
         .themedGroupedList()
+        #if os(iOS)
         .navigationTitle(.backupTitle)
         .inlineNavigationTitle()
+        #endif
         .fileExporter(
             isPresented: isExporting,
             document: viewModel.exportDocument,
@@ -81,5 +89,11 @@ struct BackupSettingsView: View {
 
     private var isDone: Binding<Bool> {
         Binding { viewModel.importedSummary != nil } set: { if !$0 { viewModel.importedSummary = nil } }
+    }
+}
+
+extension BackupSettingsView where Leading == EmptyView {
+    init(viewModel: BackupSettingsViewModel) {
+        self.init(viewModel: viewModel) { EmptyView() }
     }
 }

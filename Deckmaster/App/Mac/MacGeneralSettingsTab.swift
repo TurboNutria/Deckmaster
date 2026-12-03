@@ -2,32 +2,25 @@
 import SwiftData
 import SwiftUI
 
-/// The trainer's profile and the app's colours.
+/// The trainer's profile and the app's colours, edited in place.
 struct MacGeneralSettingsTab: View {
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {
         let profile = profiles.first
-        NavigationStack {
-            Form {
-                Section {
-                    NavigationLink {
-                        ProfileView(viewModel: ProfileViewModel(
-                            dependencies: dependencies,
-                            name: profile?.name ?? "",
-                            avatar: profile?.avatar ?? .none
-                        ))
-                    } label: {
-                        ProfileSettingsRow(name: profile?.name ?? "", avatar: profile?.avatar ?? .none)
-                    }
-                }
-                Section(.settingsAppearanceHeader) {
-                    ThemeSettingsRow()
-                }
+        Form {
+            Group {
+                ProfileSections(viewModel: ProfileViewModel(
+                    dependencies: dependencies,
+                    name: profile?.name ?? "",
+                    avatar: profile?.avatar ?? .none
+                ))
+                ThemeSettingsSection(header: .settingsAppearanceHeader)
             }
-            .formStyle(.grouped)
+            .themedRowBackground()
         }
+        .themedGroupedList()
     }
 }
 #endif

@@ -2,12 +2,14 @@ import SwiftData
 import SwiftUI
 
 /// Settings › Archetypes: your own ones to tidy up, and the Limitless ones as read.
-struct ArchetypesSettingsView: View {
+/// The Mac's Settings window shows it as its Play tab, under `leading`.
+struct ArchetypesSettingsView<Leading: View>: View {
+    /// Computed, since a generic view can't hold stored statics.
     private enum Constants {
-        static let newSymbol = "plus"
-        static let renameSymbol = "pencil"
-        static let mergeSymbol = "arrow.triangle.merge"
-        static let deleteSymbol = "trash"
+        static var newSymbol: String { "plus" }
+        static var renameSymbol: String { "pencil" }
+        static var mergeSymbol: String { "arrow.triangle.merge" }
+        static var deleteSymbol: String { "trash" }
     }
 
     @State private var viewModel: ArchetypesSettingsViewModel
@@ -23,13 +25,17 @@ struct ArchetypesSettingsView: View {
     private var cached: [CachedArchetype]
     @Environment(\.dependencies) private var dependencies
 
-    init(viewModel: ArchetypesSettingsViewModel) {
+    private let leading: Leading
+
+    init(viewModel: ArchetypesSettingsViewModel, @ViewBuilder leading: () -> Leading) {
         _viewModel = State(initialValue: viewModel)
+        self.leading = leading()
     }
 
     var body: some View {
-        List {
+        Form {
             Group {
+                leading
                 Section {
                     if custom.isEmpty {
                         Text(.archetypesEmptyLabel).foregroundStyle(.secondary)
@@ -80,9 +86,9 @@ struct ArchetypesSettingsView: View {
             .themedRowBackground()
         }
         .themedGroupedList()
+        #if os(iOS)
         .navigationTitle(.archetypesTitle)
         .inlineNavigationTitle()
-        #if os(iOS)
         .toolbar {
             ToolbarItem(placement: .primaryAction) { newButton }
         }
@@ -99,17 +105,24 @@ struct ArchetypesSettingsView: View {
                 if let renaming { viewModel.rename(renaming.id, to: renameText) }
             }
         }
-        .navigationDestination(item: $mergeSource) { source in
-            ArchetypePickerView(
-                title: .archetypesMergeIntoTitle,
-                format: .standard,
-                selectedID: nil,
-                excludedID: source.id,
-                viewModel: ArchetypePickerViewModel(dependencies: dependencies)
-            ) { target in
-                if let target { pendingMerge = ArchetypeMerge(source: source, target: target) }
+        #if os(macOS)
+        // The Settings window has no stack to push on.
+        .sheet(item: $mergeSource) { source in
+            NavigationStack {
+                mergeTargetPicker(for: source)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(.commonCancelButton) { mergeSource = nil }
+                        }
+                    }
             }
+            .sheetFrame()
         }
+        #else
+        .navigationDestination(item: $mergeSource) { source in
+            mergeTargetPicker(for: source)
+        }
+        #endif
         .confirmationDialog(
             Text(.archetypesMergeConfirmTitle(pendingMerge?.source.name ?? "", pendingMerge?.target.name ?? "")),
             isPresented: isPresent($pendingMerge),
@@ -129,6 +142,18 @@ struct ArchetypesSettingsView: View {
             Button(.archetypesDeleteButton, role: .destructive) { viewModel.delete(archetype.id) }
         } message: { _ in
             Text(.archetypesDeleteConfirmMessage)
+        }
+    }
+
+    private func mergeTargetPicker(for source: ArchetypeChoice) -> some View {
+        ArchetypePickerView(
+            title: .archetypesMergeIntoTitle,
+            format: .standard,
+            selectedID: nil,
+            excludedID: source.id,
+            viewModel: ArchetypePickerViewModel(dependencies: dependencies)
+        ) { target in
+            if let target { pendingMerge = ArchetypeMerge(source: source, target: target) }
         }
     }
 
@@ -158,5 +183,11 @@ struct ArchetypesSettingsView: View {
     /// Presents while the optional holds a value; dismissing clears it.
     private func isPresent<Value>(_ item: Binding<Value?>) -> Binding<Bool> {
         Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+    }
+}
+
+extension ArchetypesSettingsView where Leading == EmptyView {
+    init(viewModel: ArchetypesSettingsViewModel) {
+        self.init(viewModel: viewModel) { EmptyView() }
     }
 }

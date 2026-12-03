@@ -82,6 +82,7 @@ struct EditDeckListView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private func header(for category: CardCategory?, count: Int) -> LocalizedStringResource {

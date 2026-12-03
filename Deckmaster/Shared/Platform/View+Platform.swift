@@ -1,8 +1,23 @@
 import SwiftUI
 
-/// Modifiers that only exist on iOS, under one name that does nothing on the Mac,
+/// Modifiers that only exist on one platform, under one name that does nothing on the other,
 /// so screens don't need `#if` for them.
 extension View {
+    /// Room for a form or a grid in a Mac sheet, which otherwise shrinks to
+    /// its content's smallest size. Phones and iPads size sheets themselves.
+    func sheetFrame() -> some View {
+        #if os(macOS)
+        frame(
+            minWidth: SheetFrame.minWidth,
+            idealWidth: SheetFrame.idealWidth,
+            minHeight: SheetFrame.minHeight,
+            idealHeight: SheetFrame.idealHeight
+        )
+        #else
+        self
+        #endif
+    }
+
     /// The small title in the bar. On the Mac the window title is always small.
     func inlineNavigationTitle() -> some View {
         #if os(iOS)
@@ -72,3 +87,12 @@ extension View {
         #endif
     }
 }
+
+#if os(macOS)
+private enum SheetFrame {
+    static let minWidth: CGFloat = 480
+    static let idealWidth: CGFloat = 560
+    static let minHeight: CGFloat = 440
+    static let idealHeight: CGFloat = 640
+}
+#endif

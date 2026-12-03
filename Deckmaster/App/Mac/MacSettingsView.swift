@@ -5,7 +5,7 @@ import SwiftUI
 struct MacSettingsView: View {
     private enum Constants {
         static let width: CGFloat = 560
-        static let height: CGFloat = 520
+        static let height: CGFloat = 600
         static let generalSymbol = "gearshape"
         static let playSymbol = "trophy"
         static let dataSymbol = "externaldrive"
@@ -36,8 +36,11 @@ struct MacSettingsView: View {
                 Label(.settingsDataHeader, systemImage: Constants.dataSymbol)
             }
             Tab {
-                Form { SettingsAboutSection() }
-                    .formStyle(.grouped)
+                Form {
+                    SettingsAboutSection()
+                        .themedRowBackground()
+                }
+                .themedGroupedList()
             } label: {
                 Label(.settingsAboutHeader, systemImage: Constants.aboutSymbol)
             }

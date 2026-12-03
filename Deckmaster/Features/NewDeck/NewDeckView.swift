@@ -76,6 +76,7 @@ struct NewDeckView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private var isReviewing: Binding<Bool> {

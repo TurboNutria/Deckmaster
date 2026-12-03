@@ -46,6 +46,7 @@ struct ProxySheetView: View {
             }
             .task { await viewModel.load() }
         }
+        .sheetFrame()
     }
 
     private var options: some View {

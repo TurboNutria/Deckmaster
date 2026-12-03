@@ -56,6 +56,7 @@ struct TestingSessionEditorView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private var deckSection: some View {

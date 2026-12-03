@@ -72,6 +72,7 @@ struct DeckImageView: View {
             .onChange(of: theme) { render() }
             .onChange(of: colorScheme) { render() }
         }
+        .sheetFrame()
     }
 
     private func render() {

@@ -37,5 +37,6 @@ struct BinderCardPickerView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 }

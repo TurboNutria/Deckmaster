@@ -37,6 +37,7 @@ struct FinishTournamentView: View {
                 }
             }
         }
+        .sheetFrame()
         .presentationDetents([.medium])
     }
 

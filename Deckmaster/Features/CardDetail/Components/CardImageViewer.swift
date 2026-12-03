@@ -39,6 +39,7 @@ struct CardImageViewer: View {
                 }
             }
         }
+        .sheetFrame()
         .task(id: imageBaseURL) {
             guard let imageBaseURL else { return }
             let loadCardImage = LoadCardImageUseCase(images: dependencies.images)

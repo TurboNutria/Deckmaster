@@ -66,6 +66,7 @@ struct TournamentEditorView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private var venueSection: some View {

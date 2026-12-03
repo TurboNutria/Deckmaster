@@ -7,8 +7,6 @@ struct SidebarView: View {
         static let avatarSide: CGFloat = 32
         static let settingsSymbol = "gearshape"
         #if os(macOS)
-        /// Keeps rows, headers and the selection off the sidebar's edges.
-        static let horizontalMargin: CGFloat = 12
         static let minWidth: CGFloat = 240
         static let idealWidth: CGFloat = 280
         static let maxWidth: CGFloat = 360
@@ -37,10 +35,12 @@ struct SidebarView: View {
             .listSectionSeparator(.hidden, edges: .top)
             .listRowBackground(Color.clear)
         }
-        .listStyle(.plain)
         #if os(macOS)
-        .padding(.horizontal, Constants.horizontalMargin)
+        // The sidebar style draws the selection as a rounded capsule; plain's is a sharp bar.
+        .listStyle(.sidebar)
         .navigationSplitViewColumnWidth(min: Constants.minWidth, ideal: Constants.idealWidth, max: Constants.maxWidth)
+        #else
+        .listStyle(.plain)
         #endif
         .scrollContentBackground(.hidden)
         .background(.themeSidebar)
