@@ -27,7 +27,6 @@ struct DeckImageContent: Equatable {
     let archetypeName: String?
     let cardCount: Int
     let record: WinLossRecord
-    let hue: CardHue
     let heroImageBaseURL: URL?
     let sections: [Section]
 
@@ -36,7 +35,6 @@ struct DeckImageContent: Equatable {
         format: GameFormat,
         archetypeName: String?,
         record: WinLossRecord,
-        hue: CardHue,
         heroImageBaseURL: URL?,
         sections: [DeckDetailViewData.Section]
     ) {
@@ -44,7 +42,6 @@ struct DeckImageContent: Equatable {
         self.format = format
         self.archetypeName = archetypeName
         self.record = record
-        self.hue = hue
         self.heroImageBaseURL = heroImageBaseURL
         self.sections = sections.map { section in
             Section(category: section.category, cards: section.cells.map {

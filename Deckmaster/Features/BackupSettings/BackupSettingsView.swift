@@ -33,7 +33,7 @@ struct BackupSettingsView: View {
                     }
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .navigationTitle(.backupTitle)

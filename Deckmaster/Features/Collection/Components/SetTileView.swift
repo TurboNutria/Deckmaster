@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A set on the collection page. The top line reads like the bottom of a card:
 /// the set's symbol and code, then how many of its cards you own, as "1/103".
-/// The set's logo fills the field under the bar.
+/// The set's logo fills the field under the bar. Place it inside a
+/// `GlassEffectContainer` with the other tiles.
 struct SetTileView: View {
     private enum Constants {
         static let spacing: CGFloat = 8
@@ -35,7 +36,7 @@ struct SetTileView: View {
         }
         .padding(Constants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.themeSurface, in: .rect(cornerRadius: Constants.cornerRadius))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Constants.cornerRadius))
         .contentShape(.rect(cornerRadius: Constants.cornerRadius))
         .accessibilityElement(children: .combine)
     }

@@ -29,7 +29,7 @@ struct BinderPickerCardCell: View {
                     Image(systemName: Constants.checkSymbol)
                         .font(.title3)
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, isInBinder ? Color.secondary : Color.accentColor)
+                        .foregroundStyle(.white, isInBinder ? AnyShapeStyle(Color.secondary) : AnyShapeStyle(.themeHighlight))
                         .padding(Constants.checkPadding)
                 }
             }

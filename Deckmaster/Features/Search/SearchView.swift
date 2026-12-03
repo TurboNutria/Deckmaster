@@ -61,7 +61,7 @@ struct SearchView: View {
                     }
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .overlay {

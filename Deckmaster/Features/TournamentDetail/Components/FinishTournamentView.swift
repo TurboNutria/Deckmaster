@@ -20,7 +20,7 @@ struct FinishTournamentView: View {
                         Text(.tournamentPlacingImpossibleFooter).foregroundStyle(.red)
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.finishTournamentTitle)

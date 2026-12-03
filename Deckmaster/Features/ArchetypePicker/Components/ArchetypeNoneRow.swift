@@ -20,11 +20,11 @@ struct ArchetypeNoneRow: View {
                 .frame(width: iconSide)
                 .accessibilityHidden(true)
             Text(title)
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(.themeText)
             Spacer()
             if isSelected {
                 Image(systemName: Constants.selectedSymbol)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(.themeHighlight)
                     .accessibilityHidden(true)
             }
         }

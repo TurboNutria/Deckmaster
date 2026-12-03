@@ -26,7 +26,7 @@ struct PlayMapView: View {
                     } label: {
                         Image(systemName: Constants.pinSymbol)
                             .font(.caption)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.themeOnAccent)
                             .padding(Constants.pinPadding)
                             .background(.tint, in: .circle)
                     }

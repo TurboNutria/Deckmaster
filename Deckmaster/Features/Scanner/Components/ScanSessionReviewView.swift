@@ -18,7 +18,7 @@ struct ScanSessionReviewView: View {
                         viewModel.undo(entry)
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .overlay {

@@ -10,7 +10,7 @@ struct VenueRow: View {
     var body: some View {
         Label {
             VStack(alignment: .leading) {
-                Text(venue.name).foregroundStyle(Color.primary)
+                Text(venue.name).foregroundStyle(.themeText)
                 if let city = venue.city {
                     Text(city)
                         .font(.subheadline)

@@ -24,7 +24,7 @@ struct TournamentDetailHeaderView: View {
                 if !tournament.isFinished {
                     Label(.tournamentInProgressLabel, systemImage: Constants.inProgressSymbol)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.tint)
+                        .foregroundStyle(.themeHighlight)
                 }
                 Text(tournament.name)
                     .font(.title.weight(.semibold))

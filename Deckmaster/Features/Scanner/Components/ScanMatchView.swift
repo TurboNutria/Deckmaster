@@ -49,7 +49,7 @@ struct ScanMatchView: View {
                     }
                     .pickerStyle(.segmented)
                     Button(.scannerAddButton, action: onAdd)
-                        .buttonStyle(.borderedProminent)
+                        .themedProminentButtonStyle()
                 }
             }
         }

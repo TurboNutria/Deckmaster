@@ -34,7 +34,7 @@ struct VenueSearchView: View {
                     Text(searchError).foregroundStyle(.red)
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .overlay {

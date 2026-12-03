@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The deck as an image: its hero card and name, then every card by section
-/// with its count, all in colour (the list is shared, not the collection).
+/// with its count, all in colour (the list is shared, not the collection),
+/// signed with the app's name and icon. Drawn in the environment's theme.
 /// Laid out without lazy stacks, which leave off-screen rows out of a render.
 struct DeckImageCanvas: View {
     private enum Constants {
@@ -10,8 +11,11 @@ struct DeckImageCanvas: View {
         static let sectionSpacing: CGFloat = 8
         static let columns = 6
         static let gridSpacing: CGFloat = 6
-        static let footerOpacity = 0.6
-        static let brand = "Deckmaster"
+        static let brand = "Prize Card"
+        static let brandSpacing: CGFloat = 6
+        static let logoSide: CGFloat = 24
+        /// Close to the home screen's icon corners at this size.
+        static let logoCornerRadius: CGFloat = 5.5
     }
 
     let content: DeckImageContent
@@ -19,14 +23,13 @@ struct DeckImageCanvas: View {
     let includesRecord: Bool
 
     var body: some View {
-        let theme = CardTheme(hue: content.hue)
         VStack(alignment: .leading, spacing: Constants.spacing) {
-            DeckImageHeader(content: content, heroImage: image(for: content.heroImageBaseURL), includesRecord: includesRecord, theme: theme)
+            DeckImageHeader(content: content, heroImage: image(for: content.heroImageBaseURL), includesRecord: includesRecord)
             ForEach(content.sections) { section in
                 VStack(alignment: .leading, spacing: Constants.sectionSpacing) {
                     Text(title(of: section))
                         .font(.headline)
-                        .foregroundStyle(theme.secondaryText)
+                        .foregroundStyle(.secondary)
                     // Fixed tile widths: a grid would hand a short last row's spare width around.
                     VStack(alignment: .leading, spacing: Constants.gridSpacing) {
                         ForEach(rows(of: section.cards), id: \.first?.id) { row in
@@ -40,14 +43,19 @@ struct DeckImageCanvas: View {
                     }
                 }
             }
-            Text(verbatim: Constants.brand)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary.opacity(Constants.footerOpacity))
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            HStack(spacing: Constants.brandSpacing) {
+                Text(verbatim: Constants.brand)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Image(.appIconPreviewClassic)
+                    .resizable()
+                    .frame(width: Constants.logoSide, height: Constants.logoSide)
+                    .clipShape(.rect(cornerRadius: Constants.logoCornerRadius, style: .continuous))
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(Constants.padding)
-        .foregroundStyle(.primary)
-        .background(theme.background)
+        .background(.themeBackground)
     }
 
     private var tileWidth: CGFloat {

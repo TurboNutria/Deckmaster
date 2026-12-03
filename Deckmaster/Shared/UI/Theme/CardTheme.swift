@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// A card page's colours: the app's background with the card's hue mixed in,
+/// A card page's colours: the classic background with the card's hue mixed in,
 /// and text and tint in a shade of it that stays readable.
 nonisolated struct CardTheme {
     private enum Constants {
@@ -21,13 +21,14 @@ nonisolated struct CardTheme {
     /// Behind the page.
     @MainActor var background: Color {
         let hueColor = hue.color
-        let dark = Palette.background
+        // Card pages keep their own look whatever theme is chosen.
+        let page = AppTheme.classic.palette.groupedBackground
         let lightMix = Constants.lightBackgroundMix
         let darkMix = Constants.darkBackgroundMix
         return Color(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? dark.mixed(with: hueColor, by: darkMix)
-                : UIColor.systemGroupedBackground.resolvedColor(with: traits).mixed(with: hueColor, by: lightMix)
+                ? page.dark.resolvedColor(with: traits).mixed(with: hueColor, by: darkMix)
+                : page.light.resolvedColor(with: traits).mixed(with: hueColor, by: lightMix)
         })
     }
 

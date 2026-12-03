@@ -45,7 +45,7 @@ struct OnboardingView: View {
                         Text(.onboardingCardIndexFooter)
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.onboardingRootTitle)

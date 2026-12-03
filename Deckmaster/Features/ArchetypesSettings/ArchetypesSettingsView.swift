@@ -69,7 +69,7 @@ struct ArchetypesSettingsView: View {
                     Text(.archetypesLimitlessFooter)
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .navigationTitle(.archetypesTitle)

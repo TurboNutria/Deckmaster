@@ -18,7 +18,9 @@ struct CardDetailView: View {
     var body: some View {
         Group {
             if let card = cards.first {
+                // The card's own colours theme this page, on the classic base.
                 CardDetailContentView(card: card, viewModel: viewModel)
+                    .appTheme(.classic)
             } else {
                 ContentUnavailableView(.cardDetailNotFoundLabel, systemImage: Constants.notFoundSymbol)
             }

@@ -19,12 +19,14 @@ struct SeriesSetsSection: View {
             Text(name)
                 .font(.title3.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Constants.gridSpacing)], spacing: Constants.gridSpacing) {
-                ForEach(sortedSets) { set in
-                    NavigationLink(value: Route.set(id: set.setID)) {
-                        SetTileView(set: set, progress: progress[set.setID])
+            GlassEffectContainer {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Constants.gridSpacing)], spacing: Constants.gridSpacing) {
+                    ForEach(sortedSets) { set in
+                        NavigationLink(value: Route.set(id: set.setID)) {
+                            SetTileView(set: set, progress: progress[set.setID])
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }

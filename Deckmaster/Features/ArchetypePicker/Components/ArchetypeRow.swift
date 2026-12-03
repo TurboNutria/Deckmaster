@@ -17,7 +17,7 @@ struct ArchetypeRow: View {
                 .frame(width: iconSide, height: iconSide)
                 .accessibilityHidden(true)
             Text(choice.name)
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(.themeText)
             Spacer()
             detail
                 .font(.subheadline)
@@ -25,7 +25,7 @@ struct ArchetypeRow: View {
                 .foregroundStyle(Color.secondary)
             if isSelected {
                 Image(systemName: Constants.selectedSymbol)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(.themeHighlight)
                     .accessibilityHidden(true)
             }
         }

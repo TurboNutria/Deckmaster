@@ -5,6 +5,7 @@ struct DeckImageView: View {
     private enum Constants {
         static let previewPadding: CGFloat = 16
         static let previewCornerRadius: CGFloat = 16
+        static let previewBorderWidth: CGFloat = 1
         static let failedSymbol = "photo.badge.exclamationmark"
     }
 
@@ -12,6 +13,8 @@ struct DeckImageView: View {
     /// Rendered once loaded and again when the record switch changes, not on every redraw.
     @State private var rendered: UIImage?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     init(viewModel: DeckImageViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -28,6 +31,11 @@ struct DeckImageView: View {
                             .resizable()
                             .scaledToFit()
                             .clipShape(.rect(cornerRadius: Constants.previewCornerRadius))
+                            // The image is painted in the page's own colours, so its edge needs a line.
+                            .overlay {
+                                RoundedRectangle(cornerRadius: Constants.previewCornerRadius)
+                                    .strokeBorder(.separator, lineWidth: Constants.previewBorderWidth)
+                            }
                             .accessibilityLabel(Text(.deckImageTitle))
                     }
                 }
@@ -58,11 +66,15 @@ struct DeckImageView: View {
             }
             .task {
                 await viewModel.load()
-                rendered = viewModel.renderedImage()
+                render()
             }
-            .onChange(of: viewModel.includesRecord) {
-                rendered = viewModel.renderedImage()
-            }
+            .onChange(of: viewModel.includesRecord) { render() }
+            .onChange(of: theme) { render() }
+            .onChange(of: colorScheme) { render() }
         }
+    }
+
+    private func render() {
+        rendered = viewModel.renderedImage(theme: theme, colorScheme: colorScheme)
     }
 }

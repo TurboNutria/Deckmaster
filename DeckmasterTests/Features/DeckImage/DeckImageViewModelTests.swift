@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import UIKit
 @testable import Deckmaster
@@ -43,12 +44,12 @@ struct DeckImageViewModelTests {
 
     @Test func rendersTwelveHundredPixelsWideAndTheRecordChangesIt() async throws {
         let viewModel = DeckImageViewModel(content: content(), loadCardImage: LoadCardImageUseCase(images: images))
-        #expect(viewModel.renderedImage() == nil, "Nothing before the art is in")
+        #expect(viewModel.renderedImage(theme: .classic, colorScheme: .dark) == nil, "Nothing before the art is in")
         await viewModel.load()
 
-        let plain = try #require(viewModel.renderedImage())
+        let plain = try #require(viewModel.renderedImage(theme: .classic, colorScheme: .dark))
         viewModel.includesRecord = true
-        let withRecord = try #require(viewModel.renderedImage())
+        let withRecord = try #require(viewModel.renderedImage(theme: .classic, colorScheme: .dark))
 
         #expect(plain.size.width * plain.scale == 1200)
         // The hero card is taller than the text beside it, so the size stays; the pixels don't.
@@ -61,7 +62,6 @@ struct DeckImageViewModelTests {
             format: .standard,
             archetypeName: "Dragapult",
             record: WinLossRecord(wins: 7, losses: 3),
-            hue: .psychic,
             heroImageBaseURL: hero,
             sections: [
                 DeckDetailViewData.Section(category: .pokemon, cells: [

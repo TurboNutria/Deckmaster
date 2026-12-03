@@ -35,7 +35,7 @@ struct CommunityListsView: View {
                 } footer: {
                     footer
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
         }
         .themedGroupedList()

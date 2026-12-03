@@ -21,7 +21,7 @@ struct ImportReviewView: View {
         List {
             if viewModel.state == .loaded {
                 content
-                    .listRowBackground(Color.themeSurface)
+                    .themedRowBackground()
             }
         }
         .themedGroupedList()
@@ -65,7 +65,7 @@ struct ImportReviewView: View {
                     } label: {
                         ImportLineRow(line: line)
                     }
-                    .tint(.primary)
+                    .tint(ThemeColor.themeText)
                     .swipeActions { removeButton(line) }
                 }
                 ForEach(viewModel.unreadableLines, id: \.lineNumber) { line in

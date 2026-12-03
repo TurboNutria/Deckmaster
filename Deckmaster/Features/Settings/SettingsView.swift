@@ -32,6 +32,9 @@ struct SettingsView: View {
                             ProfileSettingsRow(name: profile?.name ?? "", avatar: profile?.avatar ?? .none)
                         }
                     }
+                    Section(.settingsAppearanceHeader) {
+                        ThemeSettingsRow()
+                    }
                     if viewModel.canChangeAppIcon {
                         AppIconSection(selection: viewModel.appIcon, error: viewModel.appIconError) { icon in
                             Task { await viewModel.chooseAppIcon(icon) }
@@ -65,7 +68,7 @@ struct SettingsView: View {
                     }
                     SettingsAboutSection()
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.settingsRootTitle)

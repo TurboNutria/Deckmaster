@@ -73,7 +73,7 @@ struct DeckDetailContentView: View {
                             Label(.deckDetailEmptyLabel, systemImage: Constants.emptySymbol)
                         } actions: {
                             Button(.editDeckListAddButton) { sheet = .editList }
-                                .buttonStyle(.borderedProminent)
+                                .themedProminentButtonStyle()
                         }
                     } else {
                         GlassSection(title: Text(.deckDetailRulesHeader), titleStyle: theme.secondaryText) {
@@ -130,6 +130,9 @@ struct DeckDetailContentView: View {
                 moreMenu(exportText: PTCGLCodec.encode(data.exportList))
             }
         }
+        // The hero card's colours theme the page on the classic base;
+        // what it presents follows the chosen theme.
+        .appTheme(.classic)
         .confirmationDialog(.deckDetailDeleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button(.deckDetailDeleteButton, role: .destructive) {
                 if viewModel.delete() { navigation.show(.allDecks) }

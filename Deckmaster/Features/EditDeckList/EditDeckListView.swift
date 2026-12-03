@@ -55,7 +55,7 @@ struct EditDeckListView: View {
                         Button(.editDeckListAddButton, systemImage: Constants.addSymbol) { isPickingCard = true }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.editDeckListTitle)

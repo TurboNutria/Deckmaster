@@ -53,7 +53,7 @@ struct NewDeckView: View {
                         }
                     }
                 }
-                .listRowBackground(Color.themeSurface)
+                .themedRowBackground()
             }
             .themedGroupedList()
             .navigationTitle(.newDeckTitle)

@@ -17,7 +17,7 @@ struct SidebarSectionHeader: View {
             HStack {
                 Text(title)
                     .font(.title3.bold())
-                    .foregroundStyle(Color.primary)
+                    .foregroundStyle(.themeText)
                 Spacer()
                 Image(systemName: Constants.chevronSymbol)
                     .font(.subheadline.weight(.semibold))

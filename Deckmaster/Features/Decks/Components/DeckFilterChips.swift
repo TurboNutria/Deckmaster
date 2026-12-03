@@ -24,7 +24,7 @@ struct DeckFilterChips: View {
                     Button(option.title) { selection = option.filter }
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
-                        .tint(isSelected ? .accentColor : .secondary)
+                        .tint(isSelected ? AnyShapeStyle(.themeHighlight) : AnyShapeStyle(.secondary))
                         .fontWeight(isSelected ? .semibold : .regular)
                         .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }

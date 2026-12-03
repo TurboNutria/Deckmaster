@@ -40,7 +40,7 @@ struct ProfileView: View {
                         .onSubmit { viewModel.commitName() }
                 }
             }
-            .listRowBackground(Color.themeSurface)
+            .themedRowBackground()
         }
         .themedGroupedList()
         .navigationTitle(.profileRootTitle)
