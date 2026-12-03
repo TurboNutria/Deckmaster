@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The trainer's photo or card in a circle, or a generic symbol.
 struct TrainerAvatarView: View {
@@ -8,8 +7,8 @@ struct TrainerAvatarView: View {
     var body: some View {
         switch avatar {
         case .photo(let data):
-            if let image = UIImage(data: data) {
-                Image(uiImage: image)
+            if let image = PlatformImage(data: data) {
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFill()
                     .clipShape(.circle)

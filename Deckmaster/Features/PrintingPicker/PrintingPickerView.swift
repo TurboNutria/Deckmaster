@@ -34,7 +34,7 @@ struct PrintingPickerView: View {
             }
             .background(.themeGroupedBackground)
             .navigationTitle(.printingPickerTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

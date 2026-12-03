@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// A card page's colours: the classic background with the card's hue mixed in,
 /// and text and tint in a shade of it that stays readable.
@@ -25,10 +24,10 @@ nonisolated struct CardTheme {
         let page = AppTheme.classic.palette.groupedBackground
         let lightMix = Constants.lightBackgroundMix
         let darkMix = Constants.darkBackgroundMix
-        return Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? page.dark.resolvedColor(with: traits).mixed(with: hueColor, by: darkMix)
-                : page.light.resolvedColor(with: traits).mixed(with: hueColor, by: lightMix)
+        return Color(platformColor: .dynamic { isDark in
+            isDark
+                ? page.dark.resolved(isDark: true).mixed(with: hueColor, by: darkMix)
+                : page.light.resolved(isDark: false).mixed(with: hueColor, by: lightMix)
         })
     }
 
@@ -43,28 +42,26 @@ nonisolated struct CardTheme {
     }
 
     /// Towards black in light mode and towards white in dark mode.
-    private static func shaded(_ color: UIColor, light: CGFloat, dark: CGFloat) -> Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
+    private static func shaded(_ color: PlatformColor, light: CGFloat, dark: CGFloat) -> Color {
+        Color(platformColor: .dynamic { isDark in
+            isDark
                 ? color.mixed(with: .white, by: dark)
                 : color.mixed(with: .black, by: light)
         })
     }
 }
 
-nonisolated private extension UIColor {
+nonisolated private extension PlatformColor {
     /// A straight blend in sRGB: 0 keeps this colour, 1 is `other`.
-    func mixed(with other: UIColor, by fraction: CGFloat) -> UIColor {
-        var (r1, g1, b1, a1): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-        var (r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-        getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-        other.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+    func mixed(with other: PlatformColor, by fraction: CGFloat) -> PlatformColor {
+        let mine = rgba
+        let theirs = other.rgba
         let keep = 1 - fraction
-        return UIColor(
-            red: r1 * keep + r2 * fraction,
-            green: g1 * keep + g2 * fraction,
-            blue: b1 * keep + b2 * fraction,
-            alpha: a1 * keep + a2 * fraction
+        return PlatformColor(
+            red: mine.red * keep + theirs.red * fraction,
+            green: mine.green * keep + theirs.green * fraction,
+            blue: mine.blue * keep + theirs.blue * fraction,
+            alpha: mine.alpha * keep + theirs.alpha * fraction
         )
     }
 }

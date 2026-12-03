@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import OSLog
 import SwiftUI
 import VisionKit
@@ -97,3 +99,4 @@ struct DataScannerView: UIViewControllerRepresentable {
         }
     }
 }
+#endif

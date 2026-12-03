@@ -21,8 +21,8 @@ struct BinderCardGrid: View {
     @ScaledMetric(relativeTo: .body) private var cellWidth = Constants.cellWidth
 
     var body: some View {
-        // Dragging to reorder needs iOS 27; before that the order is fixed.
-        if #available(iOS 27, *) {
+        // Dragging to reorder needs iOS 27 or macOS 27; before that the order is fixed.
+        if #available(iOS 27, macOS 27, *) {
             grid { cells.reorderable() }
                 .reorderContainer(for: BinderDetailViewData.Item.self) { difference in
                     switch difference.destination.position {

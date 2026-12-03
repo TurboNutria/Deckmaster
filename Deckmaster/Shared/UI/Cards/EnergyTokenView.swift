@@ -13,7 +13,7 @@ struct EnergyTokenView: View {
 
     var body: some View {
         Circle()
-            .fill(Color(uiColor: type.color))
+            .fill(Color(platformColor: type.color))
             .overlay {
                 GeometryReader { proxy in
                     Image(systemName: type.glyphName)

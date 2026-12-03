@@ -38,10 +38,10 @@ struct CardPickerView: View {
                 }
             }
             .background(.themeGroupedBackground)
-            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(.collectionSearchPrompt))
+            .searchableAlwaysVisible(text: $searchText, prompt: Text(.collectionSearchPrompt))
             .searchFocused($isSearchFocused)
             .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

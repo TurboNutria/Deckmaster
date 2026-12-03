@@ -40,7 +40,7 @@ struct DeckVersionChangesView: View {
                 }
             }
             .navigationTitle(title(hasPrevious: previous != nil))
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
         } else {
             ContentUnavailableView(.deckDetailNotFoundLabel, systemImage: Constants.notFoundSymbol)
         }

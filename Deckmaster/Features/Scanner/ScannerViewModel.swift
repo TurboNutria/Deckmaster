@@ -1,3 +1,5 @@
+// The scanner needs a camera and VisionKit's data scanner: iPhone and iPad only.
+#if os(iOS)
 import Foundation
 import Observation
 import OSLog
@@ -186,3 +188,4 @@ final class ScannerViewModel {
         Task { try? await loadCardDetails.execute(cardIDs: [card.cardID]) }
     }
 }
+#endif

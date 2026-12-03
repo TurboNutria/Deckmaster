@@ -21,12 +21,12 @@ struct DeckImageCardTile: View {
     }
 
     let card: DeckImageContent.Card
-    let image: UIImage?
+    let image: PlatformImage?
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFit()
             } else {

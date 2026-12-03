@@ -8,12 +8,12 @@ struct TournamentResultFields: View {
     var body: some View {
         LabeledContent(.tournamentPlacingLabel) {
             TextField(.tournamentPlacingLabel, value: $placing, format: .number)
-                .keyboardType(.numberPad)
+                .numberPadKeyboard()
                 .multilineTextAlignment(.trailing)
         }
         LabeledContent(.tournamentPlayerCountLabel) {
             TextField(.tournamentPlayerCountLabel, value: $playerCount, format: .number)
-                .keyboardType(.numberPad)
+                .numberPadKeyboard()
                 .multilineTextAlignment(.trailing)
         }
     }

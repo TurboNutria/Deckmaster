@@ -15,7 +15,7 @@ struct BinderNameAlert: ViewModifier {
         content
             .alert(Text(title), isPresented: $isPresented) {
                 TextField(String(localized: .bindersNameField), text: $name)
-                    .textInputAutocapitalization(.words)
+                    .wordAutocapitalization()
                 Button(.commonCancelButton, role: .cancel) {}
                 Button(confirmLabel) { onConfirm(name) }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

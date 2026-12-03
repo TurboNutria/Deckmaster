@@ -40,6 +40,7 @@ struct CollectionView: View {
             }
         }
         .navigationTitle(.collectionRootTitle)
+        #if os(iOS)
         .toolbar {
             if DataScannerView.isSupported {
                 ToolbarItem(placement: .primaryAction) {
@@ -50,6 +51,7 @@ struct CollectionView: View {
         .fullScreenCover(isPresented: $isScanning) {
             ScannerView(viewModel: ScannerViewModel(dependencies: dependencies))
         }
+        #endif
         .searchable(text: $searchText, prompt: Text(.collectionSearchPrompt))
         .searchScopes($searchFilter, activation: .onSearchPresentation) {
             ForEach(OwnershipFilter.allCases) { option in

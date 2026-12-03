@@ -11,7 +11,7 @@ struct CardArtBackdropView: View {
     let headerGeometry: HeaderGeometry
 
     @Environment(\.dependencies) private var dependencies
-    @State private var backdrop: UIImage?
+    @State private var backdrop: PlatformImage?
 
     var body: some View {
         HeaderBackdropView(backdrop: backdrop, theme: theme, headerGeometry: headerGeometry)
@@ -21,7 +21,7 @@ struct CardArtBackdropView: View {
                     return
                 }
                 let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
-                let image: UIImage? = if let cached = loadCardImage.cached(baseURL: imageBaseURL, quality: .low) {
+                let image: PlatformImage? = if let cached = loadCardImage.cached(baseURL: imageBaseURL, quality: .low) {
                     cached
                 } else {
                     try? await loadCardImage.execute(baseURL: imageBaseURL, quality: .low)

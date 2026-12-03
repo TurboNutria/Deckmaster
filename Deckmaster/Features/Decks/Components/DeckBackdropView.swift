@@ -11,13 +11,13 @@ struct DeckBackdropView: View {
     let imageBaseURL: URL?
 
     @Environment(\.dependencies) private var dependencies
-    @State private var backdrop: UIImage?
+    @State private var backdrop: PlatformImage?
 
     var body: some View {
         ZStack {
             Rectangle().fill(.themeSurface)
             if let backdrop {
-                Image(uiImage: backdrop)
+                Image(platformImage: backdrop)
                     .resizable()
                     .scaledToFill()
                     .overlay(ThemeColor.themeSurface.opacity(Constants.scrimOpacity))
@@ -31,7 +31,7 @@ struct DeckBackdropView: View {
                 return
             }
             let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
-            let image: UIImage? = if let cached = loadCardImage.cached(baseURL: imageBaseURL, quality: .low) {
+            let image: PlatformImage? = if let cached = loadCardImage.cached(baseURL: imageBaseURL, quality: .low) {
                 cached
             } else {
                 try? await loadCardImage.execute(baseURL: imageBaseURL, quality: .low)

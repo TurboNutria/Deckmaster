@@ -10,13 +10,13 @@ struct DeckImageHeader: View {
     }
 
     let content: DeckImageContent
-    let heroImage: UIImage?
+    let heroImage: PlatformImage?
     let includesRecord: Bool
 
     var body: some View {
         HStack(alignment: .center, spacing: Constants.spacing) {
             if let heroImage {
-                Image(uiImage: heroImage)
+                Image(platformImage: heroImage)
                     .resizable()
                     .scaledToFit()
                     .frame(width: Constants.heroWidth)

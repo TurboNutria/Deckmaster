@@ -45,7 +45,7 @@ struct CommunityListsView: View {
         .refreshable { await viewModel.refresh() }
         .task { await viewModel.loadIfNeeded(hasAnyLists: !lists.isEmpty) }
         .navigationTitle(.communityListsTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private var groups: [CommunityArchetypeGroup] {

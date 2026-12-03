@@ -13,15 +13,15 @@ struct BinderCoverBackdropView: View {
     let headerGeometry: HeaderGeometry
 
     @Environment(\.dependencies) private var dependencies
-    @State private var backdrop: UIImage?
+    @State private var backdrop: PlatformImage?
 
     var body: some View {
         HeaderBackdropView(backdrop: backdrop, theme: theme, headerGeometry: headerGeometry)
             .task(id: imageBaseURLs) {
                 let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
-                var images: [UIImage] = []
+                var images: [PlatformImage] = []
                 for url in imageBaseURLs {
-                    let image: UIImage? = if let cached = loadCardImage.cached(baseURL: url, quality: .low) {
+                    let image: PlatformImage? = if let cached = loadCardImage.cached(baseURL: url, quality: .low) {
                         cached
                     } else {
                         try? await loadCardImage.execute(baseURL: url, quality: .low)

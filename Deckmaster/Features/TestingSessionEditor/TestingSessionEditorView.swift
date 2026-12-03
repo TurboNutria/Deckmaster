@@ -43,7 +43,7 @@ struct TestingSessionEditorView: View {
             }
             .themedGroupedList()
             .navigationTitle(viewModel.isNew ? .testingEditorNewTitle : .testingEditorEditTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

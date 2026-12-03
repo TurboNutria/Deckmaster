@@ -1,5 +1,4 @@
 import Foundation
-import UIKit
 
 /// Card and set images: decoded copies in memory, downloads on disk in a `URLCache`.
 ///
@@ -17,7 +16,7 @@ nonisolated final class ImageCache: Sendable {
     private let directory: URL
     private let cache: URLCache
     // NSCache is thread-safe; it is only not annotated as Sendable.
-    private nonisolated(unsafe) let decoded = NSCache<NSURL, UIImage>()
+    private nonisolated(unsafe) let decoded = NSCache<NSURL, PlatformImage>()
 
     init(
         directory: URL = .cachesDirectory.appending(path: Constants.folderName),
@@ -38,19 +37,19 @@ nonisolated final class ImageCache: Sendable {
     }
 
     /// Already decoded, so a cell that scrolls back in shows its image at once.
-    func cachedImage(for url: URL) -> UIImage? {
+    func cachedImage(for url: URL) -> PlatformImage? {
         decoded.object(forKey: url as NSURL)
     }
 
     /// From memory, then disk, then the network. Decoding happens off the main thread.
     @concurrent
-    func image(for url: URL) async throws -> UIImage {
+    func image(for url: URL) async throws -> PlatformImage {
         if let image = cachedImage(for: url) { return image }
         let (data, response) = try await session.data(for: request(for: url))
         if let status = (response as? HTTPURLResponse)?.statusCode, !HTTPStatus.success.contains(status) {
             throw URLError(.badServerResponse)
         }
-        guard let image = await UIImage(data: data)?.byPreparingForDisplay() else {
+        guard let image = await PlatformImage.decoded(from: data) else {
             throw URLError(.cannotDecodeContentData)
         }
         decoded.setObject(image, forKey: url as NSURL)

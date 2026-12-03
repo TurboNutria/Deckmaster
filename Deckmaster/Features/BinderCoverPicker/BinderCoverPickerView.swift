@@ -51,7 +51,7 @@ struct BinderCoverPickerView: View {
             }
             .background(.themeGroupedBackground)
             .navigationTitle(.binderCoverTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton, role: .cancel) { dismiss() }

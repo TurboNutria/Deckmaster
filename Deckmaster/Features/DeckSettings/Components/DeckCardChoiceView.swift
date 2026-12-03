@@ -69,7 +69,7 @@ struct DeckCardChoiceView: View {
         }
         .background(.themeGroupedBackground)
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 
     private func choose(_ cardID: String?) {

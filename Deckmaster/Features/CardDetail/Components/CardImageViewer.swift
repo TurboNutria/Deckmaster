@@ -5,6 +5,8 @@ struct CardImageViewer: View {
     private enum Constants {
         /// A card's corners are rounded about 3 mm on its 63 mm width.
         static let cornerRatio: CGFloat = 3 / 63
+        /// A sheet on the Mac opens at its content's size, which is nothing until the art loads.
+        static let macMinSize = CGSize(width: 480, height: 640)
     }
 
     let cardName: String
@@ -12,7 +14,7 @@ struct CardImageViewer: View {
 
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         NavigationStack {
@@ -27,6 +29,9 @@ struct CardImageViewer: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #if os(macOS)
+            .frame(minWidth: Constants.macMinSize.width, minHeight: Constants.macMinSize.height)
+            #endif
             .background(.themeBackground)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

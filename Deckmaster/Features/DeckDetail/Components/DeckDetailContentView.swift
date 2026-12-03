@@ -117,7 +117,7 @@ struct DeckDetailContentView: View {
             CardArtBackdropView(imageBaseURL: card(deck.backdropCardID)?.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
         }
         .navigationTitle(deck.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.logMatchTitle, systemImage: Constants.logMatchSymbol) { sheet = .logMatch }

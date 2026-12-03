@@ -18,7 +18,7 @@ struct DeckShareMenuSection: View {
     var body: some View {
         Section {
             Button(.deckDetailCopyListButton, systemImage: Constants.copySymbol) {
-                UIPasteboard.general.string = exportText
+                Pasteboard.copy(exportText)
             }
             ShareLink(item: exportText, subject: Text(deckName)) {
                 Label(.deckDetailShareListButton, systemImage: Constants.shareSymbol)

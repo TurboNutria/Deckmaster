@@ -1,22 +1,21 @@
 import SwiftUI
-import UIKit
 
 /// One theme's colours, each in a light and a dark version.
 nonisolated struct ThemePalette {
     nonisolated struct Pair {
-        let light: UIColor
-        let dark: UIColor
+        let light: PlatformColor
+        let dark: PlatformColor
 
-        init(light: UIColor, dark: UIColor) {
+        init(light: PlatformColor, dark: PlatformColor) {
             self.light = light
             self.dark = dark
         }
 
         init(light: UInt32, dark: UInt32) {
-            self.init(light: UIColor(hex: light), dark: UIColor(hex: dark))
+            self.init(light: PlatformColor(hex: light), dark: PlatformColor(hex: dark))
         }
 
-        func color(for scheme: ColorScheme) -> UIColor {
+        func color(for scheme: ColorScheme) -> PlatformColor {
             scheme == .dark ? dark : light
         }
     }
@@ -59,14 +58,14 @@ nonisolated private extension ThemePalette {
     static var classic: ThemePalette {
         let accent = Pair(light: 0x0062CC, dark: 0x4D9DFF)
         return ThemePalette(
-            sidebar: Pair(light: .systemBackground, dark: UIColor(hex: 0x232930)),
-            background: Pair(light: .systemBackground, dark: UIColor(hex: 0x1D2129)),
-            groupedBackground: Pair(light: .systemGroupedBackground, dark: UIColor(hex: 0x1D2129)),
-            surface: Pair(light: .secondarySystemGroupedBackground, dark: UIColor(hex: 0x2C313A)),
+            sidebar: Pair(light: .platformBackground, dark: PlatformColor(hex: 0x232930)),
+            background: Pair(light: .platformBackground, dark: PlatformColor(hex: 0x1D2129)),
+            groupedBackground: Pair(light: .platformGroupedBackground, dark: PlatformColor(hex: 0x1D2129)),
+            surface: Pair(light: .platformGroupedSurface, dark: PlatformColor(hex: 0x2C313A)),
             accent: accent,
             onAccent: Pair(light: .white, dark: .white),
             highlight: accent,
-            text: Pair(light: .label, dark: .label)
+            text: Pair(light: .platformLabel, dark: .platformLabel)
         )
     }
 

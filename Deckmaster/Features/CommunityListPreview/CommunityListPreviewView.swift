@@ -30,7 +30,7 @@ struct CommunityListPreviewView: View {
         }
         .overlay { overlay }
         .navigationTitle(.communityPreviewTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(.communityPreviewUseButton) { review = viewModel.makeReview() }

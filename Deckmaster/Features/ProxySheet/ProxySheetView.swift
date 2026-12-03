@@ -1,5 +1,10 @@
+import PDFKit
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 /// Real-size proxies to print: which cards, which paper, a preview, and
 /// Print or Share.
@@ -25,7 +30,7 @@ struct ProxySheetView: View {
             }
             .background(.themeGroupedBackground)
             .navigationTitle(.proxiesTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonDoneButton) { dismiss() }
@@ -92,13 +97,25 @@ struct ProxySheetView: View {
     }
 
     private func print(_ pdf: Data) {
+        let jobName = String(localized: .proxiesFileName(viewModel.deckName))
+        #if canImport(UIKit)
         let controller = UIPrintInteractionController.shared
         let info = UIPrintInfo.printInfo()
         // A document, not a photo: photo paper would scale the cards off their real size.
         info.outputType = .general
-        info.jobName = String(localized: .proxiesFileName(viewModel.deckName))
+        info.jobName = jobName
         controller.printInfo = info
         controller.printingItem = pdf
         controller.present(animated: true)
+        #else
+        // No scaling, so the cards print at their real size.
+        guard let operation = PDFDocument(data: pdf)?.printOperation(for: .shared, scalingMode: .pageScaleNone, autoRotate: false) else { return }
+        operation.jobTitle = jobName
+        if let window = NSApp.keyWindow {
+            operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+        } else {
+            operation.run()
+        }
+        #endif
     }
 }

@@ -11,7 +11,7 @@ struct DeckImageView: View {
 
     @State private var viewModel: DeckImageViewModel
     /// Rendered once loaded and again when the record switch changes, not on every redraw.
-    @State private var rendered: UIImage?
+    @State private var rendered: PlatformImage?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appTheme) private var theme
     @Environment(\.colorScheme) private var colorScheme
@@ -27,7 +27,7 @@ struct DeckImageView: View {
                     Toggle(.deckImageRecordToggle, isOn: $viewModel.includesRecord)
                         .padding(.horizontal)
                     if let rendered {
-                        Image(uiImage: rendered)
+                        Image(platformImage: rendered)
                             .resizable()
                             .scaledToFit()
                             .clipShape(.rect(cornerRadius: Constants.previewCornerRadius))
@@ -52,7 +52,7 @@ struct DeckImageView: View {
                 }
             }
             .navigationTitle(.deckImageTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonDoneButton) { dismiss() }
@@ -60,7 +60,7 @@ struct DeckImageView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     if let rendered {
                         let file = DeckImageFile(image: rendered, name: viewModel.content.name)
-                        ShareLink(item: file, preview: SharePreview(viewModel.content.name, image: Image(uiImage: rendered)))
+                        ShareLink(item: file, preview: SharePreview(viewModel.content.name, image: Image(platformImage: rendered)))
                     }
                 }
             }

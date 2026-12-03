@@ -53,7 +53,7 @@ struct TournamentEditorView: View {
             }
             .themedGroupedList()
             .navigationTitle(viewModel.isNew ? .tournamentEditorNewTitle : .tournamentEditorEditTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

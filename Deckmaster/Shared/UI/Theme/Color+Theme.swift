@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// A colour of the current theme. It resolves where it's drawn, from the
 /// environment's theme and colour scheme, so picking another theme repaints
@@ -12,7 +11,7 @@ nonisolated struct ThemeColor: ShapeStyle {
     let role: Role
 
     func resolve(in environment: EnvironmentValues) -> Color {
-        Color(uiColor: pair(in: environment.appTheme.palette).color(for: environment.colorScheme))
+        Color(platformColor: pair(in: environment.appTheme.palette).color(for: environment.colorScheme))
     }
 
     private func pair(in palette: ThemePalette) -> ThemePalette.Pair {
@@ -48,7 +47,7 @@ extension ShapeStyle where Self == ThemeColor {
     static var themeText: ThemeColor { ThemeColor(role: .text) }
 }
 
-nonisolated extension UIColor {
+nonisolated extension PlatformColor {
     private enum Constants {
         static let channelMax: CGFloat = 255
         static let redShift: UInt32 = 16

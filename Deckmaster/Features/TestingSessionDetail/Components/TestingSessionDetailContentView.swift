@@ -69,7 +69,7 @@ struct TestingSessionDetailContentView: View {
         }
         .labeledContentStyle(RowLabeledContentStyle())
         .navigationTitle(session.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.matchDetailEditButton) { sheet = .edit }

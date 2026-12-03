@@ -21,6 +21,6 @@ struct CommunityArchetypeListsView: View {
         }
         .themedGroupedList()
         .navigationTitle(Text(verbatim: group.name))
-        .navigationBarTitleDisplayMode(.inline)
+        .inlineNavigationTitle()
     }
 }

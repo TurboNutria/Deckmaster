@@ -72,7 +72,7 @@ struct SettingsView: View {
             }
             .themedGroupedList()
             .navigationTitle(.settingsRootTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.commonDoneButton) { dismiss() }

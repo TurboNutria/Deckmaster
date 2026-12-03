@@ -12,12 +12,12 @@ struct SetSymbolView: View {
 
     @Environment(\.dependencies) private var dependencies
     @ScaledMetric(relativeTo: .caption) private var size = Constants.size
-    @State private var image: UIImage?
+    @State private var image: PlatformImage?
 
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFit()
             } else {

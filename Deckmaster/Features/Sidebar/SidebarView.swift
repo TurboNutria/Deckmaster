@@ -6,6 +6,11 @@ struct SidebarView: View {
     private enum Constants {
         static let avatarSide: CGFloat = 32
         static let settingsSymbol = "gearshape"
+        #if os(iOS)
+        static let settingsPlacement = ToolbarItemPlacement.topBarTrailing
+        #else
+        static let settingsPlacement = ToolbarItemPlacement.primaryAction
+        #endif
     }
 
     @Binding var selection: SidebarItem?
@@ -33,12 +38,14 @@ struct SidebarView: View {
         .background(.themeSidebar)
         .navigationTitle(trainerName)
         .toolbar {
+            #if os(iOS)
             ToolbarItem(placement: .topBarLeading) {
                 TrainerAvatarView(avatar: profiles.first?.avatar ?? .none)
                     .frame(width: Constants.avatarSide, height: Constants.avatarSide)
                     .accessibilityHidden(true)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            #endif
+            ToolbarItem(placement: Constants.settingsPlacement) {
                 Button(.sidebarSettingsButton, systemImage: Constants.settingsSymbol) {
                     isShowingSettings = true
                 }

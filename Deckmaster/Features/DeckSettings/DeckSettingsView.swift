@@ -84,7 +84,7 @@ struct DeckSettingsView: View {
             }
             .themedGroupedList()
             .navigationTitle(.deckSettingsTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import UIKit
 
 /// The proxy PDF for a deck: by default only the copies the collection
 /// doesn't cover, on the region's usual paper. The art is loaded at high
@@ -20,7 +19,7 @@ final class ProxySheetViewModel {
     }
 
     private let cards: [ProxyCard]
-    private var images: [URL: UIImage] = [:]
+    private var images: [URL: PlatformImage] = [:]
     private let loadCardImage: LoadCardImageUseCase
 
     init(deckName: String, cards: [ProxyCard], paper: PaperSize = .regionDefault(), loadCardImage: LoadCardImageUseCase) {
@@ -49,8 +48,8 @@ final class ProxySheetViewModel {
         state = .loading
         let loadCardImage = loadCardImage
         let urls = Array(Set(cards.compactMap(\.imageBaseURL)))
-        var loaded: [URL: UIImage] = [:]
-        await withTaskGroup(of: (URL, UIImage?).self) { group in
+        var loaded: [URL: PlatformImage] = [:]
+        await withTaskGroup(of: (URL, PlatformImage?).self) { group in
             for url in urls {
                 group.addTask { (url, try? await loadCardImage.execute(baseURL: url, quality: .high)) }
             }

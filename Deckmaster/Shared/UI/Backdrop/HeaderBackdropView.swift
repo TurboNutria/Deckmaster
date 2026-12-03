@@ -13,7 +13,7 @@ struct HeaderBackdropView: View {
         static let scrimOpacity = 0.2
     }
 
-    let backdrop: UIImage?
+    let backdrop: PlatformImage?
     let theme: CardTheme
     let headerGeometry: HeaderGeometry
 
@@ -27,7 +27,7 @@ struct HeaderBackdropView: View {
                 Color.clear
                     .frame(height: height)
                     .overlay {
-                        Image(uiImage: backdrop)
+                        Image(platformImage: backdrop)
                             .resizable()
                             .scaledToFill()
                     }

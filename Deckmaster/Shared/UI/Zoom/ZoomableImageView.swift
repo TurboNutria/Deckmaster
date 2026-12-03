@@ -1,9 +1,10 @@
+#if os(iOS)
 import SwiftUI
 import UIKit
 
 /// An image that can be pinched, panned and double-tapped to zoom.
 struct ZoomableImageView: UIViewRepresentable {
-    let image: UIImage
+    let image: PlatformImage
     /// Corner radius as a fraction of the fitted width, so it scales with the zoom.
     var cornerRatio: CGFloat = .zero
 
@@ -18,3 +19,4 @@ struct ZoomableImageView: UIViewRepresentable {
         scrollView.imageCornerRatio = cornerRatio
     }
 }
+#endif
