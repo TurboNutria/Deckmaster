@@ -7,7 +7,7 @@ extension DeckCard {
     }
 
     /// With traits and legality from the catalog, for validating the deck.
-    nonisolated func entry(catalogCard: CatalogCard?, setReleaseDate: Date?, now: Date) -> DeckEntry {
+    nonisolated func entry(catalogCard: CatalogCard?, setReleaseDate: Date?, now: Date, reprints: LegalReprints = .none) -> DeckEntry {
         guard let catalogCard else {
             return DeckEntry(
                 cardID: cardID, name: name, count: count,
@@ -15,7 +15,7 @@ extension DeckCard {
                 traits: CardTraits.of(cardID: cardID, name: name, category: nil)
             )
         }
-        return catalogCard.deckEntry(count: count, setReleaseDate: setReleaseDate, now: now, name: name, fallbackKey: storedKey)
+        return catalogCard.deckEntry(count: count, setReleaseDate: setReleaseDate, now: now, reprints: reprints, name: name, fallbackKey: storedKey)
     }
 
     private nonisolated var storedKey: FunctionalKey? {

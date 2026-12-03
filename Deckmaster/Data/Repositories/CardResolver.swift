@@ -27,21 +27,33 @@ actor CardResolver: ModelActor {
 
     func resolve(_ lines: [DeckListEntry], format: GameFormat) throws -> [ResolvedDeckLine] {
         // Read on every call: a catalog refresh can add sets.
-        var lookup = try Lookup(sets: modelContext.fetch(FetchDescriptor<CatalogSet>()), format: format)
+        let sets = try modelContext.fetch(FetchDescriptor<CatalogSet>())
+        var lookup = Lookup(sets: sets, format: format)
         let now = now()
-        return try lines.map { line in
-            guard let (card, match) = try printing(for: line, in: &lookup) else {
+        let found = try lines.map { try printing(for: $0, in: &lookup) }
+        let reprints = try legalReprints(of: found.compactMap { $0?.0 }, sets: sets)
+        return zip(lines, found).map { line, found in
+            guard let (card, match) = found else {
                 return ResolvedDeckLine(line: line, match: .notFound, entry: nil)
             }
             let set = lookup.sets[card.setID]
             return ResolvedDeckLine(
                 line: line,
                 match: match,
-                entry: card.deckEntry(count: line.count, setReleaseDate: set?.releaseDate, now: now),
+                entry: card.deckEntry(count: line.count, setReleaseDate: set?.releaseDate, now: now, reprints: reprints),
                 printing: PrintingReference(setCode: set?.ptcglCode ?? card.setID, number: card.localID),
-                imageBaseURL: card.imageBaseURL
+                imageBaseURL: card.imageBaseURL,
+                reprintsNeedingDetails: card.reprintsNeedingDetails(in: format, setReleaseDate: set?.releaseDate, now: now, reprints: reprints)
             )
         }
+    }
+
+    /// From the other printings of the matched Trainers and Energy.
+    private func legalReprints(of cards: [CatalogCard], sets: [CatalogSet]) throws -> LegalReprints {
+        let names = Array(Set(cards.filter { $0.category != .pokemon }.map(\.normalizedName)))
+        guard !names.isEmpty else { return .none }
+        let sameName = try modelContext.fetch(FetchDescriptor<CatalogCard>(predicate: #Predicate { names.contains($0.normalizedName) }))
+        return LegalReprints(catalog: sameName, sets: sets)
     }
 
     private func printing(for line: DeckListEntry, in lookup: inout Lookup) throws -> (CatalogCard, ResolvedDeckLine.Match)? {

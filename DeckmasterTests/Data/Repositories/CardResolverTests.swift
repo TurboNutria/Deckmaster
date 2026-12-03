@@ -116,6 +116,29 @@ struct CardResolverTests {
         #expect(resolved.map(\.line) == decoded.list.entries)
     }
 
+    @Test func aRotatedTrainerWithALegalReprintIsLegal() async throws {
+        let context = ModelContext(container)
+        Self.insertSet("sm1", code: "SUM", year: 2017, standard: false, into: context)
+        Self.insertSet("sv01", code: "SVI", year: 2023, into: context)
+        let text = "Search your deck for a Pokémon, reveal it, and put it into your hand."
+        for (id, setID, number, isLegal) in [("sm1-135", "sm1", "135", false), ("sv01-196", "sv01", "196", true)] {
+            let card = CatalogCard(cardID: id, setID: setID, localID: number, name: "Ultra Ball", sortIndex: 0)
+            card.categoryRaw = CardCategory.trainer.rawValue
+            card.effect = text
+            card.isStandardLegal = isLegal
+            card.isExpandedLegal = true
+            card.detailsFetchedAt = .now
+            context.insert(card)
+        }
+        try context.save()
+
+        let resolved = try await resolve("4 Ultra Ball SUM 135")
+
+        #expect(resolved.entry?.cardID == "sm1-135")
+        #expect(resolved.entry?.standardLegality == .legal)
+        #expect(resolved.reprintsNeedingDetails.isEmpty)
+    }
+
     private func resolve(_ line: String, format: GameFormat = .standard) async throws -> ResolvedDeckLine {
         let entries = PTCGLCodec.decode(line).list.entries
         try #require(entries.count == 1, "The codec should read \(line)")

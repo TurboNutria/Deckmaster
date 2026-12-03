@@ -8,9 +8,10 @@ struct PickedCard {
 }
 
 extension CatalogCard {
-    func picked(set: CatalogSet?, now: Date = .now) -> PickedCard {
+    /// `reprints` keeps a rotated Trainer or Energy legal when a reprint is.
+    func picked(set: CatalogSet?, reprints: LegalReprints = .none, now: Date = .now) -> PickedCard {
         PickedCard(
-            entry: deckEntry(count: 1, setReleaseDate: set?.releaseDate, now: now),
+            entry: deckEntry(count: 1, setReleaseDate: set?.releaseDate, now: now, reprints: reprints),
             printing: PrintingReference(setCode: set?.ptcglCode ?? setID, number: localID),
             imageBaseURL: imageBaseURL
         )

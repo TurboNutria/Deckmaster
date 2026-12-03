@@ -54,7 +54,7 @@ struct CardDetailContentView: View {
                     }
 
                     GlassSection(title: Text(.cardDetailPlayabilityHeader), titleStyle: theme.secondaryText) {
-                        CardPlayabilityRows(card: card, set: set, state: viewModel.detailsState, theme: theme) {
+                        CardPlayabilityRows(card: card, set: set, reprints: reprints, state: viewModel.detailsState, theme: theme) {
                             Task { await viewModel.loadDetails() }
                         }
                     }
@@ -98,10 +98,22 @@ struct CardDetailContentView: View {
         Dictionary(sets.map { ($0.setID, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Pokémon need the candidates' details to compare attacks; Trainers and Energy do not.
+    /// Pokémon need the candidates' details to compare attacks. Trainers and
+    /// Energy only need a legal reprint's, to compare its text when this
+    /// printing rotated out.
     private var printingCandidateIDs: [String] {
-        guard card.category == .pokemon else { return [] }
+        guard card.category == .pokemon else {
+            let releaseDate = setsByID[card.setID]?.releaseDate
+            let ids = GameFormat.allCases.flatMap {
+                card.reprintsNeedingDetails(in: $0, setReleaseDate: releaseDate, now: .now, reprints: reprints)
+            }
+            return Array(Set(ids)).sorted()
+        }
         return sameName.filter { $0.detailsFetchedAt == nil }.map(\.cardID).sorted()
+    }
+
+    private var reprints: LegalReprints {
+        LegalReprints(catalog: sameName, sets: sets)
     }
 
     private var printings: [CatalogCard] {

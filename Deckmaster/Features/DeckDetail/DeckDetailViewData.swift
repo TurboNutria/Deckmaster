@@ -41,15 +41,32 @@ struct DeckDetailViewData {
     let cardCount: Int
     /// Copies the collection doesn't cover.
     let missingCount: Int
+    /// Legal reprints whose text decides whether a rotated Trainer or Energy
+    /// still plays, so their details can be downloaded.
+    let reprintsNeedingDetails: [String]
 
-    init(cards: [DeckCard], catalog: [CatalogCard], sets: [CatalogSet], owned: [OwnedCard], format: GameFormat, now: Date) {
+    /// `sameName` holds the other printings of the deck's cards, for
+    /// Trainers and Energy that stay legal through a reprint.
+    init(
+        cards: [DeckCard],
+        catalog: [CatalogCard],
+        sameName: [CatalogCard] = [],
+        sets: [CatalogSet],
+        owned: [OwnedCard],
+        format: GameFormat,
+        now: Date
+    ) {
         let catalogByID = Dictionary(catalog.map { ($0.cardID, $0) }, uniquingKeysWith: { first, _ in first })
         let releaseDates = sets.reduce(into: [String: Date]()) { $0[$1.setID] = $1.releaseDate }
+        let reprints = LegalReprints(catalog: sameName, sets: sets)
         let ordered = cards.sorted { $0.position < $1.position }
         let entries = ordered.map { card in
             let catalogCard = catalogByID[card.cardID]
-            return card.entry(catalogCard: catalogCard, setReleaseDate: catalogCard.flatMap { releaseDates[$0.setID] }, now: now)
+            return card.entry(catalogCard: catalogCard, setReleaseDate: catalogCard.flatMap { releaseDates[$0.setID] }, now: now, reprints: reprints)
         }
+        reprintsNeedingDetails = Array(Set(ordered.compactMap { catalogByID[$0.cardID] }.flatMap { card in
+            card.reprintsNeedingDetails(in: format, setReleaseDate: releaseDates[card.setID], now: now, reprints: reprints)
+        })).sorted()
         let missing = MissingCards(
             deck: entries,
             owned: owned.map { OwnedCopies(cardID: $0.cardID, functionalKey: $0.functionalKey.map(FunctionalKey.init(rawValue:)), quantity: $0.quantity) }
