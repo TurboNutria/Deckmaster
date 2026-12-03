@@ -25,17 +25,6 @@
         }
       }
     },
-    "Deckmaster Backup" : {
-      "comment" : "The name of the .deckmaster backup file type, shown in Files.",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copia de Deckmaster"
-          }
-        }
-      }
-    },
     "NSCameraUsageDescription" : {
       "comment" : "Shown when the app asks for camera access to scan cards.",
       "extractionState" : "extracted_with_value",
@@ -43,13 +32,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Deckmaster reads the name and number printed on your cards to add them to your collection."
+            "value" : "Prize Card reads the name and number printed on your cards to add them to your collection."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckmaster lee el nombre y el número impresos en tus cartas para añadirlas a tu colección."
+            "value" : "Prize Card lee el nombre y el número impresos en tus cartas para añadirlas a tu colección."
           }
         }
       }
@@ -61,13 +50,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Deckmaster shows venues near you first when you add a tournament."
+            "value" : "Prize Card shows venues near you first when you add a tournament."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deckmaster te muestra primero los sitios cercanos al añadir un torneo."
+            "value" : "Prize Card te muestra primero los sitios cercanos al añadir un torneo."
+          }
+        }
+      }
+    },
+    "Prize Card Backup" : {
+      "comment" : "The name of the .deckmaster backup file type, shown in Files.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de Prize Card"
           }
         }
       }

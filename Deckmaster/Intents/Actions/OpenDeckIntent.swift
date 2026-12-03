@@ -3,7 +3,7 @@ import AppIntents
 /// Opens a deck's page; also what a deck found in Spotlight opens.
 struct OpenDeckIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Deck"
-    static let description = IntentDescription("Opens a deck in Deckmaster.")
+    static let description = IntentDescription("Opens a deck in Prize Card.")
 
     @Parameter(title: "Deck")
     var target: DeckEntity
