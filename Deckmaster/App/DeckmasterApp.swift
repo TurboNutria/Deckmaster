@@ -83,7 +83,9 @@ struct DeckmasterApp: App {
         }
         .modelContainer(dependencies.modelContainer)
 
-        MenuBarExtra(isInserted: $showsQuickLog) {
+        // Read-only: the status item reports its visibility back on every
+        // update, and writing that to the setting re-runs the scenes forever.
+        MenuBarExtra(isInserted: .constant(showsQuickLog)) {
             QuickLogView(viewModel: QuickLogViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
