@@ -96,8 +96,10 @@ struct DecksView: View {
     }
 }
 
+#if DEBUG
 #Preview(traits: .sampleData) {
     NavigationStack {
         DecksView()
     }
 }
+#endif

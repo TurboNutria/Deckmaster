@@ -80,6 +80,8 @@ struct SettingsView: View {
     }
 }
 
+#if DEBUG
 #Preview(traits: .sampleData) {
     SettingsView(viewModel: SettingsViewModel(dependencies: .inMemory))
 }
+#endif

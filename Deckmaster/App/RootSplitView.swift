@@ -75,7 +75,9 @@ struct RootSplitView: View {
     }
 }
 
+#if DEBUG
 #Preview(traits: .sampleData) {
     @Previewable @Environment(\.dependencies) var dependencies
     RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
 }
+#endif
