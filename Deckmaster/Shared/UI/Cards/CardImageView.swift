@@ -13,33 +13,52 @@ struct CardImageView: View {
     let imageBaseURL: URL?
     var quality: CardImageQuality = .low
     var cardName: String?
+    /// Where the placeholder's spinner or glyph sits, for views that show only part of the card.
+    var placeholderAnchor: UnitPoint = .center
 
     @Environment(\.dependencies) private var dependencies
-    @State private var image: PlatformImage?
+    /// Kept with its URL, so a view handed another card never shows the last one's art.
+    @State private var loaded: (url: URL, image: PlatformImage)?
+    @State private var failedURL: URL?
 
     var body: some View {
         Group {
-            if let image {
+            if let image = shownImage {
                 Image(platformImage: image)
                     .resizable()
                     .scaledToFit()
             } else {
-                CardPlaceholderView(energyType: energyType)
+                CardPlaceholderView(
+                    energyType: energyType,
+                    isLoading: imageBaseURL != nil && failedURL != imageBaseURL,
+                    contentAnchor: placeholderAnchor
+                )
             }
         }
         .aspectRatio(Constants.aspectRatio, contentMode: .fit)
         .clipShape(.rect(cornerRadius: quality == .high ? Constants.largeCornerRadius : Constants.smallCornerRadius))
         .task(id: imageBaseURL) {
-            guard let imageBaseURL else {
-                image = nil
-                return
+            guard let imageBaseURL, shownImage == nil else { return }
+            failedURL = nil
+            do {
+                let image = try await loadCardImage.execute(baseURL: imageBaseURL, quality: quality)
+                loaded = (imageBaseURL, image)
+            } catch {
+                // Retries already happened in the cache; the next appearance tries again.
+                failedURL = imageBaseURL
             }
-            let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
-            image = loadCardImage.cached(baseURL: imageBaseURL, quality: quality)
-            guard image == nil else { return }
-            // Failures and cancellation leave the placeholder; the next appearance tries again.
-            image = try? await loadCardImage.execute(baseURL: imageBaseURL, quality: quality)
         }
+    }
+
+    private var loadCardImage: LoadCardImageUseCase {
+        LoadCardImageUseCase(images: dependencies.images)
+    }
+
+    /// Read from memory in the body, so a cell scrolling back in never shows its placeholder.
+    private var shownImage: PlatformImage? {
+        guard let imageBaseURL else { return nil }
+        if let loaded, loaded.url == imageBaseURL { return loaded.image }
+        return loadCardImage.cached(baseURL: imageBaseURL, quality: quality)
     }
 
     /// TCGdex has no art for recent basic Energy, so it gets its type's token.

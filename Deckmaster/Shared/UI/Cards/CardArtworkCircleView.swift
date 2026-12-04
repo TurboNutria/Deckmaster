@@ -19,7 +19,7 @@ struct CardArtworkCircleView: View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             let cardWidth = side / Constants.circleWidthFraction
-            CardImageView(imageBaseURL: imageBaseURL, quality: .high)
+            CardImageView(imageBaseURL: imageBaseURL, quality: .high, placeholderAnchor: circleCentre)
                 .frame(width: cardWidth, height: cardWidth / CardImageView.Constants.aspectRatio)
                 .offset(y: cardWidth * Constants.artworkCentreOffset)
                 .frame(width: side, height: side)
@@ -27,5 +27,11 @@ struct CardArtworkCircleView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .aspectRatio(Constants.squareAspectRatio, contentMode: .fit)
+    }
+
+    /// The circle's centre on the card, so a spinner or glyph shows inside the circle.
+    private var circleCentre: UnitPoint {
+        let half = UnitPoint.center.y
+        return UnitPoint(x: UnitPoint.center.x, y: half - Constants.artworkCentreOffset * CardImageView.Constants.aspectRatio)
     }
 }

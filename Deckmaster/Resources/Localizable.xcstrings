@@ -2090,6 +2090,23 @@
         }
       }
     },
+    "cardImageViewer.unavailable.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image unavailable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen no disponible"
+          }
+        }
+      }
+    },
     "cardPicker.prompt.description" : {
       "extractionState" : "manual",
       "localizations" : {

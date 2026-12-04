@@ -39,10 +39,12 @@ nonisolated extension PlatformImage {
     }
 
     /// Decoded now rather than on first draw, so scrolling doesn't stall on it.
+    /// If it can't be decoded ahead, it is drawn as it is rather than lost.
     @concurrent
     static func decoded(from data: Data) async -> PlatformImage? {
         #if canImport(UIKit)
-        await UIImage(data: data)?.byPreparingForDisplay()
+        guard let image = UIImage(data: data) else { return nil }
+        return await image.byPreparingForDisplay() ?? image
         #else
         let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
