@@ -8,24 +8,9 @@ struct QuickLogResultButtons: View {
     var body: some View {
         HStack {
             ForEach(MatchResult.allCases, id: \.self) { result in
-                Button {
-                    onLog(result)
-                } label: {
-                    Text(result.title)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(tint(for: result))
+                Button(result.title) { onLog(result) }
+                    .buttonStyle(QuickLogResultButtonStyle(tint: result.tint))
             }
-        }
-        .controlSize(.extraLarge)
-    }
-
-    private func tint(for result: MatchResult) -> Color {
-        switch result {
-        case .win: .green
-        case .loss: .red
-        case .tie: .gray
         }
     }
 }
