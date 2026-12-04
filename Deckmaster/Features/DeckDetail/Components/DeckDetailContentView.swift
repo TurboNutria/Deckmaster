@@ -17,7 +17,6 @@ struct DeckDetailContentView: View {
         static let versionsSymbol = "clock.arrow.circlepath"
         static let statsSymbol = "chart.xyaxis.line"
         static let logMatchSymbol = "plus.circle"
-        static let logMatchShortcut: KeyEquivalent = "l"
         static let archiveSymbol = "archivebox"
         static let unarchiveSymbol = "tray.and.arrow.up"
         static let deleteSymbol = "trash"
@@ -121,7 +120,6 @@ struct DeckDetailContentView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button(.logMatchTitle, systemImage: Constants.logMatchSymbol) { sheet = .logMatch }
-                    .keyboardShortcut(Constants.logMatchShortcut)
             }
             ToolbarItem(placement: .primaryAction) {
                 Button(.deckDetailEditButton, systemImage: Constants.editSymbol) { sheet = .editList }
@@ -130,6 +128,9 @@ struct DeckDetailContentView: View {
                 moreMenu(exportText: PTCGLCodec.encode(data.exportList))
             }
         }
+        .focusedSceneValue(\.deckCommands, DeckCommands(deckID: deck.uuid, isFavorite: deck.isFavorite, isArchived: deck.isArchived) { command in
+            run(command, exportText: PTCGLCodec.encode(data.exportList))
+        })
         // The hero card's colours theme the page on the classic base;
         // what it presents follows the chosen theme.
         .appTheme(.classic)
@@ -172,6 +173,22 @@ struct DeckDetailContentView: View {
                 }
                 Button(.deckDetailDeleteButton, systemImage: Constants.deleteSymbol, role: .destructive) { isConfirmingDelete = true }
             }
+        }
+    }
+
+    private func run(_ command: DeckCommand, exportText: String) {
+        switch command {
+        case .logMatch: sheet = .logMatch
+        case .editList: sheet = .editList
+        case .settings: sheet = .settings
+        case .copyList: Pasteboard.copy(exportText)
+        case .shareImage: sheet = .share(.image)
+        case .printProxies: sheet = .share(.proxies)
+        case .stats: navigation.path.append(.deckStats(deckID: deck.uuid))
+        case .versions: navigation.path.append(.deckVersions(deckID: deck.uuid))
+        case .toggleFavorite: viewModel.setFavorite(!deck.isFavorite)
+        case .toggleArchived: viewModel.setArchived(!deck.isArchived)
+        case .delete: isConfirmingDelete = true
         }
     }
 

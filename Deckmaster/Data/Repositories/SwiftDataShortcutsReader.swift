@@ -69,6 +69,15 @@ final class SwiftDataShortcutsReader: ShortcutsReading {
         return try context.fetch(descriptor).first.map { TournamentReference(id: $0.uuid, name: $0.name) }
     }
 
+    func testingSessionInProgress(deckID: UUID) throws -> TestingSessionReference? {
+        var descriptor = FetchDescriptor<TestingSession>(
+            predicate: #Predicate { $0.deckID == deckID && !$0.isFinished },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        return try context.fetch(descriptor).first.map { TestingSessionReference(id: $0.uuid, name: $0.name) }
+    }
+
     private func snapshots(of decks: [Deck]) throws -> [DeckSnapshot] {
         let archetypeIDs = Array(Set(decks.compactMap(\.archetypeID)))
         let names = Dictionary(try archetypes(ids: archetypeIDs).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })

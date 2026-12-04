@@ -49,5 +49,6 @@ struct CardPickerView: View {
             }
             .onAppear { isSearchFocused = true }
         }
+        .sheetFrame()
     }
 }

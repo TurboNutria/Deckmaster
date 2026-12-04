@@ -2,6 +2,11 @@ import SwiftData
 import SwiftUI
 
 struct RootSplitView: View {
+    private enum Constants {
+        /// Room for the sidebar and a two-column detail page.
+        static let minWindowSize = CGSize(width: 900, height: 600)
+    }
+
     @Environment(NavigationModel.self) private var navigation
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -28,6 +33,17 @@ struct RootSplitView: View {
                         RouteDestinationView(route: route)
                     }
             }
+        }
+        #if os(macOS)
+        .frame(minWidth: Constants.minWindowSize.width, minHeight: Constants.minWindowSize.height)
+        #endif
+        .sheet(item: $navigation.sheet) { sheet in
+            AppSheetView(sheet: sheet)
+        }
+        .alert(.clipboardNoListTitle, isPresented: $navigation.isShowingNoClipboardList) {
+            Button(.commonDoneButton) {}
+        } message: {
+            Text(.clipboardNoListMessage)
         }
         .sheet(isPresented: $isShowingOnboarding) {
             OnboardingView(viewModel: OnboardingViewModel(dependencies: dependencies))

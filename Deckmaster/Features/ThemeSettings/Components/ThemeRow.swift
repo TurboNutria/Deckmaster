@@ -29,6 +29,10 @@ struct ThemeRow: View {
             }
             .contentShape(.rect)
         }
+        #if os(macOS)
+        // A Mac form draws a bare Button as a bordered push button.
+        .buttonStyle(.plain)
+        #endif
         .tint(ThemeColor.themeText)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

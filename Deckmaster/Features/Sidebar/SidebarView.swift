@@ -6,18 +6,20 @@ struct SidebarView: View {
     private enum Constants {
         static let avatarSide: CGFloat = 32
         static let settingsSymbol = "gearshape"
-        #if os(iOS)
-        static let settingsPlacement = ToolbarItemPlacement.topBarTrailing
-        #else
-        static let settingsPlacement = ToolbarItemPlacement.primaryAction
+        #if os(macOS)
+        static let minWidth: CGFloat = 240
+        static let idealWidth: CGFloat = 280
+        static let maxWidth: CGFloat = 360
         #endif
     }
 
     @Binding var selection: SidebarItem?
 
     @Query(sort: \TrainerProfile.createdAt) private var profiles: [TrainerProfile]
+    #if os(iOS)
     @Environment(\.dependencies) private var dependencies
     @State private var isShowingSettings = false
+    #endif
 
     var body: some View {
         List(selection: $selection) {
@@ -33,19 +35,24 @@ struct SidebarView: View {
             .listSectionSeparator(.hidden, edges: .top)
             .listRowBackground(Color.clear)
         }
+        #if os(macOS)
+        // The sidebar style draws the selection as a rounded capsule; plain's is a sharp bar.
+        .listStyle(.sidebar)
+        .navigationSplitViewColumnWidth(min: Constants.minWidth, ideal: Constants.idealWidth, max: Constants.maxWidth)
+        #else
         .listStyle(.plain)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.themeSidebar)
         .navigationTitle(trainerName)
+        #if os(iOS)
         .toolbar {
-            #if os(iOS)
             ToolbarItem(placement: .topBarLeading) {
                 TrainerAvatarView(avatar: profiles.first?.avatar ?? .none)
                     .frame(width: Constants.avatarSide, height: Constants.avatarSide)
                     .accessibilityHidden(true)
             }
-            #endif
-            ToolbarItem(placement: Constants.settingsPlacement) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(.sidebarSettingsButton, systemImage: Constants.settingsSymbol) {
                     isShowingSettings = true
                 }
@@ -54,6 +61,11 @@ struct SidebarView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(viewModel: SettingsViewModel(dependencies: dependencies))
         }
+        #else
+        .safeAreaInset(edge: .bottom) {
+            SidebarProfileFooter(name: trainerName, avatar: profiles.first?.avatar ?? .none)
+        }
+        #endif
     }
 
     private var trainerName: String {

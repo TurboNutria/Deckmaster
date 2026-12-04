@@ -41,5 +41,6 @@ struct PrintingPickerView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 }

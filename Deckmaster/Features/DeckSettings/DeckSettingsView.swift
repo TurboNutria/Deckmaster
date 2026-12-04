@@ -96,5 +96,6 @@ struct DeckSettingsView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 }

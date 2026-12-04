@@ -69,6 +69,7 @@ struct LogMatchView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private var resultSection: some View {

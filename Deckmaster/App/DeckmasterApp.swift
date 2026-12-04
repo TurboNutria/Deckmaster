@@ -12,11 +12,18 @@ struct DeckmasterApp: App {
         static let sampleDataKey = "DeckmasterSampleData"
         /// Launch with `-DeckmasterInitializeCloudKitSchema YES` after changing the synced models.
         static let initializeCloudKitSchemaKey = "DeckmasterInitializeCloudKitSchema"
+        #if os(macOS)
+        static let defaultWindowSize = CGSize(width: 1200, height: 800)
+        static let menuBarSymbol = "rectangle.portrait.on.rectangle.portrait.angled"
+        #endif
     }
 
     @State private var dependencies: AppDependencies
     @State private var navigation: NavigationModel
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .classic
+    #if os(macOS)
+    @AppStorage(QuickLogPreferences.isShownKey) private var showsQuickLog = true
+    #endif
 
     init() {
         let dependencies = Self.makeDependencies()
@@ -55,12 +62,39 @@ struct DeckmasterApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: MainWindow.id) {
             RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
                 .appTheme(theme)
         }
         .modelContainer(dependencies.modelContainer)
+        #if os(macOS)
+        .defaultSize(Constants.defaultWindowSize)
+        #endif
+        .commands { AppCommands(navigation: navigation) }
+
+        #if os(macOS)
+        Settings {
+            MacSettingsView(viewModel: SettingsViewModel(dependencies: dependencies))
+                .environment(navigation)
+                .environment(\.dependencies, dependencies)
+                .appTheme(theme)
+        }
+        .modelContainer(dependencies.modelContainer)
+
+        // Read-only: the status item reports its visibility back on every
+        // update, and writing that to the setting re-runs the scenes forever.
+        MenuBarExtra(isInserted: .constant(showsQuickLog)) {
+            QuickLogView(viewModel: QuickLogViewModel(dependencies: dependencies))
+                .environment(navigation)
+                .environment(\.dependencies, dependencies)
+                .appTheme(theme)
+        } label: {
+            Label(.quickLogTitle, systemImage: Constants.menuBarSymbol)
+        }
+        .menuBarExtraStyle(.window)
+        .modelContainer(dependencies.modelContainer)
+        #endif
     }
 }

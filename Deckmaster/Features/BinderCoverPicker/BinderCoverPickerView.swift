@@ -64,6 +64,7 @@ struct BinderCoverPickerView: View {
                 }
             }
         }
+        .sheetFrame()
     }
 
     private var previewCardIDs: [String] {
