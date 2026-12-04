@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A card to choose: a check when chosen, faded when it's already in the binder.
+/// A card to choose: a check when chosen, faded when it's already in the
+/// binder, grey when the collection doesn't have it.
 struct BinderPickerCardCell: View {
     private enum Constants {
         static let namePadding: CGFloat = 8
@@ -23,7 +24,8 @@ struct BinderPickerCardCell: View {
                         .padding(Constants.namePadding)
                 }
             }
-            .opacity(isInBinder ? Constants.alreadyInOpacity : 1)
+            .saturation(item.isOwned ? CardThumbnailView.Constants.ownedSaturation : CardThumbnailView.Constants.missingSaturation)
+            .opacity(opacity)
             .overlay(alignment: .topTrailing) {
                 if isSelected || isInBinder {
                     Image(systemName: Constants.checkSymbol)
@@ -35,7 +37,25 @@ struct BinderPickerCardCell: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(item.name))
-            .accessibilityValue(isInBinder ? Text(.binderPickerInBinderAccessibilityValue) : Text(verbatim: ""))
+            .accessibilityValue(accessibilityValue)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Missing or already in: whichever fades it more, so both don't compound.
+    private var opacity: Double {
+        min(
+            item.isOwned ? CardThumbnailView.Constants.ownedOpacity : CardThumbnailView.Constants.missingOpacity,
+            isInBinder ? Constants.alreadyInOpacity : 1
+        )
+    }
+
+    private var accessibilityValue: Text {
+        if isInBinder {
+            Text(.binderPickerInBinderAccessibilityValue)
+        } else if !item.isOwned {
+            Text(.binderDetailNotOwnedAccessibilityValue)
+        } else {
+            Text(verbatim: "")
+        }
     }
 }

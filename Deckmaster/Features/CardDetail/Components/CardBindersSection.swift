@@ -2,8 +2,8 @@ import SwiftData
 import SwiftUI
 
 /// In binders: every binder holding this printing, each opening it, and a
-/// menu to add the card to another one or to a new one. Only owned cards
-/// can be added.
+/// menu to add the card to another one or to a new one. Cards not owned
+/// can go in too, for a binder of wanted cards.
 struct CardBindersSection: View {
     private enum Constants {
         static let addSymbol = "plus"
@@ -11,7 +11,6 @@ struct CardBindersSection: View {
     }
 
     let card: CatalogCard
-    let isOwned: Bool
     let theme: CardTheme
     let viewModel: CardDetailViewModel
 
@@ -19,9 +18,8 @@ struct CardBindersSection: View {
     @Query(sort: [SortDescriptor(\Binder.sortOrder), SortDescriptor(\Binder.createdAt)]) private var binders: [Binder]
     @State private var isCreating = false
 
-    init(card: CatalogCard, isOwned: Bool, theme: CardTheme, viewModel: CardDetailViewModel) {
+    init(card: CatalogCard, theme: CardTheme, viewModel: CardDetailViewModel) {
         self.card = card
-        self.isOwned = isOwned
         self.theme = theme
         self.viewModel = viewModel
         let cardID = card.cardID
@@ -54,7 +52,6 @@ struct CardBindersSection: View {
             } label: {
                 Label(.cardDetailAddToBinderButton, systemImage: Constants.addSymbol)
             }
-            .disabled(!isOwned)
         }
         .binderNameAlert(.bindersNewTitle, confirmLabel: .bindersCreateButton, isPresented: $isCreating) { name in
             viewModel.addToNewBinder(named: name, card: card.collectible)

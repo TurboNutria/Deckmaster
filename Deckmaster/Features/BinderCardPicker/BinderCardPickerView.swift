@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Chooses cards from the collection to add to a binder. Cards already in
-/// it show as added.
+/// Chooses cards to add to a binder: the collection until something is
+/// typed, then any card in the catalog, so a binder can also be a wish list.
+/// Cards already in it show as added.
 struct BinderCardPickerView: View {
     let binderCardIDs: Set<String>
     let onAdd: ([CollectibleCard]) -> Void
@@ -14,12 +15,15 @@ struct BinderCardPickerView: View {
 
     var body: some View {
         NavigationStack {
-            BinderCardPickerGrid(
-                owned: owned,
-                searchText: searchText,
-                binderCardIDs: binderCardIDs,
-                selection: $selection
-            )
+            let query = CatalogSearchQuery(searchText)
+            Group {
+                if query.isEmpty {
+                    BinderCollectionPickerContent(owned: owned, binderCardIDs: binderCardIDs, selection: $selection)
+                } else {
+                    BinderCatalogSearchContent(query: query, owned: owned, binderCardIDs: binderCardIDs, selection: $selection)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.themeGroupedBackground)
             .navigationTitle(.binderPickerTitle)
             .inlineNavigationTitle()
