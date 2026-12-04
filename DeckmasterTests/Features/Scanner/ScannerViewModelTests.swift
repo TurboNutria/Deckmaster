@@ -70,6 +70,32 @@ struct ScannerViewModelTests {
         #expect(try context.fetchCount(FetchDescriptor<OwnedCard>()) == 0)
     }
 
+    @Test func reviewAddsAndRemovesOneCopyAtATime() async throws {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        viewModel.addCurrentCard()
+        var entry = try #require(viewModel.session.first)
+
+        viewModel.addCopy(of: entry)
+        viewModel.addCopy(of: entry)
+        #expect(viewModel.session.first?.count == 3)
+
+        entry = try #require(viewModel.session.first)
+        viewModel.removeCopy(of: entry)
+        #expect(viewModel.session.first?.count == 2)
+        #expect(try context.fetch(FetchDescriptor<OwnedCard>()).map(\.quantity) == [2])
+    }
+
+    @Test func removingTheLastCopyRemovesTheLine() async throws {
+        await read(ScanMatch(card: masquerain, isExact: true))
+        viewModel.addCurrentCard()
+        let entry = try #require(viewModel.session.first)
+
+        viewModel.removeCopy(of: entry)
+
+        #expect(viewModel.session.isEmpty)
+        #expect(try context.fetchCount(FetchDescriptor<OwnedCard>()) == 0)
+    }
+
     @Test func continuousModeAddsEachCardOnceWhileItStaysInView() async throws {
         viewModel.isContinuous = true
         let match = ScanMatch(card: masquerain, isExact: true)

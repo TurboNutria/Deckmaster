@@ -2,30 +2,60 @@
 #if os(iOS)
 import SwiftUI
 
-/// A hint over the camera while no card is recognised.
+/// Where to hold the card's bottom strip ("G SVI ES 003/198"), and what the
+/// scanner is doing. The corners firm up and close in once a card is recognised.
 struct ScanStatusView: View {
     private enum Constants {
-        static let horizontalPadding: CGFloat = 14
-        static let verticalPadding: CGFloat = 8
+        /// The printed strip is a long, low band across the card's foot.
+        static let stripAspectRatio: CGFloat = 5
+        static let maxWidth: CGFloat = 320
+        static let horizontalMargin: CGFloat = 48
+        static let spacing: CGFloat = 16
+        static let cornerLength: CGFloat = 20
+        static let cornerRadius: CGFloat = 8
+        static let lineWidth: CGFloat = 3
+        /// White reads over any camera image, where the theme's tint may not.
+        static let idleOpacity: CGFloat = 0.6
+        static let matchedScale: CGFloat = 0.96
+        static let hintHorizontalPadding: CGFloat = 16
+        static let hintVerticalPadding: CGFloat = 8
+        static let animation = Animation.easeOut(duration: 0.2)
     }
 
     let status: ScannerViewModel.Status
 
     var body: some View {
-        if let text {
-            Text(text)
+        VStack(spacing: Constants.spacing) {
+            ScanStripBrackets(cornerLength: Constants.cornerLength, cornerRadius: Constants.cornerRadius)
+                .stroke(style: StrokeStyle(lineWidth: Constants.lineWidth, lineCap: .round))
+                .foregroundStyle(.white.opacity(isMatched ? 1 : Constants.idleOpacity))
+                .aspectRatio(Constants.stripAspectRatio, contentMode: .fit)
+                .frame(maxWidth: Constants.maxWidth)
+                .scaleEffect(isMatched ? Constants.matchedScale : 1)
+                .accessibilityHidden(true)
+            Text(hint)
                 .font(.subheadline.weight(.medium))
-                .padding(.horizontal, Constants.horizontalPadding)
-                .padding(.vertical, Constants.verticalPadding)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Constants.hintHorizontalPadding)
+                .padding(.vertical, Constants.hintVerticalPadding)
                 .background(.regularMaterial, in: .capsule)
+                .opacity(isMatched ? .zero : 1)
+                .contentTransition(.opacity)
         }
+        .padding(.horizontal, Constants.horizontalMargin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(Constants.animation, value: status)
+        .allowsHitTesting(false)
     }
 
-    private var text: LocalizedStringResource? {
+    private var isMatched: Bool {
+        if case .matched = status { true } else { false }
+    }
+
+    private var hint: LocalizedStringResource {
         switch status {
-        case .lookingForCard: .scannerLookingForCardLabel
         case .readingCard: .scannerReadingCardLabel
-        case .matched: nil
+        case .lookingForCard, .matched: .scannerLookingForCardLabel
         }
     }
 }

@@ -5,7 +5,7 @@ import Observation
 import OSLog
 
 /// Turns what the camera reads into a recognised card, and keeps track of
-/// what was added in this session so it can be reviewed and undone.
+/// what was added in this session so it can be reviewed and adjusted.
 @Observable
 final class ScannerViewModel {
     enum Status: Equatable {
@@ -130,10 +130,28 @@ final class ScannerViewModel {
         }
     }
 
+    /// One more copy of a card already added this session.
+    func addCopy(of entry: SessionEntry) {
+        change(entry, by: Constants.copiesPerAdd)
+    }
+
+    /// One copy fewer; the line goes once none are left.
+    func removeCopy(of entry: SessionEntry) {
+        change(entry, by: -Constants.copiesPerAdd)
+    }
+
+    /// Takes back every copy the line added.
     func undo(_ entry: SessionEntry) {
+        guard let current = session.first(where: { $0.id == entry.id }) else { return }
+        change(entry, by: -current.count)
+    }
+
+    private func change(_ entry: SessionEntry, by delta: Int) {
+        guard let index = session.firstIndex(where: { $0.id == entry.id }) else { return }
         do {
-            try addCardCopies.execute(-entry.count, of: entry.card, variant: entry.variant)
-            session.removeAll { $0.id == entry.id }
+            try addCardCopies.execute(delta, of: entry.card, variant: entry.variant)
+            session[index].count += delta
+            if session[index].count <= .zero { session.remove(at: index) }
             actionError = nil
         } catch {
             actionError = userMessage(for: error)

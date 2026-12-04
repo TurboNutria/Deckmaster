@@ -8117,40 +8117,6 @@
         }
       }
     },
-    "scanner.addedCount.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+%lld"
-          }
-        }
-      }
-    },
-    "scanner.addedThisSession.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added this session"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadidas en esta sesión"
-          }
-        }
-      }
-    },
     "scanner.cameraDenied.description" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8208,13 +8174,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Point the camera at the bottom of a card"
+            "value" : "Frame the set code and number"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta la cámara a la parte inferior de una carta"
+            "value" : "Encuadra el código y el número"
           }
         }
       }
@@ -8242,13 +8208,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "you own %lld"
+            "value" : "You own %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tienes %lld"
+            "value" : "Tienes %lld"
           }
         }
       }
@@ -8266,6 +8232,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo el número de la carta…"
+          }
+        }
+      }
+    },
+    "scanner.review.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar"
           }
         }
       }
@@ -8313,13 +8296,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld card · Review"
+                  "value" : "%lld card added"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cards · Review"
+                  "value" : "%lld cards added"
                 }
               }
             }
@@ -8331,13 +8314,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld carta · Revisar"
+                  "value" : "%lld carta añadida"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld cartas · Revisar"
+                  "value" : "%lld cartas añadidas"
                 }
               }
             }

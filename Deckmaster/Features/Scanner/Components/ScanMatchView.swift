@@ -3,12 +3,16 @@
 import SwiftData
 import SwiftUI
 
-/// The recognised card: what it is, how many are owned, and the variant to add.
+/// The recognised card: its art to confirm at a glance, the strip as printed
+/// on it, how many are owned, and the variant to add.
 struct ScanMatchView: View {
     private enum Constants {
-        static let thumbnailWidth: CGFloat = 56
-        static let spacing: CGFloat = 12
-        static let titleSpacing: CGFloat = 2
+        static let artWidth: CGFloat = 76
+        static let spacing: CGFloat = 16
+        static let titleSpacing: CGFloat = 4
+        static let stripSpacing: CGFloat = 4
+        static let stripSeparator = " "
+        static let countSeparator = "/"
     }
 
     @Binding var selectedVariant: CardVariant
@@ -18,7 +22,7 @@ struct ScanMatchView: View {
     @Query private var owned: [OwnedCard]
     @Query private var sets: [CatalogSet]
 
-    @ScaledMetric(relativeTo: .body) private var thumbnailWidth = Constants.thumbnailWidth
+    @ScaledMetric(relativeTo: .body) private var artWidth = Constants.artWidth
 
     init(cardID: String, selectedVariant: Binding<CardVariant>, onAdd: @escaping () -> Void) {
         _selectedVariant = selectedVariant
@@ -30,38 +34,66 @@ struct ScanMatchView: View {
     var body: some View {
         if let card = cards.first {
             let set = sets.first { $0.setID == card.setID }
+            let variants = CardVariant.displayed(available: card.variants, owned: [])
             VStack(alignment: .leading, spacing: Constants.spacing) {
-                HStack(spacing: Constants.spacing) {
+                HStack(alignment: .top, spacing: Constants.spacing) {
                     CardImageView(imageBaseURL: card.imageBaseURL, cardName: card.name)
-                        .frame(width: thumbnailWidth)
+                        .frame(width: artWidth)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Constants.titleSpacing) {
                         Text(card.name)
-                            .font(.headline)
-                        Text(subtitle(card: card, set: set))
-                            .font(.subheadline)
+                            .font(.title3.weight(.semibold))
+                        if let set {
+                            Text(set.name)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        HStack(spacing: Constants.stripSpacing) {
+                            SetSymbolView(symbolURL: set?.symbolURL)
+                            Text(strip(card: card, set: set))
+                                .font(.subheadline.monospaced())
+                        }
+                        .foregroundStyle(.secondary)
+                        Text(.scannerOwnedCountLabel(ownedCount))
+                            .font(.footnote)
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
+                            .contentTransition(.numericText(value: Double(ownedCount)))
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                HStack(spacing: Constants.spacing) {
+                if variants.count > 1 {
                     Picker(.scannerVariantPicker, selection: $selectedVariant) {
-                        ForEach(CardVariant.displayed(available: card.variants, owned: []), id: \.self) { variant in
+                        ForEach(variants, id: \.self) { variant in
                             Text(variant.displayName).tag(variant)
                         }
                     }
                     .pickerStyle(.segmented)
-                    Button(.scannerAddButton, action: onAdd)
-                        .themedProminentButtonStyle()
+                    .labelsHidden()
                 }
+                Button(action: onAdd) {
+                    Text(.scannerAddButton)
+                        .frame(maxWidth: .infinity)
+                }
+                .themedProminentButtonStyle()
+                .controlSize(.large)
             }
+            .accessibilityElement(children: .contain)
         }
     }
 
-    private func subtitle(card: CatalogCard, set: CatalogSet?) -> String {
-        let code = set?.ptcglCode.map { "\($0) \(card.localID)" } ?? card.localID
-        let total = owned.reduce(.zero) { $0 + $1.quantity }
-        let ownedText = String(localized: .scannerOwnedCountLabel(total))
-        return [set?.name, code, ownedText].compactMap(\.self).joined(separator: TextSeparator.middleDot)
+    private var ownedCount: Int {
+        owned.reduce(.zero) { $0 + $1.quantity }
+    }
+
+    /// As printed at the card's foot: "SVI 003/198". Numbers with letters
+    /// ("TG01") belong to a subset, so the main set's count would be wrong.
+    private func strip(card: CatalogCard, set: CatalogSet?) -> String {
+        var number = card.localID
+        if let count = set?.officialCardCount, count > .zero, number.allSatisfy(\.isNumber) {
+            number += "\(Constants.countSeparator)\(count)"
+        }
+        return [set?.ptcglCode, number].compactMap(\.self).joined(separator: Constants.stripSeparator)
     }
 }
 #endif
