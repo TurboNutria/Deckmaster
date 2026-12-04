@@ -15,6 +15,7 @@ struct CardMatcherTests {
         Self.insertSet("old", code: nil, official: 193, released: -1, into: context)
         context.insert(CatalogCard(cardID: "me06-003", setID: "me06", localID: "003", name: "Masquerain", sortIndex: 2))
         context.insert(CatalogCard(cardID: "sv02-185", setID: "sv02", localID: "185", name: "Iono", sortIndex: 184))
+        context.insert(CatalogCard(cardID: "swsh9-151", setID: "swsh9", localID: "151", name: "Professor's Research", sortIndex: 150))
         context.insert(CatalogCard(cardID: "old-185", setID: "old", localID: "185", name: "Something Else", sortIndex: 184))
         try context.save()
         matcher = CardMatcher(modelContainer: container)
@@ -39,6 +40,23 @@ struct CardMatcherTests {
 
     @Test func aNumberWithoutAMatchingNameIsNotEnough() async throws {
         #expect(try await matcher.match(.parse(["Boss's Orders", "185/193"])) == nil)
+    }
+
+    @Test func aSpanishStripIsExact() async throws {
+        let match = try await matcher.match(.parse(["Masquerain", "J DLR ES 003/103"]))
+        #expect(match?.card.cardID == "me06-003")
+        #expect(match?.isExact == true)
+    }
+
+    @Test func aCodeLikeWordInRulesTextDoesNotHideTheRealCode() async throws {
+        let match = try await matcher.match(.parse(["PAL EN", "J DLR ES 003/103"]))
+        #expect(match?.card.cardID == "me06-003")
+    }
+
+    @Test func aTranslatedNameStillMatchesAUniqueNumber() async throws {
+        let match = try await matcher.match(.parse(["Investigacion de Profesores", "151/172"]))
+        #expect(match?.card.cardID == "swsh9-151")
+        #expect(match?.isExact == false)
     }
 
     @Test func nothingReadMatchesNothing() async throws {

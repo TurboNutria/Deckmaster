@@ -3,49 +3,68 @@ import Foundation
 /// What the camera read from a card, reduced to what identifies it.
 ///
 /// Modern cards print a strip at the bottom: regulation mark, set code with
-/// language and number over the official count ("J DLR EN 003/103").
-/// Older cards only print the number ("185/193"), so the name helps.
+/// language and number over the official count ("J DLR EN 003/103",
+/// "G SVI ES 003/198"). Older cards only print the number ("185/193"),
+/// so the name helps.
 nonisolated struct PrintedCardClues: Equatable, Sendable {
-    var setCode: String?
+    /// Every code that looks like the strip's, most likely first.
+    /// Text in the card's own language can look like a code too ("POR EN"),
+    /// so the matcher keeps the first one the catalog knows.
+    var setCodes: [String]
     var number: CardNumber?
     var officialCount: Int?
     var regulationMark: String?
     /// Every line, normalized like card names, to look for the name in.
     var normalizedLines: [String]
 
-    init(setCode: String? = nil, number: CardNumber? = nil, officialCount: Int? = nil, regulationMark: String? = nil, normalizedLines: [String] = []) {
-        self.setCode = setCode
+    init(setCodes: [String] = [], number: CardNumber? = nil, officialCount: Int? = nil, regulationMark: String? = nil, normalizedLines: [String] = []) {
+        self.setCodes = setCodes
         self.number = number
         self.officialCount = officialCount
         self.regulationMark = regulationMark
         self.normalizedLines = normalizedLines
     }
 
+    var setCode: String? {
+        setCodes.first
+    }
+
     var isEmpty: Bool {
-        setCode == nil && number == nil && normalizedLines.isEmpty
+        setCodes.isEmpty && number == nil && normalizedLines.isEmpty
     }
 
     static func parse(_ lines: [String]) -> PrintedCardClues {
         var clues = PrintedCardClues(normalizedLines: lines.map(NameNormalizer.normalize).filter { !$0.isEmpty })
+        var otherCodes: [String] = []
         for line in lines {
             let text = line.uppercased()
-            if clues.number == nil, let match = text.firstMatch(of: numberPattern) {
-                clues.number = CardNumber(fixingDigits(String(match.1)))
-                clues.officialCount = Int(fixingDigits(String(match.2)).filter(\.isNumber))
+            let numberMatch = text.firstMatch(of: numberPattern)
+            if clues.number == nil, let numberMatch {
+                clues.number = CardNumber(fixingDigits(String(numberMatch.1)))
+                clues.officialCount = Int(fixingDigits(String(numberMatch.2)).filter(\.isNumber))
             }
-            if clues.setCode == nil, let match = text.firstMatch(of: codePattern) {
-                clues.setCode = String(match.2)
-                if let mark = match.1 { clues.regulationMark = String(mark) }
+            // A code counts beside a number, or alone on its line: never inside rules text.
+            let isStrip = numberMatch != nil
+            let codeMatch = isStrip ? text.firstMatch(of: codePattern) : text.trimmingCharacters(in: .whitespaces).wholeMatch(of: codePattern)
+            guard let codeMatch else { continue }
+            let code = String(codeMatch.2)
+            if isStrip {
+                if !clues.setCodes.contains(code) { clues.setCodes.append(code) }
+            } else if !otherCodes.contains(code) {
+                otherCodes.append(code)
             }
+            if clues.regulationMark == nil, let mark = codeMatch.1 { clues.regulationMark = String(mark) }
         }
+        clues.setCodes += otherCodes.filter { !clues.setCodes.contains($0) }
         return clues
     }
 
     /// "003/103", "TG01/TG30", "185 / 193"; OCR may read zeros as O.
     nonisolated(unsafe) private static let numberPattern = /\b([A-Z]{0,4}[0-9O]{1,3}[A-Z]?)\s*\/\s*([A-Z]{0,4}[0-9O]{1,3})\b/
 
-    /// "J DLR EN" or "DLREN": an optional regulation mark, the code, then the language.
-    nonisolated(unsafe) private static let codePattern = /(?:\b([D-Z])\s+)?\b([A-Z][A-Z0-9]{1,3})\s?EN\b/
+    /// "J DLR EN" or "DLREN": an optional regulation mark, the code, then the
+    /// language the card was printed in. Set codes are the same in every language.
+    nonisolated(unsafe) private static let codePattern = /(?:\b([D-Z])\s+)?\b([A-Z][A-Z0-9]{1,3})\s?(?:EN|ES|FR|DE|IT|PT)(?:-BR)?\b/
 
     private static func fixingDigits(_ token: String) -> String {
         // Only the digit run is fixed, so prefixes like "TG" keep their letters.

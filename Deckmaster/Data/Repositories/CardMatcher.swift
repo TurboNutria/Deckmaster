@@ -20,7 +20,8 @@ actor CardMatcher: ModelActor, CardMatching {
         guard let number = clues.number else { return nil }
         try loadSetsIfNeeded()
 
-        if let code = clues.setCode, let setIDs = setIDsByCode[code] {
+        for code in clues.setCodes {
+            guard let setIDs = setIDsByCode[code] else { continue }
             let cards = try cards(in: setIDs, numberKey: number.key)
             if cards.count == 1, let card = cards.first {
                 return ScanMatch(card: card.collectible, isExact: true)
@@ -30,10 +31,15 @@ actor CardMatcher: ModelActor, CardMatching {
         // No code, or one the camera misread: the official count narrows the
         // sets down, and the name printed on the card picks the printing.
         guard let official = clues.officialCount, let setIDs = setIDsByOfficialCount[official] else { return nil }
-        let named = try cards(in: setIDs, numberKey: number.key).filter { card in
+        let candidates = try cards(in: setIDs, numberKey: number.key)
+        let named = candidates.filter { card in
             clues.normalizedLines.contains { $0.contains(card.normalizedName) }
         }
-        let newest = named.max { (releaseDates[$0.setID] ?? .distantPast) < (releaseDates[$1.setID] ?? .distantPast) }
+        // The catalog's names are English, so a card printed in another
+        // language rarely shows one. Number and count alone are enough when
+        // only one printing has them; a second reading still has to agree.
+        let pool = named.isEmpty && candidates.count == 1 ? candidates : named
+        let newest = pool.max { (releaseDates[$0.setID] ?? .distantPast) < (releaseDates[$1.setID] ?? .distantPast) }
         return newest.map { ScanMatch(card: $0.collectible, isExact: false) }
     }
 
