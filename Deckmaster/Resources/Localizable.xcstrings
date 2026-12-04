@@ -1532,6 +1532,40 @@
         }
       }
     },
+    "binderPicker.chosenNotOwned.header" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chosen, Not in Your Collection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegidas, no están en tu colección"
+          }
+        }
+      }
+    },
+    "binderPicker.empty.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for any card to add it, even one you don't have yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca cualquier carta para añadirla, aunque aún no la tengas."
+          }
+        }
+      }
+    },
     "binderPicker.inBinder.accessibilityValue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1555,13 +1589,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search your collection"
+            "value" : "Search all cards"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buscar en tu colección"
+            "value" : "Buscar entre todas las cartas"
           }
         }
       }
