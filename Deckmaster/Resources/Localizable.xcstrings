@@ -6766,19 +6766,36 @@
         }
       }
     },
+    "onboarding.cardIndex.waitFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start and choosing a card wait for the download."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar y elegir una carta esperan a que termine la descarga."
+          }
+        }
+      }
+    },
     "onboarding.downloading.label" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Downloading card index"
+            "value" : "Downloading"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Descargando el índice de cartas"
+            "value" : "Descargando"
           }
         }
       }
@@ -6824,13 +6841,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Card index ready"
+            "value" : "Ready"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Índice de cartas listo"
+            "value" : "Listo"
           }
         }
       }
@@ -6841,13 +6858,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome, trainer"
+            "value" : "Trainer profile"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te damos la bienvenida"
+            "value" : "Perfil de entrenador"
           }
         }
       }
@@ -6883,23 +6900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar"
-          }
-        }
-      }
-    },
-    "onboarding.trainerName.header" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trainer name"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre de entrenador"
           }
         }
       }
@@ -7355,13 +7355,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Card name"
+            "value" : "Search all cards"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nombre de la carta"
+            "value" : "Buscar entre todas las cartas"
           }
         }
       }
@@ -7383,36 +7383,36 @@
         }
       }
     },
-    "profile.noCards.description" : {
+    "profile.searchCard.description" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cards you add to your collection can be your avatar."
+            "value" : "Any card can be your avatar. Search by name, or by set code and number like TWM 128."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las cartas que añadas a tu colección pueden ser tu avatar."
+            "value" : "Cualquier carta puede ser tu avatar. Busca por nombre o por código de expansión y número, como TWM 128."
           }
         }
       }
     },
-    "profile.noCards.title" : {
+    "profile.searchCard.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No cards yet"
+            "value" : "Search for a card"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún no hay cartas"
+            "value" : "Busca una carta"
           }
         }
       }
@@ -7491,13 +7491,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use a card from your collection"
+            "value" : "Choose a card"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar una carta de tu colección"
+            "value" : "Elegir carta"
           }
         }
       }

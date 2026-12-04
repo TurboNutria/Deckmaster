@@ -11,6 +11,7 @@ struct AvatarPhotoPicker: View {
 
     let avatar: TrainerAvatar
     let isProcessing: Bool
+    var avatarSide: CGFloat = Constants.avatarSide
     let onPick: (Data?) async -> Void
 
     @State private var item: PhotosPickerItem?
@@ -18,7 +19,7 @@ struct AvatarPhotoPicker: View {
     var body: some View {
         VStack(spacing: Constants.spacing) {
             TrainerAvatarView(avatar: avatar)
-                .frame(width: Constants.avatarSide, height: Constants.avatarSide)
+                .frame(width: avatarSide, height: avatarSide)
                 .overlay {
                     if isProcessing { ProgressView() }
                 }

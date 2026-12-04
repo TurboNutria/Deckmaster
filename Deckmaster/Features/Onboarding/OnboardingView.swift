@@ -3,6 +3,11 @@ import SwiftUI
 
 /// Cannot be swiped away: it closes once the profile is saved.
 struct OnboardingView: View {
+    private enum Constants {
+        /// Larger than in Profile: on first launch the avatar is the screen's one picture.
+        static let avatarSide: CGFloat = 128
+    }
+
     @State private var viewModel: OnboardingViewModel
     @Environment(\.dismiss) private var dismiss
     /// Watched so a profile iCloud brings while the sheet is open fills the form.
@@ -17,17 +22,23 @@ struct OnboardingView: View {
             Form {
                 Group {
                     Section {
-                        AvatarPhotoPicker(avatar: viewModel.avatar, isProcessing: viewModel.isProcessingPhoto) { data in
+                        AvatarPhotoPicker(
+                            avatar: viewModel.avatar,
+                            isProcessing: viewModel.isProcessingPhoto,
+                            avatarSide: Constants.avatarSide
+                        ) { data in
                             await viewModel.setPhoto(data)
                         }
+                        AvatarCardLink(selectedCardID: viewModel.avatar.cardID) { id in
+                            viewModel.chooseCard(id: id)
+                        }
+                        .disabled(!viewModel.canChooseCard)
                     }
                     Section {
                         TextField(.onboardingTrainerNamePlaceholder, text: $viewModel.name)
                             .textContentType(.nickname)
                             .autocorrectionDisabled()
                             .submitLabel(.done)
-                    } header: {
-                        Text(.onboardingTrainerNameHeader)
                     } footer: {
                         OnboardingNameFooter(
                             saveError: viewModel.saveError,
@@ -42,7 +53,7 @@ struct OnboardingView: View {
                     } header: {
                         Text(.onboardingCardIndexHeader)
                     } footer: {
-                        Text(.onboardingCardIndexFooter)
+                        CatalogIndexFooter(isReady: viewModel.canChooseCard)
                     }
                 }
                 .themedRowBackground()

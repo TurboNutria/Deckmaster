@@ -71,6 +71,21 @@ struct OnboardingViewModelTests {
         #expect(avatar.size == CGSize(width: AvatarPhoto.Constants.side, height: AvatarPhoto.Constants.side))
     }
 
+    @Test func anyCardCanBeChosenOnceTheIndexIsReady() async throws {
+        let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)))
+        #expect(!viewModel.canChooseCard)
+
+        await viewModel.download()
+        #expect(viewModel.canChooseCard)
+
+        viewModel.name = "Aura"
+        viewModel.chooseCard(id: "sv02-185")
+        #expect(viewModel.finish())
+
+        let saved = try #require(try context.fetch(FetchDescriptor<TrainerProfile>()).first)
+        #expect(saved.avatar == .card(id: "sv02-185"))
+    }
+
     @Test func finishingBeforeTheIndexIsReadySavesNothing() throws {
         let viewModel = makeViewModel(FakeCatalogIndexer(.succeed(sets: 1)))
         viewModel.name = "Aura"

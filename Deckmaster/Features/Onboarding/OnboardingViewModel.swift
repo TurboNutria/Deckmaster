@@ -69,6 +69,11 @@ final class OnboardingViewModel {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Cards come from the index, so picking one waits for the download.
+    var canChooseCard: Bool {
+        downloadState == .ready
+    }
+
     var canStart: Bool {
         downloadState == .ready && !trimmedName.isEmpty
     }
@@ -114,6 +119,10 @@ final class OnboardingViewModel {
             avatar = .photo(prepared)
         }
         isProcessingPhoto = false
+    }
+
+    func chooseCard(id: String) {
+        avatar = .card(id: id)
     }
 
     /// Saves the profile. Returns whether onboarding is complete. A profile
