@@ -57,6 +57,58 @@ struct ImageCacheTests {
         }
     }
 
+    @Test func aBusyServerIsAskedAgain() async throws {
+        let host = "busy-\(UUID().uuidString).test"
+        StubURLProtocol.stub(host: host, replies: [.init(status: 503), .init(status: 200, body: try samplePNG())])
+        let cache = stubbedCache()
+
+        let image = try await cache.image(for: try #require(URL(string: "https://\(host)/card.webp")))
+
+        #expect(image.size == CGSize(width: 63, height: 88))
+        #expect(StubURLProtocol.requestCount(host: host) == 2)
+    }
+
+    @Test func aMissingImageIsNotAskedForAgain() async throws {
+        let host = "missing-\(UUID().uuidString).test"
+        StubURLProtocol.stub(host: host, replies: [.init(status: 404)])
+        let cache = stubbedCache()
+
+        await #expect(throws: URLError.self) {
+            try await cache.image(for: try #require(URL(string: "https://\(host)/card.webp")))
+        }
+        #expect(StubURLProtocol.requestCount(host: host) == 1)
+    }
+
+    @Test func viewsAskingForTheSameImageShareOneDownload() async throws {
+        let host = "shared-\(UUID().uuidString).test"
+        StubURLProtocol.stub(host: host, replies: [.init(status: 200, body: try samplePNG())])
+        let cache = stubbedCache()
+        let url = try #require(URL(string: "https://\(host)/card.webp"))
+
+        async let first = cache.image(for: url)
+        async let second = cache.image(for: url)
+        _ = try await (first, second)
+
+        #expect(StubURLProtocol.requestCount(host: host) == 1)
+    }
+
+    @Test func aCancelledCallerDoesNotStopTheDownload() async throws {
+        let host = "cancelled-\(UUID().uuidString).test"
+        StubURLProtocol.stub(host: host, replies: [.init(status: 503), .init(status: 200, body: try samplePNG())])
+        let cache = stubbedCache(retryDelay: .milliseconds(50))
+        let url = try #require(URL(string: "https://\(host)/card.webp"))
+
+        let caller = Task { try await cache.image(for: url) }
+        caller.cancel()
+
+        #expect(try await caller.value.size == CGSize(width: 63, height: 88))
+        #expect(cache.cachedImage(for: url) != nil)
+    }
+
+    private func stubbedCache(retryDelay: Duration = .zero) -> ImageCache {
+        ImageCache(directory: temporaryFolder(), retryDelay: retryDelay, configuration: StubURLProtocol.configuration())
+    }
+
     private func temporaryFolder() -> URL {
         .temporaryDirectory.appending(path: "ImageCacheTests-\(UUID().uuidString)")
     }

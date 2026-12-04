@@ -7,6 +7,7 @@ struct CardImageViewer: View {
         static let cornerRatio: CGFloat = 3 / 63
         /// A sheet on the Mac opens at its content's size, which is nothing until the art loads.
         static let macMinSize = CGSize(width: 480, height: 640)
+        static let unavailableSymbol = "photo.badge.exclamationmark"
     }
 
     let cardName: String
@@ -15,6 +16,7 @@ struct CardImageViewer: View {
     @Environment(\.dependencies) private var dependencies
     @Environment(\.dismiss) private var dismiss
     @State private var image: PlatformImage?
+    @State private var failed = false
 
     var body: some View {
         NavigationStack {
@@ -24,6 +26,8 @@ struct CardImageViewer: View {
                         .ignoresSafeArea()
                         .accessibilityLabel(Text(cardName))
                         .accessibilityAddTraits(.isImage)
+                } else if failed || imageBaseURL == nil {
+                    ContentUnavailableView(.cardImageViewerUnavailableLabel, systemImage: Constants.unavailableSymbol)
                 } else {
                     ProgressView()
                 }
@@ -45,7 +49,12 @@ struct CardImageViewer: View {
             let loadCardImage = LoadCardImageUseCase(images: dependencies.images)
             image = loadCardImage.cached(baseURL: imageBaseURL, quality: .high)
             guard image == nil else { return }
-            image = try? await loadCardImage.execute(baseURL: imageBaseURL, quality: .high)
+            failed = false
+            do {
+                image = try await loadCardImage.execute(baseURL: imageBaseURL, quality: .high)
+            } catch {
+                failed = true
+            }
         }
     }
 }

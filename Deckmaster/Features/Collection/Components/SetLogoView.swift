@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The lower field of a set tile: the set's logo, which already spells its
-/// name. The name in text holds the space until the logo loads. A set TCGdex
-/// has no logo for gets drawn art if it's basic Energy, or its name.
+/// name. The name in text holds the space until the logo loads, with a spinner
+/// while it does. A set TCGdex has no logo for gets drawn art if it's basic
+/// Energy, or its name.
 struct SetLogoView: View {
     private enum Constants {
         static let height: CGFloat = 64
@@ -17,6 +18,7 @@ struct SetLogoView: View {
     @Environment(\.dependencies) private var dependencies
     @ScaledMetric(relativeTo: .headline) private var height = Constants.height
     @State private var logo: PlatformImage?
+    @State private var isLoading = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -38,6 +40,12 @@ struct SetLogoView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
+        .overlay(alignment: .bottomTrailing) {
+            if isLoading {
+                DelayedProgressView()
+                    .controlSize(.small)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: name))
         .task(id: logoURL) {
@@ -50,8 +58,11 @@ struct SetLogoView: View {
                 logo = cached
                 return
             }
+            isLoading = true
             // A failed load leaves the name in text; the next appearance tries again.
-            guard let loaded = try? await loadSetImage.execute(baseURL: logoURL) else { return }
+            let loaded = try? await loadSetImage.execute(baseURL: logoURL)
+            isLoading = false
+            guard let loaded else { return }
             withAnimation(.easeOut(duration: Constants.appearDuration)) {
                 logo = loaded
             }
