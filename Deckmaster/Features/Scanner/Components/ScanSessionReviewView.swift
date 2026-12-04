@@ -2,7 +2,7 @@
 #if os(iOS)
 import SwiftUI
 
-/// Everything added since the scanner opened, with undo per line.
+/// Everything added since the scanner opened, adjustable one copy at a time.
 struct ScanSessionReviewView: View {
     private enum Constants {
         static let emptySymbol = "camera.viewfinder"
@@ -16,9 +16,12 @@ struct ScanSessionReviewView: View {
         NavigationStack {
             List {
                 ForEach(viewModel.session) { entry in
-                    ScanSessionRow(entry: entry) {
-                        viewModel.undo(entry)
-                    }
+                    ScanSessionRow(
+                        entry: entry,
+                        onAddCopy: { viewModel.addCopy(of: entry) },
+                        onRemoveCopy: { viewModel.removeCopy(of: entry) },
+                        onUndo: { viewModel.undo(entry) }
+                    )
                 }
                 .themedRowBackground()
             }

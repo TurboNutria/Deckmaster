@@ -10,6 +10,9 @@ struct DataScannerView: UIViewControllerRepresentable {
         /// How long to wait for the scanner's view to reach a window before starting anyway.
         static let windowChecks = 40
         static let windowCheckInterval: Duration = .milliseconds(50)
+        /// The languages cards are printed in outside Japan and Asia. Without them
+        /// the scanner only expects the device's languages and garbles accents.
+        static let cardLanguages = ["en", "es", "fr", "de", "it", "pt"]
     }
 
     let onRecognize: @MainActor ([String]) -> Void
@@ -19,9 +22,16 @@ struct DataScannerView: UIViewControllerRepresentable {
         DataScannerViewController.isSupported
     }
 
+    private static var recognitionLanguages: [String] {
+        // Supported identifiers carry a region ("es-ES"), which varies by release.
+        DataScannerViewController.supportedTextRecognitionLanguages.filter { identifier in
+            Locale.Language(identifier: identifier).languageCode.map { Constants.cardLanguages.contains($0.identifier) } ?? false
+        }
+    }
+
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
-            recognizedDataTypes: [.text()],
+            recognizedDataTypes: [.text(languages: Self.recognitionLanguages)],
             qualityLevel: .accurate,
             recognizesMultipleItems: true,
             isHighFrameRateTrackingEnabled: false,

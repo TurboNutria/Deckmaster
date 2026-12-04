@@ -4,10 +4,6 @@ import SwiftUI
 
 /// Full screen camera. Cards are added from the tray, or automatically in continuous mode.
 struct ScannerView: View {
-    private enum Constants {
-        static let statusTopPadding: CGFloat = 8
-    }
-
     @State private var viewModel: ScannerViewModel
     @State private var isShowingReview = false
     @Environment(\.dismiss) private var dismiss
@@ -29,10 +25,11 @@ struct ScannerView: View {
                     ProgressView()
                 }
             }
-            .overlay(alignment: .top) {
+            .overlay {
                 if viewModel.isCameraAllowed == true {
+                    // Centred on the screen, so the guide stays put while the tray grows.
                     ScanStatusView(status: viewModel.status)
-                        .padding(.top, Constants.statusTopPadding)
+                        .ignoresSafeArea(.container, edges: .bottom)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -54,6 +51,7 @@ struct ScannerView: View {
                 ScanSessionReviewView(viewModel: viewModel)
             }
         }
+        .sensoryFeedback(.success, trigger: viewModel.addedCount) { old, new in new > old }
         .task { await viewModel.checkCameraAccess() }
         .onDisappear { viewModel.stop() }
     }
