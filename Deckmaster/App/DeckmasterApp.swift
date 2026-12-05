@@ -63,7 +63,7 @@ struct DeckmasterApp: App {
 
     var body: some Scene {
         WindowGroup(id: MainWindow.id) {
-            RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
+            RootSplitView(navigation: navigation, viewModel: RootViewModel(dependencies: dependencies))
                 .environment(navigation)
                 .environment(\.dependencies, dependencies)
                 .appTheme(theme)

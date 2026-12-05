@@ -7,7 +7,8 @@ struct RootSplitView: View {
         static let minWindowSize = CGSize(width: 900, height: 600)
     }
 
-    @Environment(NavigationModel.self) private var navigation
+    let navigation: NavigationModel
+
     @Environment(\.dependencies) private var dependencies
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
@@ -18,7 +19,8 @@ struct RootSplitView: View {
     @State private var viewModel: RootViewModel
     @State private var isShowingOnboarding = false
 
-    init(viewModel: RootViewModel) {
+    init(navigation: NavigationModel, viewModel: RootViewModel) {
+        self.navigation = navigation
         _viewModel = State(initialValue: viewModel)
     }
 
@@ -38,7 +40,7 @@ struct RootSplitView: View {
         .frame(minWidth: Constants.minWindowSize.width, minHeight: Constants.minWindowSize.height)
         #endif
         .sheet(item: $navigation.sheet) { sheet in
-            AppSheetView(sheet: sheet)
+            AppSheetView(sheet: sheet, navigation: navigation)
         }
         .alert(.clipboardNoListTitle, isPresented: $navigation.isShowingNoClipboardList) {
             Button(.commonDoneButton) {}
@@ -94,6 +96,8 @@ struct RootSplitView: View {
 #if DEBUG
 #Preview(traits: .sampleData) {
     @Previewable @Environment(\.dependencies) var dependencies
-    RootSplitView(viewModel: RootViewModel(dependencies: dependencies))
+    @Previewable @State var navigation = NavigationModel()
+    RootSplitView(navigation: navigation, viewModel: RootViewModel(dependencies: dependencies))
+        .environment(navigation)
 }
 #endif

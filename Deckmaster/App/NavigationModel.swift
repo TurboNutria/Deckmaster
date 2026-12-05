@@ -3,6 +3,11 @@ import Observation
 /// The sidebar selection and the detail path, so code can navigate too
 /// (App Intents, links, "open the deck after importing").
 /// Collapsing on compact width is left to `NavigationSplitView`.
+///
+/// The root view and its sheets get it passed in. Views below read it from the
+/// environment as optional (`NavigationModel?`), because the non-optional form
+/// traps when it's missing, and iPadOS has rendered views without it during a
+/// background snapshot (TestFlight crash, build 0.1 (2)).
 @Observable
 final class NavigationModel {
     var selection: SidebarItem? {

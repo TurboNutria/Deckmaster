@@ -14,7 +14,7 @@ struct PlayMapView: View {
 
     let venues: [PlayViewData.Venue]
 
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
     @ScaledMetric(relativeTo: .body) private var height = Constants.height
 
     var body: some View {
@@ -22,7 +22,7 @@ struct PlayMapView: View {
             ForEach(venues) { venue in
                 Annotation(venue.name, coordinate: venue.coordinate) {
                     Button {
-                        navigation.path.append(.tournament(id: venue.id))
+                        navigation?.path.append(.tournament(id: venue.id))
                     } label: {
                         Image(systemName: Constants.pinSymbol)
                             .font(.caption)

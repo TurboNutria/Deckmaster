@@ -36,7 +36,7 @@ struct DeckDetailContentView: View {
     @State private var headerGeometry = HeaderGeometry()
     @State private var sheet: DeckDetailSheet?
     @State private var isConfirmingDelete = false
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
     @Environment(\.dependencies) private var dependencies
 
     init(deck: Deck, cards: [DeckCard], viewModel: DeckDetailViewModel) {
@@ -136,7 +136,7 @@ struct DeckDetailContentView: View {
         .appTheme(.classic)
         .confirmationDialog(.deckDetailDeleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button(.deckDetailDeleteButton, role: .destructive) {
-                if viewModel.delete() { navigation.show(.allDecks) }
+                if viewModel.delete() { navigation?.show(.allDecks) }
             }
         } message: {
             Text(.deckDetailDeleteMessage)
@@ -184,8 +184,8 @@ struct DeckDetailContentView: View {
         case .copyList: Pasteboard.copy(exportText)
         case .shareImage: sheet = .share(.image)
         case .printProxies: sheet = .share(.proxies)
-        case .stats: navigation.path.append(.deckStats(deckID: deck.uuid))
-        case .versions: navigation.path.append(.deckVersions(deckID: deck.uuid))
+        case .stats: navigation?.path.append(.deckStats(deckID: deck.uuid))
+        case .versions: navigation?.path.append(.deckVersions(deckID: deck.uuid))
         case .toggleFavorite: viewModel.setFavorite(!deck.isFavorite)
         case .toggleArchived: viewModel.setArchived(!deck.isArchived)
         case .delete: isConfirmingDelete = true

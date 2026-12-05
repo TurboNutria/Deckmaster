@@ -3,8 +3,8 @@ import SwiftUI
 /// What each `AppSheet` shows. The same screens the pages open themselves.
 struct AppSheetView: View {
     let sheet: AppSheet
+    let navigation: NavigationModel
 
-    @Environment(NavigationModel.self) private var navigation
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {

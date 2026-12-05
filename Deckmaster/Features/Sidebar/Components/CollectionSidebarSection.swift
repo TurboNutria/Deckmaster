@@ -12,7 +12,7 @@ struct CollectionSidebarSection: View {
     @Query(sort: [SortDescriptor(\Binder.sortOrder), SortDescriptor(\Binder.createdAt)]) private var binders: [Binder]
     @SceneStorage(Constants.expandedKey) private var isExpanded = true
     @State private var isCreating = false
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {
@@ -36,7 +36,7 @@ struct CollectionSidebarSection: View {
         .binderNameAlert(.bindersNewTitle, confirmLabel: .bindersCreateButton, isPresented: $isCreating) { name in
             // A failed save leaves the sidebar as it was; there's nothing to show it on.
             guard let binderID = try? CreateBinderUseCase(binders: dependencies.binders).execute(name: name) else { return }
-            navigation.show(.binder(id: binderID))
+            navigation?.show(.binder(id: binderID))
         }
     }
 
