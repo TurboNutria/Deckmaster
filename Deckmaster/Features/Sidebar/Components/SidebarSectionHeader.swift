@@ -1,6 +1,8 @@
+#if os(iOS)
 import SwiftUI
 
-/// A large, tappable section title that folds its section, drawn the same on every width.
+/// A large, tappable section title that folds its section, drawn the same on every iPhone and iPad width.
+/// The Mac uses the system's header instead (see `SidebarSection`).
 struct SidebarSectionHeader: View {
     private enum Constants {
         static let chevronSymbol = "chevron.down"
@@ -32,3 +34,4 @@ struct SidebarSectionHeader: View {
         .accessibilityValue(isExpanded ? Text(.sidebarSectionExpandedLabel) : Text(.sidebarSectionCollapsedLabel))
     }
 }
+#endif

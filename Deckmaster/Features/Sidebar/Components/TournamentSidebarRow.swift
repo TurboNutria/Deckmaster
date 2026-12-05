@@ -11,26 +11,24 @@ struct TournamentSidebarRow: View {
     let tournament: Tournament
 
     @ScaledMetric(relativeTo: .body) private var avatarSide = Constants.avatarSide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         // A Label, so the name lines up with "All matches" above it.
         Label {
-            HStack {
+            // At accessibility sizes the placing has no room beside the name,
+            // and would draw over the date: it goes under it instead.
+            if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Constants.textSpacing) {
-                    Text(tournament.name)
-                    Text(tournament.dateAndDeckText)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    details
+                    status
                 }
-                Spacer()
-                Group {
-                    if !tournament.isFinished {
-                        Text(.tournamentInProgressLabel).foregroundStyle(.themeHighlight)
-                    } else if let placing = tournament.placingText {
-                        Text(placing).foregroundStyle(.secondary)
-                    }
+            } else {
+                HStack {
+                    details
+                    Spacer()
+                    status
                 }
-                .font(.subheadline)
             }
         } icon: {
             DeckAvatarView(cardID: tournament.version?.deck?.heroCardID)
@@ -38,5 +36,25 @@ struct TournamentSidebarRow: View {
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Constants.textSpacing) {
+            Text(tournament.name)
+            Text(tournament.dateAndDeckText)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var status: some View {
+        Group {
+            if !tournament.isFinished {
+                Text(.tournamentInProgressLabel).foregroundStyle(.themeHighlight)
+            } else if let placing = tournament.placingText {
+                Text(placing).foregroundStyle(.secondary)
+            }
+        }
+        .font(.subheadline)
     }
 }
