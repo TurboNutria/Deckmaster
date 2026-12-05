@@ -31,14 +31,14 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Prize Card reads the name and number printed on your cards to add them to your collection."
+            "state" : "translated",
+            "value" : "Prize Card reads the set code and number printed on your cards to add them to your collection."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prize Card lee el nombre y el número impresos en tus cartas para añadirlas a tu colección."
+            "value" : "Prize Card lee el código de expansión y el número impresos en tus cartas para añadirlas a tu colección."
           }
         }
       }

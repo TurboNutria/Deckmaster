@@ -74,8 +74,15 @@ struct MatchupAdviceSections: View {
         case .loading:
             ProgressView(.deckStatsAdviceLoadingLabel)
         case .failed:
-            Button(.deckStatsAdviceFailedButton, systemImage: Constants.adviceSymbol) {
-                Task { await viewModel.advise(facts) }
+            // What went wrong, and the retry as its own button.
+            LabeledContent {
+                Button(.commonTryAgainButton) {
+                    Task { await viewModel.advise(facts) }
+                }
+                // The row style greys its value; a button keeps the tint.
+                .foregroundStyle(.tint)
+            } label: {
+                Text(.deckStatsAdviceFailedLabel)
             }
         case .idle:
             if viewModel.availability.isAvailable {

@@ -251,13 +251,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Read from the standings of recent Limitless tournaments and sorted by Standard players. Refreshes once a week."
+            "value" : "From recent Limitless tournament standings, most played first. Updated weekly."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sacados de las clasificaciones de torneos recientes de Limitless y ordenados por jugadores en Estándar. Se actualizan una vez por semana."
+            "value" : "De las clasificaciones de torneos recientes de Limitless, los más jugados primero. Se actualizan cada semana."
           }
         }
       }
@@ -1191,7 +1191,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Cards"
+            "value" : "Add cards"
           }
         },
         "es" : {
@@ -1208,7 +1208,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to Cover"
+            "value" : "Add to cover"
           }
         },
         "es" : {
@@ -1225,7 +1225,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose Cover"
+            "value" : "Choose cover"
           }
         },
         "es" : {
@@ -1242,7 +1242,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Binder"
+            "value" : "Delete binder"
           }
         },
         "es" : {
@@ -1293,13 +1293,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add cards from your collection."
+            "value" : "Add any card, whether you have it or not."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade cartas de tu colección."
+            "value" : "Añade cualquier carta, la tengas o no."
           }
         }
       }
@@ -1310,7 +1310,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Cards Yet"
+            "value" : "No cards yet"
           }
         },
         "es" : {
@@ -1344,13 +1344,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Binder Not Found"
+            "value" : "This binder was deleted"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encuentra la carpeta"
+            "value" : "Esta carpeta se eliminó"
           }
         }
       }
@@ -1378,7 +1378,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from Binder"
+            "value" : "Remove from binder"
           }
         },
         "es" : {
@@ -1395,7 +1395,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from Cover"
+            "value" : "Remove from cover"
           }
         },
         "es" : {
@@ -1429,7 +1429,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rename Binder"
+            "value" : "Rename binder"
           }
         },
         "es" : {
@@ -1446,7 +1446,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sort by Set and Number"
+            "value" : "Sort by set and number"
           }
         },
         "es" : {
@@ -1521,7 +1521,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your Collection Is Empty"
+            "value" : "Your collection is empty"
           }
         },
         "es" : {
@@ -1538,7 +1538,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chosen, Not in Your Collection"
+            "value" : "Chosen, not in your collection"
           }
         },
         "es" : {
@@ -1606,7 +1606,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Cards"
+            "value" : "Add cards"
           }
         },
         "es" : {
@@ -1715,7 +1715,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add to Binder"
+            "value" : "Add to binder"
           }
         },
         "es" : {
@@ -2403,13 +2403,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back Up or Restore…"
+            "value" : "Export or Import Backup…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia de seguridad…"
+            "value" : "Exportar o importar copia…"
           }
         }
       }
@@ -2876,13 +2876,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "None of the recent %@ tournaments read had finished with lists. Pull down to try again."
+            "value" : "No recent %@ tournament has published lists yet. Check again later."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ninguno de los torneos recientes de %@ que se leyeron había terminado con listas. Desliza hacia abajo para reintentar."
+            "value" : "Ningún torneo reciente de %@ ha publicado listas todavía. Vuelve a mirar más tarde."
           }
         }
       }
@@ -3461,13 +3461,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This deck no longer exists"
+            "value" : "This deck was deleted"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este mazo ya no existe"
+            "value" : "Este mazo se eliminó"
           }
         }
       }
@@ -4111,13 +4111,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No decks here"
+            "value" : "No decks match this filter"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay mazos aquí"
+            "value" : "Ningún mazo coincide con este filtro"
           }
         }
       }
@@ -4377,19 +4377,19 @@
         }
       }
     },
-    "deckStats.adviceFailed.button" : {
+    "deckStats.adviceFailed.label" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t get advice. Try again"
+            "value" : "Couldn’t get advice"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo. Reintentar"
+            "value" : "No se pudieron obtener consejos"
           }
         }
       }
@@ -4587,13 +4587,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No matches for this choice"
+            "value" : "No matches with this version"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay partidas con esta selección"
+            "value" : "No hay partidas con esta versión"
           }
         }
       }
@@ -4655,7 +4655,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A win rate shows from 5 matches against an archetype."
+            "value" : "Win rates appear after 5 matches against an archetype."
           }
         },
         "es" : {
@@ -4740,7 +4740,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testing matches don’t count in the stats above. A win rate shows from 5 matches with a version."
+            "value" : "Testing matches don’t count in the stats above. Win rates appear after 5 matches with a version."
           }
         },
         "es" : {
@@ -4899,7 +4899,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Victorias"
+            "value" : "% de victorias"
           }
         }
       }
@@ -5570,13 +5570,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Both are optional."
+            "value" : "Placing and player count are optional."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las dos son opcionales."
+            "value" : "La posición y el número de jugadores son opcionales."
           }
         }
       }
@@ -6205,13 +6205,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First"
+            "value" : "Went first"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primero"
+            "value" : "Empezaste"
           }
         }
       }
@@ -6222,13 +6222,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Second"
+            "value" : "Went second"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Segundo"
+            "value" : "Empezó el rival"
           }
         }
       }
@@ -6755,7 +6755,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "English catalog. Pokémon TCG Pocket sets are not included."
+            "value" : "English catalog. Pokémon TCG Pocket sets aren’t included."
           }
         },
         "es" : {
@@ -6789,13 +6789,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start and choosing a card wait for the download."
+            "value" : "Starting and choosing a card become available when the download finishes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empezar y elegir una carta esperan a que termine la descarga."
+            "value" : "Podrás empezar y elegir una carta cuando termine la descarga."
           }
         }
       }
@@ -7151,7 +7151,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log a game you just played, or add a tournament and log its rounds as you go."
+            "value" : "Log a match you just played, or add a tournament and log its rounds as you go."
           }
         },
         "es" : {
@@ -7202,13 +7202,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing here yet"
+            "value" : "Nothing matches this filter"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía no hay nada aquí"
+            "value" : "Nada coincide con este filtro"
           }
         }
       }
@@ -7576,7 +7576,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You own every card"
+            "value" : "You have every card"
           }
         },
         "es" : {
@@ -7923,7 +7923,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Make a deck in Prize Card to log games here"
+            "value" : "Make a deck in Prize Card to log matches here"
           }
         },
         "es" : {
@@ -8208,7 +8208,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You own %lld"
+            "value" : "You have %lld"
           }
         },
         "es" : {
@@ -8419,7 +8419,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Owned %lld"
+            "value" : "You have %lld"
           }
         },
         "es" : {
@@ -8901,7 +8901,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Play"
+            "value" : "Partidas"
           }
         }
       }
@@ -8946,7 +8946,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Log a game from the menu bar while you play PTCGL."
+            "value" : "Log a match from the menu bar while you play PTCGL."
           }
         },
         "es" : {
@@ -9099,13 +9099,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "My Collection"
+            "value" : "My collection"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mi Colección"
+            "value" : "Mi colección"
           }
         }
       }
@@ -9229,12 +9229,12 @@
         }
       }
     },
-    "Tells the wins, losses and ties of a deck." : {
+    "Gets a deck’s wins, losses and ties." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dice las victorias, derrotas y empates de un mazo."
+            "value" : "Consulta las victorias, derrotas y empates de un mazo."
           }
         }
       }
@@ -9381,7 +9381,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A win rate shows from 5 matches with a version."
+            "value" : "Win rates appear after 5 matches with a version."
           }
         },
         "es" : {
