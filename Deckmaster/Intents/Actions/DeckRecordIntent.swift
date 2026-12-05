@@ -4,7 +4,7 @@ import AppIntents
 /// as on the deck page.
 struct DeckRecordIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Deck Record"
-    static let description = IntentDescription("Tells the wins, losses and ties of a deck.")
+    static let description = IntentDescription("Gets a deck’s wins, losses and ties.")
     static var supportedModes: IntentModes { .background }
 
     @Parameter(title: "Deck")

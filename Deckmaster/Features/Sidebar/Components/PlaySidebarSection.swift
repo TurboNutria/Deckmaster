@@ -19,19 +19,14 @@ struct PlaySidebarSection: View {
     }
 
     var body: some View {
-        Section {
-            if isExpanded {
-                NavigationLink(value: SidebarItem.allMatches) {
-                    Label(.sidebarAllMatchesLink, systemImage: Constants.allMatchesSymbol)
-                }
-                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-                ForEach(tournaments) { tournament in
-                    TournamentSidebarRow(tournament: tournament)
-                        .tag(SidebarItem.tournament(id: tournament.uuid))
-                }
+        SidebarSection(title: .sidebarPlayHeader, isExpanded: $isExpanded) {
+            NavigationLink(value: SidebarItem.allMatches) {
+                Label(.sidebarAllMatchesLink, systemImage: Constants.allMatchesSymbol)
             }
-        } header: {
-            SidebarSectionHeader(title: .sidebarPlayHeader, isExpanded: $isExpanded)
+            ForEach(tournaments) { tournament in
+                TournamentSidebarRow(tournament: tournament)
+                    .tag(SidebarItem.tournament(id: tournament.uuid))
+            }
         }
     }
 }

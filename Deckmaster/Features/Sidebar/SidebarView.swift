@@ -52,6 +52,8 @@ struct SidebarView: View {
                     .frame(width: Constants.avatarSide, height: Constants.avatarSide)
                     .accessibilityHidden(true)
             }
+            // Only a picture of the trainer: without the glass it doesn't look like a button.
+            .sharedBackgroundVisibility(.hidden)
             ToolbarItem(placement: .topBarTrailing) {
                 Button(.sidebarSettingsButton, systemImage: Constants.settingsSymbol) {
                     isShowingSettings = true

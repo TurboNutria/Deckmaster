@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// "All decks", then the favorite decks that aren't archived, most recently played first.
+/// A long press on a deck offers what the Decks grid does: unfavorite it, or share it.
 struct DecksSidebarSection: View {
     private enum Constants {
         static let expandedKey = "sidebar.decks.expanded"
@@ -14,21 +15,29 @@ struct DecksSidebarSection: View {
     )
     private var decks: [Deck]
     @SceneStorage(Constants.expandedKey) private var isExpanded = true
+    @State private var sharing: DeckShareRequest?
 
     var body: some View {
-        Section {
-            if isExpanded {
-                NavigationLink(value: SidebarItem.allDecks) {
-                    Label(.sidebarAllDecksLink, systemImage: Constants.allDecksSymbol)
-                }
-                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-                ForEach(decks) { deck in
-                    DeckSidebarRow(deck: deck)
-                        .tag(SidebarItem.deck(id: deck.uuid))
-                }
+        SidebarSection(title: .sidebarDecksHeader, isExpanded: $isExpanded) {
+            NavigationLink(value: SidebarItem.allDecks) {
+                Label(.sidebarAllDecksLink, systemImage: Constants.allDecksSymbol)
             }
-        } header: {
-            SidebarSectionHeader(title: .sidebarDecksHeader, isExpanded: $isExpanded)
+            ForEach(decks) { deck in
+                DeckSidebarRow(deck: deck)
+                    .tag(SidebarItem.deck(id: deck.uuid))
+                    .contextMenu {
+                        DeckContextMenu(deck: deck) { sharing = DeckShareRequest(deck: deck, kind: $0) }
+                    }
+                    // On the row: a sheet on the section isn't presented inside the list.
+                    .sheet(item: sharing(deck.uuid)) { request in
+                        DeckShareView(deck: request.deck, kind: request.kind)
+                    }
+            }
         }
+    }
+
+    /// The share sheet, open on the row of the deck it shares.
+    private func sharing(_ deckID: UUID) -> Binding<DeckShareRequest?> {
+        Binding { sharing?.deck.uuid == deckID ? sharing : nil } set: { sharing = $0 }
     }
 }
