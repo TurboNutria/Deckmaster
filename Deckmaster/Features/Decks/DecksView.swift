@@ -15,7 +15,7 @@ struct DecksView: View {
     private var decks: [Deck]
     @Query(sort: \CustomArchetype.name) private var archetypes: [CustomArchetype]
     @Query private var cachedArchetypes: [CachedArchetype]
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
     @Environment(\.dependencies) private var dependencies
     @State private var filter = DecksFilter.all
     @State private var isShowingNewDeck = false
@@ -66,7 +66,7 @@ struct DecksView: View {
         .sheet(isPresented: $isShowingNewDeck) {
             NewDeckView(viewModel: NewDeckViewModel(dependencies: dependencies)) { id in
                 isShowingNewDeck = false
-                navigation.path.append(.deck(id: id))
+                navigation?.path.append(.deck(id: id))
             }
         }
         .sheet(item: $sharing) { request in

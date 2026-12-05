@@ -24,7 +24,7 @@ struct BinderDetailContentView: View {
     @State private var isRenaming = false
     @State private var isConfirmingDelete = false
     @State private var headerGeometry = HeaderGeometry()
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
 
     init(binder: Binder, viewModel: BinderDetailViewModel) {
         self.binder = binder
@@ -116,7 +116,7 @@ struct BinderDetailContentView: View {
         }
         .confirmationDialog(.binderDetailDeleteTitle, isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button(.binderDetailDeleteButton, role: .destructive) {
-                if viewModel.delete() { navigation.show(.allSets) }
+                if viewModel.delete() { navigation?.show(.allSets) }
             }
         } message: {
             Text(.binderDetailDeleteMessage)

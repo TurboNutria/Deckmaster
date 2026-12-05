@@ -10,7 +10,7 @@ struct QuickLogFooter: View {
 
     let deck: Deck?
 
-    @Environment(NavigationModel.self) private var navigation
+    @Environment(NavigationModel.self) private var navigation: NavigationModel?
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -20,7 +20,7 @@ struct QuickLogFooter: View {
             }
             Button(.commandsNewDeckFromClipboardButton) {
                 openApp()
-                navigation.newDeck(fromClipboard: Pasteboard.string)
+                navigation?.newDeck(fromClipboard: Pasteboard.string)
             }
             Button(.quickLogOpenAppButton) { openApp() }
             SettingsLink {
