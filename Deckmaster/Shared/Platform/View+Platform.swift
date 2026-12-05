@@ -4,7 +4,9 @@ import SwiftUI
 /// so screens don't need `#if` for them.
 extension View {
     /// Room for a form or a grid in a Mac sheet, which otherwise shrinks to
-    /// its content's smallest size. Phones and iPads size sheets themselves.
+    /// its content's smallest size. Phones and iPads size sheets themselves,
+    /// but a sheet doesn't inherit the app's scroll-closes-the-keyboard
+    /// setting, so it's set again here.
     func sheetFrame() -> some View {
         #if os(macOS)
         frame(
@@ -14,7 +16,7 @@ extension View {
             idealHeight: SheetFrame.idealHeight
         )
         #else
-        self
+        scrollDismissesKeyboard(.immediately)
         #endif
     }
 

@@ -18,6 +18,7 @@ struct RootSplitView: View {
     @Query private var decks: [Deck]
     @State private var viewModel: RootViewModel
     @State private var isShowingOnboarding = false
+    @State private var columnVisibility = NavigationSplitViewVisibility.automatic
 
     init(navigation: NavigationModel, viewModel: RootViewModel) {
         self.navigation = navigation
@@ -26,7 +27,7 @@ struct RootSplitView: View {
 
     var body: some View {
         @Bindable var navigation = navigation
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: Binding { navigation.selection } set: { navigation.select($0) })
         } detail: {
             NavigationStack(path: $navigation.path) {
@@ -39,6 +40,13 @@ struct RootSplitView: View {
         #if os(macOS)
         .frame(minWidth: Constants.minWindowSize.width, minHeight: Constants.minWindowSize.height)
         #endif
+        // Every page: scrolling closes the keyboard. Sheets don't inherit it,
+        // so `sheetFrame()` and `keyboardDoneButton()` set it again.
+        .scrollDismissesKeyboard(.immediately)
+        .onChange(of: columnVisibility) { _, visibility in
+            // In portrait the sidebar slides over the page, under a search keyboard.
+            if visibility != .detailOnly { Keyboard.dismiss() }
+        }
         .sheet(item: $navigation.sheet) { sheet in
             AppSheetView(sheet: sheet, navigation: navigation)
         }

@@ -43,6 +43,7 @@ struct DecksView: View {
             .padding()
         }
         .background(.themeGroupedBackground)
+        .scrollLocked(when: shown.isEmpty)
         .overlay {
             if decks.isEmpty {
                 ContentUnavailableView {

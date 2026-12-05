@@ -70,6 +70,7 @@ struct OnboardingView: View {
             }
         }
         .interactiveDismissDisabled()
+        .scrollDismissesKeyboard(.immediately)
         .onChange(of: profiles.first?.persistentModelID, initial: true) {
             if let profile = profiles.first {
                 viewModel.showSavedProfile(name: profile.name, avatar: profile.avatar)

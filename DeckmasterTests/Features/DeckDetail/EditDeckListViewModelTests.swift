@@ -44,6 +44,23 @@ struct EditDeckListViewModelTests {
         #expect(try storedCounts() == [4, 4])
     }
 
+    @Test func cardsWithoutDetailsKeepTheirStoredSection() throws {
+        let decks = SwiftDataDeckRepository(context: context)
+        let withoutDetails: [DeckEntry] = [DeckEntry(cardID: "sv06-128", name: "Dreepy", count: 4), .trainer("Iono", 4, id: "sv02-185")]
+        let viewModel = EditDeckListViewModel(
+            deckID: deckID, entries: withoutDetails, storedSections: ["sv06-128": .pokemon],
+            format: .standard, hasMatches: false, saveDeckList: SaveDeckListUseCase(decks: decks)
+        )
+        #expect(viewModel.sections.map(\.category) == [.pokemon, .trainer])
+
+        viewModel.setCount(3, of: "sv06-128")
+        #expect(viewModel.save())
+
+        let id = deckID
+        let deck = try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == id })).first)
+        #expect(deck.currentVersion?.sortedCards.map(\.section) == [.pokemon, .trainer])
+    }
+
     private func storedCounts() throws -> [Int] {
         let id = deckID
         let deck = try #require(try context.fetch(FetchDescriptor<Deck>(predicate: #Predicate { $0.uuid == id })).first)

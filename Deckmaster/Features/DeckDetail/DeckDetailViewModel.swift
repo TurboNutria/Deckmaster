@@ -114,8 +114,11 @@ final class DeckDetailViewModel {
         perform { try deleteDeck.execute(deckID: deckID) }
     }
 
-    func makeEditList(entries: [DeckEntry], format: GameFormat, hasMatches: Bool) -> EditDeckListViewModel {
-        EditDeckListViewModel(deckID: deckID, entries: entries, format: format, hasMatches: hasMatches, saveDeckList: saveDeckList)
+    func makeEditList(entries: [DeckEntry], storedSections: [String: CardCategory], format: GameFormat, hasMatches: Bool) -> EditDeckListViewModel {
+        EditDeckListViewModel(
+            deckID: deckID, entries: entries, storedSections: storedSections,
+            format: format, hasMatches: hasMatches, saveDeckList: saveDeckList
+        )
     }
 
     func makeSettings(_ settings: DeckSettings, cardIDs: [String]) -> DeckSettingsViewModel {

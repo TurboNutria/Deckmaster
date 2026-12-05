@@ -50,6 +50,7 @@ struct PasteDeckListView: View {
             }
             .navigationTitle(.pasteListTitle)
             .inlineNavigationTitle()
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(.pasteListReviewButton) { review = viewModel.makeReview() }

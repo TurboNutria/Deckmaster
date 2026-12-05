@@ -69,6 +69,31 @@ struct CardDetailsLoaderTests {
         #expect(stored.section == .trainer, "The catalog wins over the section the list gave")
     }
 
+    @Test func deckCardsWithAKeyButNoSectionGetTheCategory() async throws {
+        let context = ModelContext(container)
+        let row = DeckCard(cardID: "sv02-185", name: "Iono", count: 4, position: 0)
+        row.functionalKey = "trainer:iono"
+        context.insert(row)
+        try context.save()
+
+        try await loader.loadDetails(for: ["sv02-185"])
+
+        let stored = try #require(try ModelContext(container).fetch(FetchDescriptor<DeckCard>()).first)
+        #expect(stored.section == .trainer)
+    }
+
+    @Test func oneFailingCardDoesNotStopTheOthers() async throws {
+        client.failing.value = ["card-sv02-001"]
+
+        await #expect(throws: NetworkError.self) {
+            try await loader.loadDetails(for: ["sv02-001", "sv02-185", "sve-001"])
+        }
+
+        #expect(try card("sv02-001")?.category == nil)
+        #expect(try card("sv02-185")?.category == .trainer)
+        #expect(try card("sve-001")?.category == .energy)
+    }
+
     @Test func freshDetailsAreNotDownloadedAgain() async throws {
         try await loader.loadDetails(for: ["sv02-185"])
         try await loader.loadDetails(for: ["sv02-185"])

@@ -25,6 +25,7 @@ struct FinishTournamentView: View {
             .themedGroupedList()
             .navigationTitle(.finishTournamentTitle)
             .inlineNavigationTitle()
+            .keyboardDoneButton()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.commonCancelButton) { dismiss() }

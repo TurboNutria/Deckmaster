@@ -31,7 +31,8 @@ actor CardDetailsLoader: ModelActor {
         self.maxConcurrentRequests = maxConcurrentRequests
     }
 
-    /// Cards that are not in the index are ignored.
+    /// Cards that are not in the index are ignored. A card that fails doesn't
+    /// stop the others; the first failure is thrown once they're done.
     func loadDetails(for cardIDs: [String]) async throws {
         let client = client
         let fetchedAt = now()
@@ -48,14 +49,27 @@ actor CardDetailsLoader: ModelActor {
         }
         try modelContext.save()
 
-        try await forEachConcurrently(stale.map(\.cardID), limit: maxConcurrentRequests) { id in
-            try await client.card(id: id)
-        } handle: { dto in
-            guard let card = cardsByID[dto.id] else { return }
-            card.updateDetails(from: dto, fetchedAt: fetchedAt)
-            try fillMissingKeys(of: card)
-            try modelContext.save()
+        var firstFailure: (any Error)?
+        try await forEachConcurrently(stale.map(\.cardID), limit: maxConcurrentRequests) { id -> Result<TCGdexCard, any Error> in
+            do {
+                return .success(try await client.card(id: id))
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                return .failure(error)
+            }
+        } handle: { result in
+            switch result {
+            case .success(let dto):
+                guard let card = cardsByID[dto.id] else { return }
+                card.updateDetails(from: dto, fetchedAt: fetchedAt)
+                try fillMissingKeys(of: card)
+                try modelContext.save()
+            case .failure(let error):
+                firstFailure = firstFailure ?? error
+            }
         }
+        if let firstFailure { throw firstFailure }
     }
 
     private func fillMissingKeys(of card: CatalogCard) throws {
@@ -67,12 +81,13 @@ actor CardDetailsLoader: ModelActor {
         for row in owned {
             row.functionalKey = key
         }
-        // The catalog's category also replaces the section the pasted list gave.
+        // The catalog's category also replaces the section the pasted list gave,
+        // and fills one an earlier edit left empty.
         let deckCards = try modelContext.fetch(FetchDescriptor<DeckCard>(
-            predicate: #Predicate { $0.cardID == cardID && $0.functionalKey == nil }
+            predicate: #Predicate { $0.cardID == cardID && ($0.functionalKey == nil || $0.sectionRaw == nil) }
         ))
         for row in deckCards {
-            row.functionalKey = key
+            row.functionalKey = row.functionalKey ?? key
             row.section = card.category
         }
     }
