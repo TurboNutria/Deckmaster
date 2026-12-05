@@ -25,6 +25,7 @@ struct ImportReviewView: View {
             }
         }
         .themedGroupedList()
+        .scrollLocked(when: viewModel.state != .loaded)
         .overlay { overlay }
         .navigationTitle(.importReviewTitle)
         .inlineNavigationTitle()

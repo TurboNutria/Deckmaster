@@ -60,6 +60,7 @@ struct PlayView: View {
                 }
             }
         }
+        .scrollLocked(when: data.isEmpty || (data.months.isEmpty && data.inProgress.isEmpty && data.testingInProgress.isEmpty))
         .overlay {
             if data.isEmpty {
                 ContentUnavailableView {

@@ -28,6 +28,7 @@ struct CommunityListPreviewView: View {
                 loaded
             }
         }
+        .scrollLocked(when: viewModel.state != .loaded)
         .overlay { overlay }
         .navigationTitle(.communityPreviewTitle)
         .inlineNavigationTitle()

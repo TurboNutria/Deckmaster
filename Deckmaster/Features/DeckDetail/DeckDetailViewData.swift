@@ -33,6 +33,8 @@ struct DeckDetailViewData {
     }
 
     let sections: [Section]
+    /// The section each card is stored under, which sorts it until its details arrive.
+    let storedSections: [String: CardCategory]
     /// In list order, with what the catalog knows of each card.
     let entries: [DeckEntry]
     /// For exporting to PTCGL: set code and number for every card the catalog knows.
@@ -91,6 +93,9 @@ struct DeckDetailViewData {
             cellsByCategory[category].map { Section(category: category, cells: $0) }
         }
         self.entries = entries
+        storedSections = ordered.reduce(into: [:]) { sections, card in
+            if let section = card.section { sections[card.cardID] = section }
+        }
         exportList = DeckList(exporting: cards, catalog: catalog, sets: sets, now: now)
         self.validation = validation
         cardCount = entries.reduce(0) { $0 + $1.count }

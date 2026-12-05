@@ -64,6 +64,7 @@ struct DeckStatsView: View {
             }
         }
         .labeledContentStyle(RowLabeledContentStyle())
+        .scrollLocked(when: stats.record.total == .zero && testingSessions.isEmpty)
         .overlay {
             if summaries.isEmpty && testingSessions.isEmpty {
                 ContentUnavailableView {

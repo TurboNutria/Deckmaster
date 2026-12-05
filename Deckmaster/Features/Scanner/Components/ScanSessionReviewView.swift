@@ -26,6 +26,7 @@ struct ScanSessionReviewView: View {
                 .themedRowBackground()
             }
             .themedGroupedList()
+            .scrollLocked(when: viewModel.session.isEmpty)
             .overlay {
                 if viewModel.session.isEmpty {
                     ContentUnavailableView(.scannerReviewEmptyLabel, systemImage: Constants.emptySymbol)

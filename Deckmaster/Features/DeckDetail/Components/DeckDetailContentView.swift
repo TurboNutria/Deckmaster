@@ -206,6 +206,7 @@ struct DeckDetailContentView: View {
         case .editList:
             EditDeckListView(viewModel: viewModel.makeEditList(
                 entries: data.entries,
+                storedSections: data.storedSections,
                 format: deck.format,
                 hasMatches: (deck.currentVersion?.matchCount ?? .zero) > .zero
             ))
