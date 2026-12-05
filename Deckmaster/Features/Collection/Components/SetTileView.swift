@@ -9,7 +9,6 @@ struct SetTileView: View {
         static let spacing: CGFloat = 8
         static let codeSpacing: CGFloat = 4
         static let padding: CGFloat = 12
-        static let cornerRadius: CGFloat = 12
     }
 
     let set: CatalogSet
@@ -36,8 +35,9 @@ struct SetTileView: View {
         }
         .padding(Constants.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Constants.cornerRadius))
-        .contentShape(.rect(cornerRadius: Constants.cornerRadius))
+        .glassEffect(.regular.interactive(), in: .tileRect)
+        .tintedBorder(.tileRect)
+        .contentShape(.tileRect)
         .accessibilityElement(children: .combine)
     }
 }

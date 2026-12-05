@@ -112,6 +112,7 @@ struct DeckDetailContentView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        .borderTint(theme.accent)
         .background {
             CardArtBackdropView(imageBaseURL: card(deck.backdropCardID)?.imageBaseURL, theme: theme, headerGeometry: headerGeometry)
         }

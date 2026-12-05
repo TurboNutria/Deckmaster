@@ -4,7 +4,6 @@ import SwiftUI
 struct DeckImageView: View {
     private enum Constants {
         static let previewPadding: CGFloat = 16
-        static let previewCornerRadius: CGFloat = 16
         static let previewBorderWidth: CGFloat = 1
         static let failedSymbol = "photo.badge.exclamationmark"
     }
@@ -30,10 +29,10 @@ struct DeckImageView: View {
                         Image(platformImage: rendered)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(.rect(cornerRadius: Constants.previewCornerRadius))
+                            .clipShape(.containerRect)
                             // The image is painted in the page's own colours, so its edge needs a line.
                             .overlay {
-                                RoundedRectangle(cornerRadius: Constants.previewCornerRadius)
+                                RoundedRectangle.containerRect
                                     .strokeBorder(.separator, lineWidth: Constants.previewBorderWidth)
                             }
                             .accessibilityLabel(Text(.deckImageTitle))

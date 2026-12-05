@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Generic types cannot hold static stored properties.
 private enum GlassSectionConstants {
-    static let cornerRadius: CGFloat = 24
     static let rowHorizontalPadding: CGFloat = 16
     static let rowVerticalPadding: CGFloat = 12
     static let rowMinHeight: CGFloat = 52
@@ -42,7 +41,8 @@ struct GlassSection<Content: View, Footer: View>: View {
                     }
                 }
             }
-            .glassEffect(.regular, in: .rect(cornerRadius: GlassSectionConstants.cornerRadius))
+            .glassEffect(.regular, in: .containerRect)
+            .tintedBorder(.containerRect)
             footer
                 .font(.footnote)
                 .foregroundStyle(.secondary)

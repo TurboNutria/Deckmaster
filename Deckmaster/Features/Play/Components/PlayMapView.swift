@@ -5,7 +5,6 @@ import SwiftUI
 struct PlayMapView: View {
     private enum Constants {
         static let height: CGFloat = 180
-        static let cornerRadius: CGFloat = 16
         static let pinSymbol = "trophy.fill"
         static let pinPadding: CGFloat = 8
         /// How much a lone venue shows around it; fitting one point zooms all the way in.
@@ -37,7 +36,7 @@ struct PlayMapView: View {
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .frame(height: height)
-        .clipShape(.rect(cornerRadius: Constants.cornerRadius))
+        .clipShape(.containerRect)
     }
 
     private var initialPosition: MapCameraPosition {
