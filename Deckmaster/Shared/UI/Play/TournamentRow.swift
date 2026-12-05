@@ -5,7 +5,6 @@ import SwiftUI
 struct TournamentRow: View {
     private enum Constants {
         static let iconSide: CGFloat = 32
-        static let cornerRadius: CGFloat = 8
         static let symbol = "trophy.fill"
     }
 
@@ -15,7 +14,7 @@ struct TournamentRow: View {
 
     var body: some View {
         HStack {
-            RoundedRectangle(cornerRadius: Constants.cornerRadius)
+            RoundedRectangle.insetRect
                 .fill(.fill.tertiary)
                 .frame(width: iconSide, height: iconSide)
                 .overlay {

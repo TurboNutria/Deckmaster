@@ -8,7 +8,6 @@ struct DeckHeroCell: View {
         static let cardWidth: CGFloat = 64
         static let spacing: CGFloat = 14
         static let textSpacing: CGFloat = 4
-        static let cornerRadius: CGFloat = 16
         static let nameLineLimit = 2
         static let favoriteSymbol = "star.fill"
     }
@@ -56,10 +55,10 @@ struct DeckHeroCell: View {
         .background {
             DeckBackdropView(imageBaseURL: card(deck.backdropCardID)?.imageBaseURL)
         }
-        .clipShape(.rect(cornerRadius: Constants.cornerRadius))
-        .contentShape(.rect(cornerRadius: Constants.cornerRadius))
+        .clipShape(.containerRect)
+        .contentShape(.containerRect)
         #if os(iOS)
-        .contentShape(.contextMenuPreview, .rect(cornerRadius: Constants.cornerRadius))
+        .contentShape(.contextMenuPreview, .containerRect)
         #endif
         .accessibilityElement(children: .combine)
     }
